@@ -1,3 +1,4 @@
+using Vn.Authoring.Model;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
@@ -189,5 +190,66 @@ public class ScriptViewTests
         Jobs();
         Assert.True(again.Script.Boxes[5].IsFocused);
         Assert.Equal(1, again.Script.Boxes[5].CaretIndex);
+    }
+
+    [AvaloniaFact]
+    public void 글자를_고르면_서식_띠가_서고_서식은_글_칸_위에_겹쳐_선다()
+    {
+        var s = Open();
+        var box = s.Script.Boxes[4];   // 「모래 시장 제일의 흥정꾼, 마루 님이 납셨다! 길을 비켜라!」
+        box.Focus();
+        Jobs();
+        Assert.Equal("speaker", s.Script.BarKind);
+
+        var at = box.Text!.IndexOf("흥정꾼", StringComparison.Ordinal);
+        box.SelectionStart = at;
+        box.SelectionEnd = at + 3;
+        Jobs();
+        Assert.Equal("format", s.Script.BarKind);
+
+        // 굵게. 고른 범위와 초점은 그대로다.
+        Click(ByName(s.Project, "FmtBold"));
+        var span = Assert.Single(s.Script.ShownMarksOf(4));
+        Assert.Equal((at, 3, true), (span.Start, span.Length, span.Look.Bold));
+        Assert.True(box.IsFocused);
+        Assert.Equal((at, at + 3), (box.SelectionStart, box.SelectionEnd));
+        Assert.Equal("쓰는 중", s.Script.SaveText);
+
+        // 글자색 — 색 띠로 바뀌고, 고르면 입는다.
+        Click(ByName(s.Project, "FmtColor"));
+        Assert.Equal("swatch", s.Script.BarKind);
+        Click(ByName(s.Project, "Swatch-blue"));
+        Assert.Equal(WriterSwatch.All.First(w => w.Key == "blue").Text, Assert.Single(s.Script.ShownMarksOf(4)).Look.Color);
+        Click(ByName(s.Project, "SwatchBack"));
+        Assert.Equal("format", s.Script.BarKind);
+        Click(ByName(s.Project, "FmtFill"));
+        Click(ByName(s.Project, "Swatch-yellow"));
+        Click(ByName(s.Project, "SwatchBack"));
+        Click(ByName(s.Project, "FmtStrike"));
+        Shot(s.Window, "b2-format");
+
+        // 고른 것을 풀면 화자 띠로 돌아온다. 앞에 글을 치면 모델에 넣기 전에도 서식이 따라 밀린다.
+        box.SelectionStart = box.SelectionEnd = 0;
+        box.CaretIndex = 0;
+        Jobs();
+        Assert.Equal("speaker", s.Script.BarKind);
+        s.Window.KeyTextInput("아! ");
+        Assert.Equal(at + 3, Assert.Single(s.Script.ShownMarksOf(4)).Start);
+        Assert.True(s.Script.SaveNow());
+        Assert.Equal(at + 3, Assert.Single(s.Script.ShownMarksOf(4)).Start);
+        Assert.Equal("기기에 저장됨", s.Script.SaveText);
+        Shot(s.Window, "b2-format-after");
+
+        // 지움.
+        box.SelectionStart = 0;
+        box.SelectionEnd = box.Text!.Length;
+        Jobs();
+        Click(ByName(s.Project, "FmtClear"));
+        Assert.Empty(s.Script.ShownMarksOf(4));
+
+        // 되돌리기는 프로젝트의 것이다 — 걷은 서식이 돌아온다.
+        s.Script.Undo();
+        Jobs();
+        Assert.NotEmpty(s.Script.ShownMarksOf(4));
     }
 }

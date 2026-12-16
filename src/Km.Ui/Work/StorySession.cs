@@ -182,6 +182,42 @@ public sealed class StorySession
         return null;
     }
 
+    // ── 글 서식 ──
+    /// <summary>그 줄의 작가용 글 서식. 자리는 대사 글의 글자 자리다. 게임에는 나가지 않는다.</summary>
+    public IReadOnlyList<WriterSpan> Marks(string cardId, string lineId) =>
+        Project.FindDialogue(cardId)?.WriterMarks.GetValueOrDefault(lineId) ?? [];
+
+    /// <summary>
+    /// 고른 글자에 모양 하나를 입힌다. 굵게 · 기울임 · 취소선은 고른 글자가 모두 그 모양이면 끄고 아니면 켠다(도메인이 가른다).
+    /// 되돌리기 한 칸이다.
+    /// </summary>
+    public void ApplyStyle(string cardId, string lineId, int start, int length, WriterStyleChange change) =>
+        Editor.ApplyWriterStyle(cardId, [new WriterRange(lineId, start, length)], change);
+
+    /// <summary>
+    /// 고른 글자의 서식을 모두 걷는다. 걷을 것이 있었으면 true.
+    /// 도메인에는 한 번에 걷는 길이 없어 모양마다 따로 걷는다 — 되돌리기는 걷은 모양의 수만큼이다.
+    /// </summary>
+    public bool ClearStyle(string cardId, string lineId, int start, int length)
+    {
+        if (Project.FindDialogue(cardId) is not { } card) return false;
+        var size = card.Script.Text(lineId).Text.Length;
+        var before = Marks(cardId, lineId).ToList();
+        foreach (var kind in new[] { WriterStyleKind.Bold, WriterStyleKind.Italic, WriterStyleKind.Strike })
+        {
+            var now = Marks(cardId, lineId);
+            var looks = WriterMarkMath.Expand(now, size);
+            if (!Enumerable.Range(start, Math.Max(0, Math.Min(start + length, size) - start)).Any(i => WriterMarkMath.Has(looks[i], kind))) continue;
+            // 켜고 끄기는 "모두 켜져 있으면 끈다"다 — 일부만 켜져 있으면 한 번 눌러 모두 켠 뒤에 끈다.
+            if (!WriterMarkMath.IsAll(now, size, start, start + length, look => WriterMarkMath.Has(look, kind)))
+                ApplyStyle(cardId, lineId, start, length, WriterStyleChange.Toggle(kind));
+            ApplyStyle(cardId, lineId, start, length, WriterStyleChange.Toggle(kind));
+        }
+        foreach (var kind in new[] { WriterStyleKind.Color, WriterStyleKind.Fill, WriterStyleKind.Font, WriterStyleKind.Size })
+            ApplyStyle(cardId, lineId, start, length, new WriterStyleChange(kind));
+        return !before.SequenceEqual(Marks(cardId, lineId));
+    }
+
     public bool CanUndo => Editor.CanUndo;
     public bool CanRedo => Editor.CanRedo;
     public void Undo() => Editor.Undo();

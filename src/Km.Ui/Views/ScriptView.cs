@@ -8,6 +8,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Km.Ui.Work;
+using Vn.Authoring.Model;
 
 namespace Km.Ui.Views;
 
@@ -40,6 +41,7 @@ public sealed class ScriptView : UserControl, IBackAware, ILeave, IChrome, IPlay
         public required Button SpeakerButton;
         public required StackPanel Marks;
         public required TextBox Box;
+        public required FormatOverlay Overlay;
         /// <summary>모델에 들어가 있는 글. 글 칸의 글이 이것과 다르면 아직 넣지 않은 것이다.</summary>
         public required string Text;
         public bool Pending;
@@ -62,6 +64,10 @@ public sealed class ScriptView : UserControl, IBackAware, ILeave, IChrome, IPlay
     readonly Button _play = Ui.Tap("▶", "고른 줄부터 재생");
     readonly Button _q1 = Ui.Tap(""), _q2 = Ui.Tap(""), _all = Ui.Tap("화자 ▾", "전체 화자에서 고르기"), _next = Ui.Tap("↵ 다음 줄", "아래에 다음 줄 만들기"), _stage = Ui.Tap("연출 →", "이 줄의 연출로");
     readonly DispatcherTimer _pause = new() { Interval = TimeSpan.FromMilliseconds(600) };
+    readonly Button _fmtStage = Ui.Tap("연출 →", "이 줄의 연출로");
+    Control? _speakerBar, _formatBar, _swatchBar;
+    WriterStyleKind? _swatches;   // 색을 고르는 중이면 무엇의 색인가
+    bool _barQueued;
     string _chapter = "", _episode = "";
     Spot? _ret, _resume, _lastFocus;
     IInputPane? _pane;
@@ -104,7 +110,8 @@ public sealed class ScriptView : UserControl, IBackAware, ILeave, IChrome, IPlay
             Grid.SetColumn(button, column);
             bar.Children.Add(button);
         }
-        _bar.Child = bar;
+        _bar.Child = _speakerBar = bar;
+        BuildFormatBars();
         (_q1.Name, _q2.Name, _all.Name, _next.Name, _stage.Name) = ("Quick1", "Quick2", "QuickAll", "QuickNext", "QuickStage");
         _q1.Click += (_, _) => SetSpeaker(Focused(), (string)_q1.Content!);
         _q2.Click += (_, _) => SetSpeaker(Focused(), (string)_q2.Content!);
@@ -188,14 +195,20 @@ public sealed class ScriptView : UserControl, IBackAware, ILeave, IChrome, IPlay
         Grid.SetColumn(marks, 1); head.Children.Add(marks);
         Grid.SetColumn(more, 3); head.Children.Add(more);
         var box = new TextBox { Text = line.Text, TextWrapping = TextWrapping.Wrap, FontSize = 16, AcceptsReturn = false, PlaceholderText = "대사를 쓴다", Classes = { "line" } };
+        // 글 칸 위에 서식을 겹쳐 그린다. 글 칸은 그대로다 (FormatOverlay).
+        var overlay = new FormatOverlay(box);
+        overlay.Set(_session.Marks(line.CardId, line.LineId), line.Text);
+        var layered = new Panel();
+        layered.Children.Add(box);
+        layered.Children.Add(overlay);
         var body = new StackPanel { Spacing = 0 };
         body.Children.Add(head);
-        body.Children.Add(box);
+        body.Children.Add(layered);
         var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*") };
         grid.Children.Add(num);
         Grid.SetColumn(body, 1); grid.Children.Add(body);
         var root = new Border { Padding = new Thickness(8, 3, 8, 4), BorderThickness = new Thickness(0, 0, 0, 1), BorderBrush = Ui.Line, Child = grid };
-        var row = new RowUi { CardId = line.CardId, LineId = line.LineId, Speaker = line.Speaker, Root = root, Num = num, SpeakerButton = speaker, Marks = marks, Box = box, Text = line.Text };
+        var row = new RowUi { CardId = line.CardId, LineId = line.LineId, Speaker = line.Speaker, Root = root, Num = num, SpeakerButton = speaker, Marks = marks, Box = box, Overlay = overlay, Text = line.Text };
         Avalonia.Automation.AutomationProperties.SetName(speaker, "화자 바꾸기");
         FillMarks(row);
 
@@ -219,6 +232,14 @@ public sealed class ScriptView : UserControl, IBackAware, ILeave, IChrome, IPlay
         {
             if (e.Key is Key.Enter or Key.Return) { e.Handled = true; NewLineBelow(row); }
         }, RoutingStrategies.Tunnel);
+        box.PropertyChanged += (_, e) =>
+        {
+            // 고른 범위가 생기거나 없어지면 띠가 바뀐다. 시작과 끝이 따로 바뀌므로 한 번에 모아 본다.
+            if (e.Property != TextBox.SelectionStartProperty && e.Property != TextBox.SelectionEndProperty) return;
+            if (_barQueued) return;
+            _barQueued = true;
+            Dispatcher.UIThread.Post(() => { _barQueued = false; UpdateBar(); }, DispatcherPriority.Background);
+        };
         box.TextChanged += (_, _) =>
         {
             if (_building || (box.Text ?? "") == row.Text) return;
@@ -265,7 +286,13 @@ public sealed class ScriptView : UserControl, IBackAware, ILeave, IChrome, IPlay
     // ── 띠 ──
     void UpdateBar()
     {
-        _bar.IsVisible = Focused() is not null;
+        var focused = Focused();
+        _bar.IsVisible = focused is not null;
+        // 글자를 고르면 화자 띠가 서식 띠로 바뀐다 (화면 시안 Q1-01 4.3).
+        var selecting = focused is not null && focused.Box.SelectionStart != focused.Box.SelectionEnd;
+        if (!selecting) _swatches = null;
+        var want = !selecting ? _speakerBar : _swatches is null ? _formatBar : _swatchBar;
+        if (!ReferenceEquals(_bar.Child, want)) _bar.Child = want;
         var recent = _place.RecentSpeakers;
         _q1.Content = recent.Count > 0 ? recent[0] : "";
         _q2.Content = recent.Count > 1 ? recent[1] : "";
@@ -278,7 +305,100 @@ public sealed class ScriptView : UserControl, IBackAware, ILeave, IChrome, IPlay
     {
         _q2.IsVisible = _place.RecentSpeakers.Count > 1 && width >= 350;
         _next.Content = width >= 380 ? "↵ 다음 줄" : "↵";
+        _fmtStage.Content = width >= 380 ? "연출 →" : "→";
     }
+
+    // ── 글 서식 ──
+    void BuildFormatBars()
+    {
+        Button Make(string name, string text, string say, Action run, Action<TextBlock>? look = null)
+        {
+            var label = new TextBlock { Text = text, FontSize = 15 };
+            look?.Invoke(label);
+            var button = new Button { Name = name, Content = label, Classes = { "tap" }, Focusable = false, MinWidth = 40, Padding = new Thickness(8, 4) };
+            Avalonia.Automation.AutomationProperties.SetName(button, say);
+            button.Click += (_, _) => run();
+            return button;
+        }
+        var bar = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,Auto,Auto,Auto,Auto,Auto,*,Auto"), ColumnSpacing = 4 };
+        var buttons = new[]
+        {
+            Make("FmtBold", "가", "굵게", () => Format(WriterStyleChange.Toggle(WriterStyleKind.Bold)), t => t.FontWeight = FontWeight.Bold),
+            Make("FmtItalic", "가", "기울임", () => Format(WriterStyleChange.Toggle(WriterStyleKind.Italic)), t => t.FontStyle = FontStyle.Italic),
+            Make("FmtStrike", "가", "취소선", () => Format(WriterStyleChange.Toggle(WriterStyleKind.Strike)), t => t.TextDecorations = TextDecorations.Strikethrough),
+            Make("FmtColor", "색", "글자색", () => { _swatches = WriterStyleKind.Color; BuildSwatches(); UpdateBar(); }, t => t.Foreground = Brush.Parse("#D32F2F")),
+            Make("FmtFill", "바탕", "바탕색", () => { _swatches = WriterStyleKind.Fill; BuildSwatches(); UpdateBar(); }, t => t.Background = Brush.Parse("#FFF59D")),
+            Make("FmtClear", "지움", "고른 글자의 서식 지우기", ClearFormat),
+        };
+        for (var i = 0; i < buttons.Length; i++) { Grid.SetColumn(buttons[i], i); bar.Children.Add(buttons[i]); }
+        _fmtStage.Name = "FmtStage";
+        _fmtStage.Click += (_, _) => { if (Focused() is { } row) OpenStaging(row.LineId, lost: false); };
+        Grid.SetColumn(_fmtStage, 7); bar.Children.Add(_fmtStage);
+        _formatBar = bar;
+    }
+
+    /// <summary>색을 고르는 띠. 정해 둔 열 가지와 「없음」이다. 글자색은 진한 색, 바탕색은 옅은 색이다(PC와 같은 값).</summary>
+    void BuildSwatches()
+    {
+        var fill = _swatches == WriterStyleKind.Fill;
+        var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4 };
+        var back = Ui.Tap("←", "서식 띠로");
+        back.Name = "SwatchBack";
+        back.Click += (_, _) => { _swatches = null; UpdateBar(); };
+        row.Children.Add(back);
+        var none = Ui.Tap("없음", fill ? "바탕색 없애기" : "글자색 없애기");
+        none.Name = "SwatchNone";
+        none.Click += (_, _) => Format(new WriterStyleChange(_swatches!.Value));
+        row.Children.Add(none);
+        foreach (var swatch in WriterSwatch.All)
+        {
+            var rgb = swatch.Of(fill);
+            var button = new Button
+            {
+                Name = "Swatch-" + swatch.Key, Focusable = false, MinWidth = 40, MinHeight = 44, Padding = new Thickness(4),
+                Content = new Border { Width = 26, Height = 26, CornerRadius = new CornerRadius(13), Background = new SolidColorBrush(Color.FromRgb(rgb.R, rgb.G, rgb.B)), BorderBrush = Ui.Line, BorderThickness = new Thickness(1) },
+            };
+            Avalonia.Automation.AutomationProperties.SetName(button, swatch.Name);
+            button.Click += (_, _) => Format(new WriterStyleChange(_swatches!.Value, Color: rgb));
+            row.Children.Add(button);
+        }
+        _swatchBar = new ScrollViewer { HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Hidden, VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled, Content = row };
+    }
+
+    (RowUi Row, int Start, int Length)? Picked()
+    {
+        if (Focused() is not { } row) return null;
+        var (a, b) = (Math.Min(row.Box.SelectionStart, row.Box.SelectionEnd), Math.Max(row.Box.SelectionStart, row.Box.SelectionEnd));
+        return b > a ? (row, a, b - a) : null;
+    }
+
+    /// <summary>고른 글자에 모양을 입힌다. 쓰던 글부터 모델에 넣는다 — 서식의 자리는 모델의 글로 잰다.</summary>
+    void Format(WriterStyleChange change)
+    {
+        if (Picked() is not { } picked || !Commit(picked.Row)) return;
+        _session.ApplyStyle(picked.Row.CardId, picked.Row.LineId, picked.Start, picked.Length, change);
+        AfterFormat(picked.Row);
+    }
+
+    void ClearFormat()
+    {
+        if (Picked() is not { } picked || !Commit(picked.Row)) return;
+        if (!_session.ClearStyle(picked.Row.CardId, picked.Row.LineId, picked.Start, picked.Length)) return;
+        AfterFormat(picked.Row);
+    }
+
+    void AfterFormat(RowUi row)
+    {
+        row.Overlay.Set(_session.Marks(row.CardId, row.LineId), row.Text);
+        _undo.IsEnabled = _session.CanUndo;
+        if (!_session.Dirty) return;
+        _saveText.Text = "쓰는 중";
+        _pause.Stop();
+        _pause.Start();
+    }
+
+    internal IReadOnlyList<WriterSpan> ShownMarksOf(int row) => _rows[row].Overlay.Shown();
+    internal string BarKind => ReferenceEquals(_bar.Child, _speakerBar) ? "speaker" : ReferenceEquals(_bar.Child, _formatBar) ? "format" : "swatch";
 
     // ── 고치기 ──
     bool Commit(RowUi row)
@@ -293,6 +413,7 @@ public sealed class ScriptView : UserControl, IBackAware, ILeave, IChrome, IPlay
         }
         row.Pending = false;
         row.Text = row.Box.Text ?? "";
+        row.Overlay.Set(_session.Marks(row.CardId, row.LineId), row.Text);   // 글이 바뀌면 도메인이 서식의 자리를 옮겨 둔다
         _undo.IsEnabled = _session.CanUndo;
         return true;
     }

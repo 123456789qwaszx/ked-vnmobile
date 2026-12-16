@@ -1,3 +1,4 @@
+using Vn.Authoring.Model;
 using Km.Ui.Work;
 
 namespace Km.Tests;
@@ -120,5 +121,43 @@ public class StorySessionTests
         Assert.Equal("모래 시장 1편 › 상회의 천막 안 › 돌아온 대장 · 2번째 줄", s.Where("dune_bazaar_01", "dune_bazaar_01_camp_01", "db01_024"));
         Assert.Contains("마루", s.Speakers);
         Assert.Empty(s.UnlistedSpeakerNames);
+    }
+
+    [Fact]
+    public void 글_서식은_글을_고쳐도_따라오고_저장해_다시_열어도_남는다()
+    {
+        var s = Open();
+        var card = s.Cards("dune_bazaar_01", "dune_bazaar_01_bazaar_01")[0].CardId;
+        const string line = "db01_005";   // 「모래 시장 제일의 흥정꾼, 마루 님이 납셨다! 길을 비켜라!」
+        var text = s.Rows(card).First(r => r.LineId == line).Text;
+        var at = text.IndexOf("흥정꾼", StringComparison.Ordinal);
+        Assert.Empty(s.Marks(card, line));
+
+        // 굵게 → 글자색. 한 구간으로 합쳐진다.
+        s.ApplyStyle(card, line, at, 3, WriterStyleChange.Toggle(WriterStyleKind.Bold));
+        s.ApplyStyle(card, line, at, 3, new WriterStyleChange(WriterStyleKind.Color, Color: WriterSwatch.All[0].Text));
+        var span = Assert.Single(s.Marks(card, line));
+        Assert.Equal((at, 3, true, WriterSwatch.All[0].Text), (span.Start, span.Length, span.Look.Bold, span.Look.Color));
+
+        // 앞에 글을 넣으면 구간이 밀린다. 대사 글은 순수한 글자 그대로다.
+        Assert.Null(s.SetLine(card, line, "마루", "하하! " + text));
+        Assert.Equal(at + 4, Assert.Single(s.Marks(card, line)).Start);
+        Assert.Equal("하하! " + text, s.Rows(card).First(r => r.LineId == line).Text);
+
+        // 다시 누르면 꺼진다(모두 굵으면 끈다). 색은 남는다.
+        s.ApplyStyle(card, line, at + 4, 3, WriterStyleChange.Toggle(WriterStyleKind.Bold));
+        Assert.False(Assert.Single(s.Marks(card, line)).Look.Bold);
+
+        // 저장하고 다시 연다.
+        Assert.Equal(SaveState.Saved, s.Save().State);
+        var again = StorySession.Open(s.ProjectEntry, s.Story);
+        var kept = Assert.Single(again.Marks(card, line));
+        Assert.Equal((at + 4, 3, WriterSwatch.All[0].Text), (kept.Start, kept.Length, kept.Look.Color));
+
+        // 지우기 — 일부만 굵은 범위도 걷힌다.
+        again.ApplyStyle(card, line, at + 4, 1, WriterStyleChange.Toggle(WriterStyleKind.Bold));
+        Assert.True(again.ClearStyle(card, line, 0, 200));
+        Assert.Empty(again.Marks(card, line));
+        Assert.False(again.ClearStyle(card, line, 0, 200));
     }
 }
