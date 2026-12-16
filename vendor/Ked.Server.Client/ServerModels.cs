@@ -7,6 +7,12 @@ namespace Ked.Server.Client;
 /// <summary>거절 또는 실패의 까닭. <c>Code</c>가 약속이고 <c>Detail</c>은 사람이 읽는 글이다.</summary>
 public sealed record ServerProblem(int Status, string Code, string Detail, string? ItemId = null)
 {
+    /// <summary><c>work_exists</c>일 때 이미 있는 작품.</summary>
+    public string? WorkId { get; init; }
+
+    /// <summary><c>revision_conflict</c>일 때 지금 머리의 번호.</summary>
+    public int? Head { get; init; }
+
     /// <summary>서버에 닿지 못했다. 이 라이브러리가 붙이는 code다.</summary>
     public const string Network = "network";
 
@@ -66,13 +72,29 @@ public sealed record ServerAcquisitionList(IReadOnlyList<ServerAcquisition> Acqu
 
 public sealed record ServerUpload(string UploadId, long Size, string Sha256);
 
+/// <summary>작품의 파일 하나 — 프로젝트 폴더에서 본 자리(<c>/</c>로 가른다)와 내용의 길이 · 지문.</summary>
+public sealed record WorkFile(string Path, long Size, string Sha256);
+
+/// <summary>작품의 어느 때의 모습. 요약에는 <c>Files</c>가 없고 시점 하나를 청할 때만 온다.</summary>
+public sealed record ServerRevision(int Number, string Device, DateTimeOffset CreatedAt, int FileCount, long TotalSize,
+    IReadOnlyList<WorkFile>? Files = null);
+
+/// <summary>서버가 아는 내 작품. 아직 올린 것이 없으면 <c>Head</c>가 없다.</summary>
+public sealed record ServerWork(string WorkId, string Name, DateTimeOffset CreatedAt, ServerRevision? Head = null);
+
+public sealed record ServerWorkList(IReadOnlyList<ServerWork> Works);
+public sealed record ServerBlob(string Sha256, long Size);
+
 internal sealed record InviteCheckRequest(string Code);
 internal sealed record DevSignInRequest(string Subject, string? DisplayName, string? InviteCode);
 internal sealed record LoginRequest(string Provider, string RedirectUri, string CodeChallenge, string? InviteCode, string? DisplayName);
 internal sealed record TokenRequest(string LoginId, string Code, string CodeVerifier);
 internal sealed record PackageRef(string UploadId, long Size, string Sha256);
 internal sealed record RegisterRequest(string Target, string PackageId, ServerListing Listing, PackageRef Package);
-internal sealed record ProblemBody(string? Code = null, string? Detail = null, string? ItemId = null);
+internal sealed record ProblemBody(string? Code = null, string? Detail = null, string? ItemId = null, string? WorkId = null, int? Head = null);
+internal sealed record WorkRequest(string Name);
+internal sealed record RevisionRequest(int Base, string Device, IReadOnlyList<WorkFile> Files);
+internal sealed record HashList(IReadOnlyList<string> Hashes);
 
 // 리플렉션 없이 읽고 쓴다. 폰 앱이 쓰지 않는 코드를 덜어 낼 때도 그대로 돈다.
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
@@ -92,4 +114,12 @@ internal sealed record ProblemBody(string? Code = null, string? Detail = null, s
 [JsonSerializable(typeof(TokenRequest))]
 [JsonSerializable(typeof(RegisterRequest))]
 [JsonSerializable(typeof(ProblemBody))]
+[JsonSerializable(typeof(ServerWork))]
+[JsonSerializable(typeof(ServerWorkList))]
+[JsonSerializable(typeof(ServerRevision))]
+[JsonSerializable(typeof(ServerBlob))]
+[JsonSerializable(typeof(WorkRequest))]
+[JsonSerializable(typeof(RevisionRequest))]
+[JsonSerializable(typeof(HashList))]
+[JsonSerializable(typeof(SyncState))]
 internal sealed partial class ServerJson : JsonSerializerContext;

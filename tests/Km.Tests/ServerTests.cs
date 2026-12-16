@@ -182,7 +182,78 @@ sealed class FakeServer : HttpMessageHandler
                 return new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(bytes) };
             }
         }
-        return Fail(404, "not_found");
+        return Works(method, path, caller, body, Json) ?? Fail(404, "not_found");
+    }
+
+    // ── 내 작품 맞추기. 서버의 약속(sync)의 흉내다: 시점은 바탕이 머리일 때만 서고, 파일 내용은 올린 작품에만 묶인다. ──
+    sealed class Work { public required string Id; public required string Name; public required Account Owner; public List<(string Device, JsonArray Files)> Revisions = []; public Dictionary<string, byte[]> Blobs = []; }
+    readonly List<Work> _works = [];
+    public int HeadOf(string name) => _works.Single(w => w.Name == name).Revisions.Count;
+    public int BlobUploads { get; private set; }
+
+    HttpResponseMessage? Works(string method, string[] path, Account caller, byte[] body, Func<JsonNode> json)
+    {
+        if (path is not ["v1", "works", ..]) return null;
+        if (path.Length == 2)
+        {
+            if (method == "GET") return Ok(new JsonObject { ["works"] = new JsonArray([.. _works.Where(w => w.Owner == caller).OrderBy(w => w.Name, StringComparer.Ordinal).Select(WorkJson)]) });
+            var name = (string)json()["name"]!;
+            if (_works.FirstOrDefault(w => w.Owner == caller && string.Equals(w.Name, name, StringComparison.OrdinalIgnoreCase)) is { } existing)
+                return Fail(409, "work_exists", workId: existing.Id);
+            var made = new Work { Id = "wrk_" + (_works.Count + 1), Name = name, Owner = caller };
+            _works.Add(made);
+            return Ok(WorkJson(made), 201);
+        }
+        if (_works.FirstOrDefault(w => w.Id == path[2] && w.Owner == caller) is not { } work) return Fail(404, "not_found");
+        switch (method, path[3..])
+        {
+            case ("GET", []):
+                return Ok(WorkJson(work));
+            case ("POST", ["blobs", "missing"]):
+                return Ok(new JsonObject { ["hashes"] = new JsonArray([.. json()["hashes"]!.AsArray().Select(h => (string)h!).Distinct().Where(h => !work.Blobs.ContainsKey(h)).Select(h => (JsonNode)h)]) });
+            case ("PUT", ["blobs", var sha]):
+                if (Convert.ToHexStringLower(SHA256.HashData(body)) != sha) return Fail(422, "blob_mismatch");
+                work.Blobs[sha] = body;
+                BlobUploads++;
+                return Ok(new JsonObject { ["sha256"] = sha, ["size"] = body.Length }, 201);
+            case ("GET", ["blobs", var sha]):
+                return work.Blobs.TryGetValue(sha, out var bytes) ? new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(bytes) } : Fail(404, "not_found");
+            case ("POST", ["revisions"]):
+            {
+                var request = json();
+                if ((string)request["device"]! is not { Length: >= 1 and <= 60 }) return Fail(400, "invalid_request");
+                if ((int)request["base"]! != work.Revisions.Count) return Fail(409, "revision_conflict", head: work.Revisions.Count);
+                var files = request["files"]!.AsArray();
+                if (files.Any(f => !work.Blobs.ContainsKey((string)f!["sha256"]!))) return Fail(409, "blobs_missing");
+                if (work.Revisions.Count > 0 && JsonNode.DeepEquals(Sorted(work.Revisions[^1].Files), Sorted(files))) return Ok(RevisionJson(work, work.Revisions.Count, false));
+                work.Revisions.Add(((string)request["device"]!, Sorted(files)));
+                return Ok(RevisionJson(work, work.Revisions.Count, false), 201);
+            }
+            case ("GET", ["revisions", var number]):
+                return int.TryParse(number, out var n) && n >= 1 && n <= work.Revisions.Count ? Ok(RevisionJson(work, n, true)) : Fail(404, "not_found");
+        }
+        return null;
+    }
+
+    static JsonArray Sorted(JsonArray files) => new([.. files.OrderBy(f => (string)f!["path"]!, StringComparer.Ordinal).Select(f => f!.DeepClone())]);
+
+    static JsonObject RevisionJson(Work work, int number, bool withFiles)
+    {
+        var (device, files) = work.Revisions[number - 1];
+        var json = new JsonObject
+        {
+            ["number"] = number, ["device"] = device, ["createdAt"] = DateTimeOffset.UtcNow, ["fileCount"] = files.Count,
+            ["totalSize"] = files.Sum(f => (long)f!["size"]!),
+        };
+        if (withFiles) json["files"] = files.DeepClone();
+        return json;
+    }
+
+    static JsonObject WorkJson(Work work)
+    {
+        var json = new JsonObject { ["workId"] = work.Id, ["name"] = work.Name, ["createdAt"] = DateTimeOffset.UtcNow };
+        if (work.Revisions.Count > 0) json["head"] = RevisionJson(work, work.Revisions.Count, false);
+        return json;
     }
 
     readonly HashSet<(string Account, string Item, int Version)> _acquired = [];
@@ -221,10 +292,12 @@ sealed class FakeServer : HttpMessageHandler
     static HttpResponseMessage Ok(JsonNode json, int status = 200) =>
         new((HttpStatusCode)status) { Content = new StringContent(json.ToJsonString(), Encoding.UTF8, "application/json") };
 
-    static HttpResponseMessage Fail(int status, string code, string? itemId = null)
+    static HttpResponseMessage Fail(int status, string code, string? itemId = null, string? workId = null, int? head = null)
     {
         var json = new JsonObject { ["code"] = code, ["detail"] = "흉내 서버의 거절" };
         if (itemId is not null) json["itemId"] = itemId;
+        if (workId is not null) json["workId"] = workId;
+        if (head is not null) json["head"] = head;
         return Ok(json, status);
     }
 }

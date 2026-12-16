@@ -24,6 +24,13 @@ public partial class MainView : UserControl
         Host.Content = next;
     }
 
+    /// <summary>지금의 화면을 다른 것으로 바꾼다. 뒤로 갈 곳은 그대로다.</summary>
+    public void Replace(Control next)
+    {
+        (Host.Content as ILeave)?.OnLeave();
+        Host.Content = next;
+    }
+
     /// <summary>한 단계 위로. 더 올라갈 곳이 없으면 false.</summary>
     public bool Back()
     {

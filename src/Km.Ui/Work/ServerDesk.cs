@@ -102,7 +102,8 @@ public sealed class ServerDesk
         Changed?.Invoke();
     }
 
-    KedServerClient? Client
+    /// <summary>서버를 부르는 손. 서버의 주소가 없으면 없다. 맞추기(<see cref="SyncDesk"/>)가 같이 쓴다.</summary>
+    internal KedServerClient? Client
     {
         get
         {
@@ -218,13 +219,16 @@ public sealed class ServerDesk
 
     string Fail(ServerProblem problem)
     {
-        // 로그인 표가 끝났다. 이 기기에서도 내려놓는다.
-        if (problem.Code == "unauthenticated" && Account.AccessToken is not null)
-        {
-            (Account.AccessToken, Account.ExpiresAt) = (null, null);
-            Save();
-        }
+        Expire(problem.Code);
         return Say(problem);
+    }
+
+    /// <summary>서버가 로그인 표가 끝났다고 하면 이 기기에서도 내려놓는다.</summary>
+    internal void Expire(string? code)
+    {
+        if (code != "unauthenticated" || Account.AccessToken is null) return;
+        (Account.AccessToken, Account.ExpiresAt) = (null, null);
+        Save();
     }
 
     // ── 둘러보기 ──
@@ -310,7 +314,8 @@ public sealed class ServerDesk
         "not_found" => "그런 것이 없다. 그 사이에 바뀌었을 수 있다.",
         "package_exists" => "이 꾸러미는 이미 등록돼 있다.",
         "target_mismatch" => "그 등록물과 자리가 다른 꾸러미다.",
-        "too_large" => "꾸러미가 서버의 한도보다 크다.",
+        "too_large" => "파일이 서버의 한도보다 크다.",
+        "work_exists" => "같은 이름의 작품이 서버에 이미 있다.",
         _ => problem.Status >= 500 ? "서버에 문제가 있다. 조금 뒤에 다시 해 본다." : $"서버가 받지 않았다({problem.Code}). {problem.Detail}",
     };
 

@@ -50,6 +50,7 @@ public sealed class ScriptView : UserControl, IBackAware, ILeave, IChrome, IPlay
     sealed record Spot(string Chapter, string Episode, string? LineId, int Start, int End, double Scroll, bool Keyboard, string Label);
 
     readonly ProjectView _owner;
+    bool _saved = true;
     readonly StorySession _session;
     readonly ProjectPlace _place;
     readonly List<RowUi> _rows = [];
@@ -251,7 +252,7 @@ public sealed class ScriptView : UserControl, IBackAware, ILeave, IChrome, IPlay
         {
             if (_building || (box.Text ?? "") == row.Text) return;
             row.Pending = true;
-            _saveText.Text = "쓰는 중";
+            _saved = false; _saveText.Text = "쓰는 중";
             _pause.Stop();
             _pause.Start();
         };
@@ -399,7 +400,7 @@ public sealed class ScriptView : UserControl, IBackAware, ILeave, IChrome, IPlay
         row.Overlay.Set(_session.Marks(row.CardId, row.LineId), row.Text);
         _undo.IsEnabled = _session.CanUndo;
         if (!_session.Dirty) return;
-        _saveText.Text = "쓰는 중";
+        _saved = false; _saveText.Text = "쓰는 중";
         _pause.Stop();
         _pause.Start();
     }
@@ -415,7 +416,7 @@ public sealed class ScriptView : UserControl, IBackAware, ILeave, IChrome, IPlay
         if (refusal is not null)
         {
             ShowNotice(refusal, null, null);
-            _saveText.Text = "저장 못 함";
+            _saved = false; _saveText.Text = "저장 못 함";
             return false;
         }
         row.Pending = false;
@@ -436,15 +437,16 @@ public sealed class ScriptView : UserControl, IBackAware, ILeave, IChrome, IPlay
         switch (result.State)
         {
             case SaveState.Saved:
-                _saveText.Text = "기기에 저장됨";
+                _saved = true;
+                _saveText.Text = SyncDesk.Current.Short(_owner.Project);
                 if (_notice.Tag as string == "save") HideNotice();
                 break;
             case SaveState.Failed:
-                _saveText.Text = "저장 못 함";
+                _saved = false; _saveText.Text = "저장 못 함";
                 ShowNotice("기기에 저장하지 못했다. 쓴 글은 화면에 그대로 있다. " + result.Problem, "다시 시도", () => SaveNow(), "save");
                 break;
             default:
-                _saveText.Text = "저장 못 함";
+                _saved = false; _saveText.Text = "저장 못 함";
                 ShowNotice("다른 곳에서 이 작품이 바뀌었다. 덮지 않았다. " + result.Problem, "내 것으로 덮기", () => SaveNow(overwrite: true), "save");
                 break;
         }
@@ -662,6 +664,8 @@ public sealed class ScriptView : UserControl, IBackAware, ILeave, IChrome, IPlay
         _life = Application.Current?.TryGetFeature<IActivatableLifetime>();
         if (_life is not null) _life.Deactivated += OnDeactivated;
         RefreshMarks();
+        SyncDesk.Current.Changed += OnSync;
+        OnSync();
         if (_resume is { } spot)
         {
             // 돌아오자마자 다른 에피소드로 가는 일(목차에서 고름)이 먼저 이 자리를 가져갈 수 있다.
@@ -679,6 +683,7 @@ public sealed class ScriptView : UserControl, IBackAware, ILeave, IChrome, IPlay
         _resume = Snapshot();
         if (_pane is not null) _pane.StateChanged -= OnPane;
         if (_life is not null) _life.Deactivated -= OnDeactivated;
+        SyncDesk.Current.Changed -= OnSync;
         if (SaveNow()) Merge();
         AppState.Save();
         base.OnDetachedFromVisualTree(e);
@@ -701,5 +706,11 @@ public sealed class ScriptView : UserControl, IBackAware, ILeave, IChrome, IPlay
     public void OnLeave()
     {
         _session.Merged -= RefreshMarks;
+    }
+
+    // 저장된 채로 서 있을 때만 맞춤 상태를 따라 적는다. 쓰는 중 · 저장 못 함은 건드리지 않는다.
+    void OnSync()
+    {
+        if (_saved) _saveText.Text = SyncDesk.Current.Short(_owner.Project);
     }
 }

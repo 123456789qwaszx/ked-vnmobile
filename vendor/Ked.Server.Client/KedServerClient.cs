@@ -135,17 +135,20 @@ public sealed class KedServerClient(HttpClient http)
     /// 꾸러미 파일을 <paramref name="destination"/>에 내려받고 길이와 지문을 <paramref name="expected"/>와 맞춘다.
     /// 까닭이 돌아오면 <paramref name="destination"/>에 쓴 것은 버린다. 꾸러미 안의 검사는 부르는 쪽(Kl.Core)이 한다.
     /// </summary>
-    public async Task<ServerProblem?> DownloadAsync(string itemId, int version, ServerPackage expected, Stream destination,
+    public Task<ServerProblem?> DownloadAsync(string itemId, int version, ServerPackage expected, Stream destination,
         CancellationToken cancellation = default)
+        => DownloadAsync(ContentPath(itemId, version, "content"), expected.Size, expected.Sha256, destination, cancellation);
+
+    private async Task<ServerProblem?> DownloadAsync(string path, long expectedSize, string expectedSha256, Stream destination, CancellationToken cancellation)
     {
         try
         {
-            using var request = Request(HttpMethod.Get, ContentPath(itemId, version, "content"), null);
+            using var request = Request(HttpMethod.Get, path, null);
             using var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellation);
             if (!response.IsSuccessStatusCode) return await ReadProblemAsync(response, cancellation);
             await using var body = await response.Content.ReadAsStreamAsync(cancellation);
             var (size, sha256) = await CopyAsync(body, destination, cancellation);
-            return size == expected.Size && sha256 == expected.Sha256 ? null
+            return size == expectedSize && sha256 == expectedSha256 ? null
                 : new(0, ServerProblem.PackageMismatch, "받은 파일의 길이나 지문이 다릅니다.");
         }
         catch (Exception e) when (Transport(e, cancellation))
@@ -153,6 +156,61 @@ public sealed class KedServerClient(HttpClient http)
             return new(0, ServerProblem.Network, e.Message);
         }
     }
+
+    // ── 내 작품 맞추기(docs/spec/sync.md). 맞추는 일은 WorkSync가 한다. 여기는 서버의 길을 부를 뿐이다. ──
+
+    /// <summary>작품을 만든다. 같은 이름의 내 작품이 있으면 <c>work_exists</c>이고 <see cref="ServerProblem.WorkId"/>가 온다.</summary>
+    public Task<ServerResult<ServerWork>> CreateWorkAsync(string name, CancellationToken cancellation = default)
+        => SendAsync(HttpMethod.Post, "v1/works", Json(new WorkRequest(name), ServerJson.Default.WorkRequest), ServerJson.Default.ServerWork, cancellation);
+
+    public Task<ServerResult<ServerWorkList>> ListWorksAsync(CancellationToken cancellation = default)
+        => SendAsync(HttpMethod.Get, "v1/works", null, ServerJson.Default.ServerWorkList, cancellation);
+
+    public Task<ServerResult<ServerWork>> GetWorkAsync(string workId, CancellationToken cancellation = default)
+        => SendAsync(HttpMethod.Get, WorkPath(workId), null, ServerJson.Default.ServerWork, cancellation);
+
+    /// <summary>시점 하나와 그 목록 전부.</summary>
+    public Task<ServerResult<ServerRevision>> GetRevisionAsync(string workId, int number, CancellationToken cancellation = default)
+        => SendAsync(HttpMethod.Get, $"{WorkPath(workId)}/revisions/{number.ToString(System.Globalization.CultureInfo.InvariantCulture)}", null,
+            ServerJson.Default.ServerRevision, cancellation);
+
+    /// <summary>보낸 지문 가운데 이 작품에 아직 올리지 않은 것.</summary>
+    public async Task<ServerResult<IReadOnlyList<string>>> FindMissingBlobsAsync(string workId, IReadOnlyList<string> hashes, CancellationToken cancellation = default)
+    {
+        List<string> missing = [];
+        // 서버는 한 번에 5,000개까지 받는다.
+        foreach (string[] chunk in hashes.Distinct().Chunk(5000))
+        {
+            var result = await SendAsync(HttpMethod.Post, $"{WorkPath(workId)}/blobs/missing", Json(new HashList(chunk), ServerJson.Default.HashList),
+                ServerJson.Default.HashList, cancellation);
+            if (result.Value is not { } part) return new(null, result.Problem);
+            missing.AddRange(part.Hashes);
+        }
+        return new(missing, null);
+    }
+
+    /// <summary>파일 내용을 올린다. 서버가 센 지문이 <paramref name="sha256"/>과 다르면 <c>blob_mismatch</c>다 — 올리는 사이에 파일이 바뀐 것이다.</summary>
+    public async Task<ServerProblem?> UploadBlobAsync(string workId, string sha256, Stream content, long size, CancellationToken cancellation = default)
+    {
+        var body = new BorrowedContent(content, size);
+        body.Headers.ContentType = new("application/octet-stream");
+        var result = await SendAsync(HttpMethod.Put, $"{WorkPath(workId)}/blobs/{sha256}", body, ServerJson.Default.ServerBlob, cancellation);
+        return result.Problem;
+    }
+
+    /// <summary>파일 내용을 <paramref name="destination"/>에 내려받고 길이와 지문을 <paramref name="expected"/>와 맞춘다.</summary>
+    public Task<ServerProblem?> DownloadBlobAsync(string workId, WorkFile expected, Stream destination, CancellationToken cancellation = default)
+        => DownloadAsync($"{WorkPath(workId)}/blobs/{expected.Sha256}", expected.Size, expected.Sha256, destination, cancellation);
+
+    /// <summary>
+    /// 다음 시점을 올린다. <paramref name="baseNumber"/>가 서버의 머리와 다르면 <c>revision_conflict</c>이고 <see cref="ServerProblem.Head"/>가 온다.
+    /// </summary>
+    public Task<ServerResult<ServerRevision>> PushRevisionAsync(string workId, int baseNumber, string device, IReadOnlyList<WorkFile> files,
+        CancellationToken cancellation = default)
+        => SendAsync(HttpMethod.Post, $"{WorkPath(workId)}/revisions", Json(new RevisionRequest(baseNumber, device, files), ServerJson.Default.RevisionRequest),
+            ServerJson.Default.ServerRevision, cancellation);
+
+    private static string WorkPath(string workId) => $"v1/works/{Uri.EscapeDataString(workId)}";
 
     private static string ContentPath(string itemId, int version, string leaf)
         => $"v1/items/{Uri.EscapeDataString(itemId)}/versions/{version.ToString(System.Globalization.CultureInfo.InvariantCulture)}/{leaf}";
@@ -268,7 +326,7 @@ public sealed class KedServerClient(HttpClient http)
         {
             await using var body = await response.Content.ReadAsStreamAsync(cancellation);
             if (await JsonSerializer.DeserializeAsync(body, ServerJson.Default.ProblemBody, cancellation) is { Code: { } code } problem)
-                return new(status, code, problem.Detail ?? "", problem.ItemId);
+                return new(status, code, problem.Detail ?? "", problem.ItemId) { WorkId = problem.WorkId, Head = problem.Head };
         }
         catch (JsonException) { }
         return new(status, ServerProblem.BadResponse, $"HTTP {status}");

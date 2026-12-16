@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Platform;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Ked.Server.Client;
 using Km.Ui.Work;
 
 namespace Km.Ui.Views;
@@ -19,6 +20,13 @@ public sealed class ProjectView : UserControl, IBackAware, ILeave
     readonly Border _shade = new() { IsVisible = false, Background = new SolidColorBrush(Colors.Black, 0.35) };
     readonly Border _sheet = new() { IsVisible = false, VerticalAlignment = VerticalAlignment.Bottom, BorderThickness = new Thickness(0, 1, 0, 0), CornerRadius = new CornerRadius(12, 12, 0, 0) };
     PlayerLink? _player;
+    readonly SyncDesk _sync = SyncDesk.Current;
+    readonly TextBox _publishName = new() { Name = "HomePublishName", PlaceholderText = "서버에 올릴 이름", FontSize = 15, Margin = new Thickness(14, 0, 14, 8) };
+    string? _syncNotice;
+    bool _renaming;
+
+    internal string? SyncNotice => _syncNotice;
+    internal Task Syncing { get; private set; } = Task.CompletedTask;
 
     static readonly string[] Tabs = ["대본", "연출", "배정", "재료"];
     readonly ContentControl _top = new();
@@ -71,6 +79,8 @@ public sealed class ProjectView : UserControl, IBackAware, ILeave
         {
             Session = StorySession.Open(Project, Story);
             Desk = new StagingDesk(Session);
+            // 저장한 뒤에 스스로 올린다 (PLATFORM S10).
+            Session.Merged += () => _sync.NoteSaved(Project);
             SessionProblem = null;
         }
         catch (Exception e) when (e is IOException or InvalidDataException or UnauthorizedAccessException)
@@ -83,6 +93,8 @@ public sealed class ProjectView : UserControl, IBackAware, ILeave
     public void Show(ProjectTab tab)
     {
         LeaveBody();
+        // 배정과 재료는 원고를 거치지 않고 파일을 고친다. 그 화면을 떠날 때 올린다.
+        if (Tab is ProjectTab.Casting or ProjectTab.Assets && tab != Tab) _sync.NoteSaved(Project);
         Tab = tab;
         var place = AppState.Place(Project.Id);
         var target = StagingTarget;
@@ -119,7 +131,7 @@ public sealed class ProjectView : UserControl, IBackAware, ILeave
         }
         else
         {
-            _top.Content = Ui.TopBar(back, Ui.Title(Project.Name, Tab == ProjectTab.Home ? "프로젝트 홈" : Story?.Name), Ui.Small("기기에 저장됨"));
+            _top.Content = Ui.TopBar(back, Ui.Title(Project.Name, Tab == ProjectTab.Home ? "프로젝트 홈" : Story?.Name), Ui.Small(_sync.Short(Project)));
         }
     }
 
@@ -358,6 +370,7 @@ public sealed class ProjectView : UserControl, IBackAware, ILeave
         store.Name = "HomeStore";
         store.Click += (_, _) => Main?.Go(new StoreView(Main, Project));
         list.Children.Add(store);
+        AddSyncRows(list);
         if (Project.Stories.Count > 1)
         {
             list.Children.Add(new TextBlock { Text = "이야기", Classes = { "small" }, Margin = new Thickness(14, 12, 14, 4) });
@@ -374,6 +387,82 @@ public sealed class ProjectView : UserControl, IBackAware, ILeave
         }
         if (Project.Problem is not null) list.Children.Add(Ui.Placeholder("읽지 못했다", Project.Problem));
         return new ScrollViewer { Content = list };
+    }
+
+    // ── 서버와 맞추기 (PLAN M11 · PLATFORM S10) ──
+    void AddSyncRows(StackPanel list)
+    {
+        var state = _sync.StateOf(Project);
+        if (!state.Linked && !ServerDesk.Current.SignedIn) return;   // 서버를 쓰지 않는 사람에게는 보이지 않는다
+        if (_syncNotice is not null) list.Children.Add(Ui.Placeholder("서버와 맞추기", _syncNotice));
+        if (!state.Linked)
+        {
+            var publish = Ui.Row(Ui.Bold("서버에 올리기"), Ui.Small("이 작품을 서버에 올려 다른 기기와 맞춘다. 올린 뒤에는 저장할 때마다 스스로 맞춘다."));
+            publish.Name = "HomePublish";
+            publish.Click += (_, _) => Syncing = PublishAsync();
+            list.Children.Add(publish);
+            if (_renaming)
+            {
+                // 이름 칸은 하나를 다시 쓴다(적던 글이 남는다). 앞의 화면에서 떼어 붙인다.
+                (_publishName.Parent as Panel)?.Children.Remove(_publishName);
+                list.Children.Add(_publishName);
+            }
+            return;
+        }
+        var row = state.Mark == SyncMark.Conflicts
+            ? Ui.Row(Ui.Bold("고르기"), Ui.Small(state.Text), Ui.Small("고를 때까지 이 작품은 올라가지 않는다. 받는 것은 계속한다."))
+            : Ui.Row(Ui.Bold("지금 맞추기"), Ui.Small(state.Text));
+        row.Name = "HomeSync";
+        row.IsEnabled = state.Mark != SyncMark.Working;
+        row.Click += (_, _) =>
+        {
+            if (state.Mark == SyncMark.Conflicts) Main?.Go(new ConflictView(Main, Project));
+            else Syncing = SyncNowAsync();
+        };
+        list.Children.Add(row);
+        if (_sync.SkippedOf(Project) is { Count: > 0 } skipped)
+            list.Children.Add(Ui.Placeholder($"맞추지 않는 파일 {skipped.Count}개", "이름이 다른 기기에서 쓸 수 없는 꼴이다: " + string.Join(" · ", skipped.Take(5))));
+    }
+
+    async Task PublishAsync()
+    {
+        var name = _renaming ? _publishName.Text ?? "" : Project.Name;
+        _syncNotice = "서버에 올리는 중이다…";
+        RefreshHome();
+        _syncNotice = await _sync.PublishAsync(Project, name);
+        // 이름이 겹쳤으면 다른 이름을 적게 한다.
+        if (_syncNotice is not null && !_sync.StateOf(Project).Linked && !_renaming)
+        {
+            _renaming = true;
+            _publishName.Text = Project.Name;
+        }
+        RefreshHome();
+    }
+
+    /// <summary>지금 맞춘다. 쓰던 것을 먼저 저장하고, 받은 것이 있으면 작품을 다시 연다 — 열어 둔 원고가 받은 파일과 어긋나지 않게.</summary>
+    async Task SyncNowAsync()
+    {
+        _syncNotice = null;
+        if (Session is { } session) await session.SettleAsync();
+        var result = await _sync.SyncAsync(Project);
+        if (result is null) return;
+        _syncNotice = result.Outcome switch
+        {
+            SyncOutcome.Synced when result.Received + result.Sent == 0 => null,
+            SyncOutcome.Synced => $"맞췄다. 받은 것 {result.Received} · 올린 것 {result.Sent}.",
+            SyncOutcome.Conflicts => $"받은 것 {result.Received}. 두 기기에서 다르게 고친 것이 {result.Conflicts}개 있다. 「고르기」에서 고른다.",
+            _ => null,   // 까닭은 상태 줄에 있다
+        };
+        if (result.Received > 0 && Workspace.Read(Project.Folder) is { } fresh && Main?.Current == this)
+            Main.Replace(new ProjectView(Main, fresh, ProjectTab.Home) { _syncNotice = _syncNotice });
+        else RefreshHome();
+    }
+
+    void RefreshHome()
+    {
+        if (Tab != ProjectTab.Home) return;
+        _body.Content = Home();
+        RefreshTop();
     }
 
     /// <summary>메뉴의 화면에서는 홈으로 한 단계. 홈에서는 틀이 목록으로 데려간다.</summary>
@@ -394,11 +483,14 @@ public sealed class ProjectView : UserControl, IBackAware, ILeave
         base.OnAttachedToVisualTree(e);
         _pane = TopLevel.GetTopLevel(this)?.InputPane;
         if (_pane is not null) { _pane.StateChanged += OnPane; _bar.IsVisible = _pane.State != InputPaneState.Open; }
+        _sync.Changed += RefreshHome;
+        _ = _sync.RefreshAsync(Project);
     }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         if (_pane is not null) _pane.StateChanged -= OnPane;
+        _sync.Changed -= RefreshHome;
         base.OnDetachedFromVisualTree(e);
     }
 
