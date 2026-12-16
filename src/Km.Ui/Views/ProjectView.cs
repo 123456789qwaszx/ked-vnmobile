@@ -86,7 +86,7 @@ public sealed class ProjectView : UserControl, IBackAware, ILeave
                 ? new StagingLineView(this, session, desk, place.Staging, t.LineId, fromScript: true)
                 : new StagingListView(this, session, desk, place.Staging, place.Staging.LineId ?? place.LineId),
             ProjectTab.Staging => Problem(),
-            ProjectTab.Casting => Ui.Placeholder("배정", "인물과 장면 배정, 연출 초안 적용. 화면 검토가 끝난 뒤 짓는다."),
+            ProjectTab.Casting => Story is { } story ? new CastingView(this, Project, story) : Problem(),
             _ => Ui.Placeholder("재료", "인물 · 그림 · 소리. 화면 검토가 끝난 뒤 짓는다."),
         };
         RefreshTop();
@@ -233,8 +233,16 @@ public sealed class ProjectView : UserControl, IBackAware, ILeave
         }
     }
 
+    /// <summary>연출 원고가 밖에서 통째로 바뀌었다(연출 초안을 넣었다). 열어 둔 이야기를 놓는다 — 다음에 쓸 때 다시 연다.</summary>
+    public void ReopenStory()
+    {
+        Session = null;
+        Desk = null;
+    }
+
     // ── 시트 ──
-    void OpenSheet(string title, Control content)
+    /// <summary>아래에서 올라오는 시트. 기기의 뒤로 가기는 이것부터 닫는다.</summary>
+    public void OpenSheet(string title, Control content)
     {
         var close = Ui.Tap("✕", "닫기");
         close.Name = "PlaySheetClose";
@@ -254,7 +262,7 @@ public sealed class ProjectView : UserControl, IBackAware, ILeave
         _shade.IsVisible = _sheet.IsVisible = true;
     }
 
-    void CloseSheet()
+    public void CloseSheet()
     {
         _shade.IsVisible = _sheet.IsVisible = false;
         _sheet.Child = null;
