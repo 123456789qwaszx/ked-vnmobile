@@ -1,0 +1,6305 @@
+{
+  "schema": "motion-authoring/3",
+  "motions": [
+    {
+      "name": "g01_hop",
+      "rig": "character",
+      "duration": 0.3333,
+      "end": "restore",
+      "channels": [
+        {
+          "node": "CharacterPortrait_Track_Move",
+          "kind": "position",
+          "y": {
+            "keys": [
+              {
+                "t": 0,
+                "v": 0,
+                "tangent": "flat"
+              },
+              {
+                "t": 0.033333335,
+                "v": 15.6,
+                "tangent": "free",
+                "inTangent": 513.26,
+                "outTangent": 513.26
+              },
+              {
+                "t": 0.13333334,
+                "v": 58.11,
+                "tangent": "auto"
+              },
+              {
+                "t": 0.16666667,
+                "v": 60.04,
+                "tangent": "flat"
+              },
+              {
+                "t": 0.26666668,
+                "v": 30.33,
+                "tangent": "free",
+                "inTangent": -533.56,
+                "outTangent": -533.56
+              },
+              {
+                "t": 0.3333,
+                "v": 0,
+                "tangent": "flat"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "g02_nod",
+      "rig": "character",
+      "duration": 0.5333,
+      "end": "restore",
+      "channels": [
+        {
+          "node": "CharacterPortrait_Track_Move",
+          "kind": "position",
+          "y": {
+            "keys": [
+              {
+                "t": 0,
+                "v": 0,
+                "tangent": "flat"
+              },
+              {
+                "t": 0.06666667,
+                "v": -29.69,
+                "tangent": "free",
+                "inTangent": -569.62,
+                "outTangent": -569.62
+              },
+              {
+                "t": 0.26666668,
+                "v": -95.92,
+                "tangent": "flat"
+              },
+              {
+                "t": 0.46666667,
+                "v": -29.44,
+                "tangent": "free",
+                "inTangent": 568.58,
+                "outTangent": 568.58
+              },
+              {
+                "t": 0.5333,
+                "v": 0,
+                "tangent": "flat"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "g03_shake",
+      "rig": "character",
+      "duration": 0.3333,
+      "end": "restore",
+      "channels": [
+        {
+          "node": "CharacterPortrait_Track_Move",
+          "kind": "position",
+          "x": {
+            "keys": [
+              {
+                "t": 0,
+                "v": 0,
+                "tangent": "flat"
+              },
+              {
+                "t": 0.033333335,
+                "v": -11.49,
+                "tangent": "flat"
+              },
+              {
+                "t": 0.06666667,
+                "v": -11.46,
+                "tangent": "auto"
+              },
+              {
+                "t": 0.1,
+                "v": 6.05,
+                "tangent": "auto"
+              },
+              {
+                "t": 0.13333334,
+                "v": 17.77,
+                "tangent": "flat"
+              },
+              {
+                "t": 0.16666667,
+                "v": -0.15,
+                "tangent": "auto"
+              },
+              {
+                "t": 0.2,
+                "v": -15.56,
+                "tangent": "flat"
+              },
+              {
+                "t": 0.23333333,
+                "v": -5.88,
+                "tangent": "auto"
+              },
+              {
+                "t": 0.26666668,
+                "v": 15.56,
+                "tangent": "flat"
+              },
+              {
+                "t": 0.3,
+                "v": 11.29,
+                "tangent": "auto"
+              },
+              {
+                "t": 0.3333,
+                "v": 0,
+                "tangent": "flat"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "g04_sway",
+      "rig": "character",
+      "duration": 1.4,
+      "end": "restore",
+      "channels": [
+        {
+          "node": "CharacterPortrait_Track_Move",
+          "kind": "position",
+          "x": {
+            "keys": [
+              {
+                "t": 0,
+                "v": 0,
+                "tangent": "flat"
+              },
+              {
+                "t": 0.033333335,
+                "v": -5.17,
+                "tangent": "auto"
+              },
+              {
+                "t": 0.16666667,
+                "v": -17.01,
+                "tangent": "flat"
+              },
+              {
+                "t": 0.53333336,
+                "v": 17.1,
+                "tangent": "flat"
+              },
+              {
+                "t": 0.8666667,
+                "v": -17.06,
+                "tangent": "flat"
+              },
+              {
+                "t": 0.96666664,
+                "v": -13.04,
+                "tangent": "auto"
+              },
+              {
+                "t": 1.1333333,
+                "v": 12.66,
+                "tangent": "auto"
+              },
+              {
+                "t": 1.2333333,
+                "v": 16.95,
+                "tangent": "flat"
+              },
+              {
+                "t": 1.3666667,
+                "v": 5.97,
+                "tangent": "auto"
+              },
+              {
+                "t": 1.4,
+                "v": 0,
+                "tangent": "flat"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "g05_flinch",
+      "rig": "character",
+      "duration": 0.2333,
+      "end": "restore",
+      "channels": [
+        {
+          "node": "CharacterPortrait_Track_Move",
+          "kind": "position",
+          "x": {
+            "keys": [
+              {
+                "t": 0,
+                "v": 0,
+                "tangent": "flat"
+              },
+              {
+                "t": 0.033333335,
+                "v": 5.14,
+                "tangent": "flat"
+              },
+              {
+                "t": 0.1,
+                "v": -5.98,
+                "tangent": "flat"
+              },
+              {
+                "t": 0.13333334,
+                "v": 3.03,
+                "tangent": "flat"
+              },
+              {
+                "t": 0.2,
+                "v": -5.13,
+                "tangent": "flat"
+              },
+              {
+                "t": 0.2333,
+                "v": 0,
+                "tangent": "flat"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "g06_nod2",
+      "rig": "character",
+      "duration": 0.6,
+      "end": "restore",
+      "channels": [
+        {
+          "node": "CharacterPortrait_Track_Move",
+          "kind": "position",
+          "y": {
+            "keys": [
+              {
+                "t": 0,
+                "v": 0,
+                "tangent": "flat"
+              },
+              {
+                "t": 0.033333335,
+                "v": -9.36,
+                "tangent": "free",
+                "inTangent": -306.55,
+                "outTangent": -306.55
+              },
+              {
+                "t": 0.16666667,
+                "v": -35.74,
+                "tangent": "flat"
+              },
+              {
+                "t": 0.26666668,
+                "v": -15.01,
+                "tangent": "auto"
+              },
+              {
+                "t": 0.3,
+                "v": -3,
+                "tangent": "flat"
+              },
+              {
+                "t": 0.36666667,
+                "v": -10.18,
+                "tangent": "auto"
+              },
+              {
+                "t": 0.46666667,
+                "v": -17.84,
+                "tangent": "flat"
+              },
+              {
+                "t": 0.56666666,
+                "v": -7.66,
+                "tangent": "auto"
+              },
+              {
+                "t": 0.6,
+                "v": 0,
+                "tangent": "flat"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "g07_bounce",
+      "rig": "character",
+      "duration": 0.6333,
+      "end": "restore",
+      "channels": [
+        {
+          "node": "CharacterPortrait_Track_Move",
+          "kind": "position",
+          "y": {
+            "keys": [
+              {
+                "t": 0,
+                "v": 0,
+                "tangent": "flat"
+              },
+              {
+                "t": 0.033333335,
+                "v": 8.02,
+                "tangent": "auto"
+              },
+              {
+                "t": 0.06666667,
+                "v": 35.33,
+                "tangent": "auto"
+              },
+              {
+                "t": 0.1,
+                "v": 45.57,
+                "tangent": "flat"
+              },
+              {
+                "t": 0.13333334,
+                "v": 23.02,
+                "tangent": "auto"
+              },
+              {
+                "t": 0.16666667,
+                "v": -0.03,
+                "tangent": "free",
+                "inTangent": -781.07,
+                "outTangent": -781.07
+              },
+              {
+                "t": 0.23333333,
+                "v": -45.72,
+                "tangent": "flat"
+              },
+              {
+                "t": 0.26666668,
+                "v": -43.38,
+                "tangent": "auto"
+              },
+              {
+                "t": 0.33333334,
+                "v": 4.25,
+                "tangent": "free",
+                "inTangent": 595.73,
+                "outTangent": 595.73
+              },
+              {
+                "t": 0.4,
+                "v": 22.68,
+                "tangent": "flat"
+              },
+              {
+                "t": 0.43333334,
+                "v": 14.7,
+                "tangent": "auto"
+              },
+              {
+                "t": 0.46666667,
+                "v": 7.7,
+                "tangent": "auto"
+              },
+              {
+                "t": 0.5,
+                "v": -17.76,
+                "tangent": "auto"
+              },
+              {
+                "t": 0.53333336,
+                "v": -21.83,
+                "tangent": "flat"
+              },
+              {
+                "t": 0.56666666,
+                "v": -20.03,
+                "tangent": "auto"
+              },
+              {
+                "t": 0.6333,
+                "v": 0,
+                "tangent": "flat"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "g08_bow",
+      "rig": "character",
+      "duration": 0.7333,
+      "end": "restore",
+      "channels": [
+        {
+          "node": "CharacterPortrait_Track_Move",
+          "kind": "position",
+          "y": {
+            "keys": [
+              {
+                "t": 0,
+                "v": 0,
+                "tangent": "flat"
+              },
+              {
+                "t": 0.06666667,
+                "v": -13.36,
+                "tangent": "free",
+                "inTangent": -262.63,
+                "outTangent": -262.63
+              },
+              {
+                "t": 0.36666667,
+                "v": -59.86,
+                "tangent": "flat"
+              },
+              {
+                "t": 0.6,
+                "v": -31.73,
+                "tangent": "free",
+                "inTangent": 208.1,
+                "outTangent": 208.1
+              },
+              {
+                "t": 0.7333,
+                "v": 0,
+                "tangent": "flat"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "g09_dip",
+      "rig": "character",
+      "duration": 0.3667,
+      "end": "restore",
+      "channels": [
+        {
+          "node": "CharacterPortrait_Track_Move",
+          "kind": "position",
+          "y": {
+            "keys": [
+              {
+                "t": 0,
+                "v": 0,
+                "tangent": "flat"
+              },
+              {
+                "t": 0.033333335,
+                "v": -11.98,
+                "tangent": "free",
+                "inTangent": -399.75,
+                "outTangent": -399.75
+              },
+              {
+                "t": 0.16666667,
+                "v": -53.4,
+                "tangent": "auto"
+              },
+              {
+                "t": 0.2,
+                "v": -53.42,
+                "tangent": "flat"
+              },
+              {
+                "t": 0.33333334,
+                "v": -11.98,
+                "tangent": "free",
+                "inTangent": 399.39,
+                "outTangent": 399.39
+              },
+              {
+                "t": 0.3667,
+                "v": 0,
+                "tangent": "flat"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "g10_bob",
+      "rig": "character",
+      "duration": 0.3,
+      "end": "restore",
+      "channels": [
+        {
+          "node": "CharacterPortrait_Track_Move",
+          "kind": "position",
+          "y": {
+            "keys": [
+              {
+                "t": 0,
+                "v": 0,
+                "tangent": "flat"
+              },
+              {
+                "t": 0.033333335,
+                "v": -8.09,
+                "tangent": "free",
+                "inTangent": -230.24,
+                "outTangent": -230.24
+              },
+              {
+                "t": 0.16666667,
+                "v": -23.7,
+                "tangent": "flat"
+              },
+              {
+                "t": 0.26666668,
+                "v": -8.06,
+                "tangent": "auto"
+              },
+              {
+                "t": 0.3,
+                "v": 0,
+                "tangent": "flat"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "g11_lift",
+      "rig": "character",
+      "duration": 0.8,
+      "end": "restore",
+      "channels": [
+        {
+          "node": "CharacterPortrait_Track_Move",
+          "kind": "position",
+          "y": {
+            "keys": [
+              {
+                "t": 0,
+                "v": 0,
+                "tangent": "flat"
+              },
+              {
+                "t": 0.06666667,
+                "v": 14.85,
+                "tangent": "auto"
+              },
+              {
+                "t": 0.2,
+                "v": 24.3,
+                "tangent": "flat"
+              },
+              {
+                "t": 0.33333334,
+                "v": 10.84,
+                "tangent": "free",
+                "inTangent": -189.84,
+                "outTangent": -189.84
+              },
+              {
+                "t": 0.4,
+                "v": 3.23,
+                "tangent": "flat"
+              },
+              {
+                "t": 0.5,
+                "v": 18.46,
+                "tangent": "auto"
+              },
+              {
+                "t": 0.6,
+                "v": 24.34,
+                "tangent": "flat"
+              },
+              {
+                "t": 0.76666665,
+                "v": 6.22,
+                "tangent": "auto"
+              },
+              {
+                "t": 0.8,
+                "v": 0,
+                "tangent": "flat"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "g12_lean",
+      "rig": "character",
+      "duration": 0.5333,
+      "end": "restore",
+      "channels": [
+        {
+          "node": "CharacterPortrait_Track_Move",
+          "kind": "position",
+          "x": {
+            "keys": [
+              {
+                "t": 0,
+                "v": 0,
+                "tangent": "flat"
+              },
+              {
+                "t": 0.033333335,
+                "v": 15.05,
+                "tangent": "free",
+                "inTangent": 479.5,
+                "outTangent": 479.5
+              },
+              {
+                "t": 0.13333334,
+                "v": 48.04,
+                "tangent": "flat"
+              },
+              {
+                "t": 0.2,
+                "v": 39.12,
+                "tangent": "free",
+                "inTangent": -242.53,
+                "outTangent": -242.53
+              },
+              {
+                "t": 0.23333333,
+                "v": 14.85,
+                "tangent": "auto"
+              },
+              {
+                "t": 0.26666668,
+                "v": 5.03,
+                "tangent": "flat"
+              },
+              {
+                "t": 0.3,
+                "v": 24.46,
+                "tangent": "auto"
+              },
+              {
+                "t": 0.36666667,
+                "v": 47.03,
+                "tangent": "flat"
+              },
+              {
+                "t": 0.4,
+                "v": 46.98,
+                "tangent": "auto"
+              },
+              {
+                "t": 0.46666667,
+                "v": 23.97,
+                "tangent": "auto"
+              },
+              {
+                "t": 0.5,
+                "v": 4.85,
+                "tangent": "auto"
+              },
+              {
+                "t": 0.5333,
+                "v": 0,
+                "tangent": "flat"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "g12_lean_m",
+      "rig": "character",
+      "duration": 0.5333,
+      "end": "restore",
+      "channels": [
+        {
+          "node": "CharacterPortrait_Track_Move",
+          "kind": "position",
+          "x": {
+            "keys": [
+              {
+                "t": 0,
+                "v": 0,
+                "tangent": "flat"
+              },
+              {
+                "t": 0.033333335,
+                "v": -15.05,
+                "tangent": "free",
+                "inTangent": -479.5,
+                "outTangent": -479.5
+              },
+              {
+                "t": 0.13333334,
+                "v": -48.04,
+                "tangent": "flat"
+              },
+              {
+                "t": 0.2,
+                "v": -39.12,
+                "tangent": "free",
+                "inTangent": 242.53,
+                "outTangent": 242.53
+              },
+              {
+                "t": 0.23333333,
+                "v": -14.85,
+                "tangent": "auto"
+              },
+              {
+                "t": 0.26666668,
+                "v": -5.03,
+                "tangent": "flat"
+              },
+              {
+                "t": 0.3,
+                "v": -24.46,
+                "tangent": "auto"
+              },
+              {
+                "t": 0.36666667,
+                "v": -47.03,
+                "tangent": "flat"
+              },
+              {
+                "t": 0.4,
+                "v": -46.98,
+                "tangent": "auto"
+              },
+              {
+                "t": 0.46666667,
+                "v": -23.97,
+                "tangent": "auto"
+              },
+              {
+                "t": 0.5,
+                "v": -4.85,
+                "tangent": "auto"
+              },
+              {
+                "t": 0.5333,
+                "v": 0,
+                "tangent": "flat"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "g13_heave",
+      "rig": "character",
+      "duration": 0.7667,
+      "end": "restore",
+      "channels": [
+        {
+          "node": "CharacterPortrait_Track_Move",
+          "kind": "position",
+          "y": {
+            "keys": [
+              {
+                "t": 0,
+                "v": 0,
+                "tangent": "flat"
+              },
+              {
+                "t": 0.033333335,
+                "v": 22.86,
+                "tangent": "auto"
+              },
+              {
+                "t": 0.06666667,
+                "v": 49.2,
+                "tangent": "free",
+                "inTangent": 639.87,
+                "outTangent": 639.87
+              },
+              {
+                "t": 0.13333334,
+                "v": 73.61,
+                "tangent": "flat"
+              },
+              {
+                "t": 0.16666667,
+                "v": 69.88,
+                "tangent": "free",
+                "inTangent": -196.66,
+                "outTangent": -196.66
+              },
+              {
+                "t": 0.23333333,
+                "v": 15.16,
+                "tangent": "free",
+                "inTangent": -255.4,
+                "outTangent": -255.4
+              },
+              {
+                "t": 0.26666668,
+                "v": 10.13,
+                "tangent": "flat"
+              },
+              {
+                "t": 0.3,
+                "v": 29.1,
+                "tangent": "auto"
+              },
+              {
+                "t": 0.36666667,
+                "v": 48.44,
+                "tangent": "flat"
+              },
+              {
+                "t": 0.4,
+                "v": 46.56,
+                "tangent": "auto"
+              },
+              {
+                "t": 0.46666667,
+                "v": 19.64,
+                "tangent": "auto"
+              },
+              {
+                "t": 0.5,
+                "v": 0.12,
+                "tangent": "flat"
+              },
+              {
+                "t": 0.53333336,
+                "v": 9.77,
+                "tangent": "free",
+                "inTangent": 273.18,
+                "outTangent": 273.18
+              },
+              {
+                "t": 0.6333333,
+                "v": 24.34,
+                "tangent": "flat"
+              },
+              {
+                "t": 0.7,
+                "v": 14.05,
+                "tangent": "auto"
+              },
+              {
+                "t": 0.7667,
+                "v": 0,
+                "tangent": "flat"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "g14_pip",
+      "rig": "character",
+      "duration": 0.3333,
+      "end": "restore",
+      "channels": [
+        {
+          "node": "CharacterPortrait_Track_Move",
+          "kind": "position",
+          "y": {
+            "keys": [
+              {
+                "t": 0,
+                "v": 0,
+                "tangent": "flat"
+              },
+              {
+                "t": 0.06666667,
+                "v": 11.83,
+                "tangent": "auto"
+              },
+              {
+                "t": 0.16666667,
+                "v": 24.4,
+                "tangent": "flat"
+              },
+              {
+                "t": 0.3,
+                "v": 8.07,
+                "tangent": "free",
+                "inTangent": -235.16,
+                "outTangent": -235.16
+              },
+              {
+                "t": 0.3333,
+                "v": 0,
+                "tangent": "flat"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "g15_patter",
+      "rig": "character",
+      "duration": 0.4667,
+      "end": "restore",
+      "channels": [
+        {
+          "node": "CharacterPortrait_Track_Move",
+          "kind": "position",
+          "y": {
+            "keys": [
+              {
+                "t": 0,
+                "v": 0,
+                "tangent": "flat"
+              },
+              {
+                "t": 0.033333335,
+                "v": 24.52,
+                "tangent": "auto"
+              },
+              {
+                "t": 0.06666667,
+                "v": 28.76,
+                "tangent": "flat"
+              },
+              {
+                "t": 0.13333334,
+                "v": -18.61,
+                "tangent": "free",
+                "inTangent": -489.34,
+                "outTangent": -489.34
+              },
+              {
+                "t": 0.16666667,
+                "v": -30.32,
+                "tangent": "flat"
+              },
+              {
+                "t": 0.2,
+                "v": -16.18,
+                "tangent": "auto"
+              },
+              {
+                "t": 0.26666668,
+                "v": 29.29,
+                "tangent": "flat"
+              },
+              {
+                "t": 0.3,
+                "v": 22.94,
+                "tangent": "free",
+                "inTangent": -306.19,
+                "outTangent": -306.19
+              },
+              {
+                "t": 0.36666667,
+                "v": -26.09,
+                "tangent": "free",
+                "inTangent": -183.21,
+                "outTangent": -183.21
+              },
+              {
+                "t": 0.4,
+                "v": -29.61,
+                "tangent": "flat"
+              },
+              {
+                "t": 0.43333334,
+                "v": -5.28,
+                "tangent": "auto"
+              },
+              {
+                "t": 0.4667,
+                "v": 0,
+                "tangent": "flat"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "g16_quiver",
+      "rig": "character",
+      "duration": 0.5,
+      "end": "restore",
+      "channels": [
+        {
+          "node": "CharacterPortrait_Track_Move",
+          "kind": "position",
+          "y": {
+            "keys": [
+              {
+                "t": 0,
+                "v": 0,
+                "tangent": "flat"
+              },
+              {
+                "t": 0.033333335,
+                "v": 16.17,
+                "tangent": "flat"
+              },
+              {
+                "t": 0.1,
+                "v": -16.16,
+                "tangent": "flat"
+              },
+              {
+                "t": 0.13333334,
+                "v": 12.98,
+                "tangent": "flat"
+              },
+              {
+                "t": 0.16666667,
+                "v": -0.09,
+                "tangent": "auto"
+              },
+              {
+                "t": 0.2,
+                "v": -7.36,
+                "tangent": "flat"
+              },
+              {
+                "t": 0.23333333,
+                "v": 9.72,
+                "tangent": "flat"
+              },
+              {
+                "t": 0.3,
+                "v": -9.59,
+                "tangent": "flat"
+              },
+              {
+                "t": 0.33333334,
+                "v": 6.48,
+                "tangent": "flat"
+              },
+              {
+                "t": 0.36666667,
+                "v": 3.53,
+                "tangent": "auto"
+              },
+              {
+                "t": 0.4,
+                "v": -3.61,
+                "tangent": "flat"
+              },
+              {
+                "t": 0.43333334,
+                "v": 3.71,
+                "tangent": "flat"
+              },
+              {
+                "t": 0.46666667,
+                "v": -1.93,
+                "tangent": "flat"
+              },
+              {
+                "t": 0.5,
+                "v": 0,
+                "tangent": "flat"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "scenes": [
+    {
+      "name": "scene",
+      "camera": {
+        "zoom": 0,
+        "panX": 0,
+        "panY": 0
+      },
+      "objects": [
+        {
+          "id": "s1",
+          "rig": "character",
+          "stage": "stage00",
+          "layer": "mid",
+          "positionX": 0,
+          "positionY": 0,
+          "rotationZ": 0,
+          "visible": true
+        }
+      ]
+    }
+  ],
+  "activeScene": "scene",
+  "emojis": [
+    {
+      "name": "angry",
+      "offsetX": 147,
+      "offsetY": 33,
+      "rigs": [
+        {
+          "name": "a",
+          "images": [
+            "../assets/emojis/angry.png"
+          ],
+          "placeX": 0,
+          "placeY": 0,
+          "scale": 0.947,
+          "upright": true
+        }
+      ],
+      "timeline": {
+        "duration": 1.5,
+        "channels": [
+          {
+            "node": "a/EmojiRig_Image",
+            "kind": "alpha",
+            "x": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0.4,
+                  "tangent": "free",
+                  "inTangent": 32.4,
+                  "outTangent": 32.4
+                },
+                {
+                  "t": 0.033333335,
+                  "v": 1,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 1.4333333,
+                  "v": 1,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 1.5,
+                  "v": 0.08,
+                  "tangent": "free",
+                  "inTangent": -24.84,
+                  "outTangent": -24.84
+                }
+              ]
+            }
+          },
+          {
+            "node": "a/EmojiRig_Image",
+            "kind": "scale",
+            "x": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0.55,
+                  "tangent": "free",
+                  "inTangent": 11.199,
+                  "outTangent": 11.199
+                },
+                {
+                  "t": 0.1,
+                  "v": 1.25,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.16666667,
+                  "v": 0.92,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.23333333,
+                  "v": 1,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.53333336,
+                  "v": 1,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.6,
+                  "v": 1.1,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.73333335,
+                  "v": 1,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.93333334,
+                  "v": 1,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 1.0,
+                  "v": 1.1,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 1.1333333,
+                  "v": 1,
+                  "tangent": "flat"
+                }
+              ]
+            },
+            "y": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0.55,
+                  "tangent": "free",
+                  "inTangent": 11.199,
+                  "outTangent": 11.199
+                },
+                {
+                  "t": 0.1,
+                  "v": 1.25,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.16666667,
+                  "v": 0.92,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.23333333,
+                  "v": 1,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.53333336,
+                  "v": 1,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.6,
+                  "v": 1.1,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.73333335,
+                  "v": 1,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.93333334,
+                  "v": 1,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 1.0,
+                  "v": 1.1,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 1.1333333,
+                  "v": 1,
+                  "tangent": "flat"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "attention",
+      "offsetX": 157,
+      "offsetY": 120,
+      "rigs": [
+        {
+          "name": "a",
+          "images": [
+            "../assets/emojis/attention.png"
+          ],
+          "placeX": 0,
+          "placeY": 0,
+          "scale": 0.641,
+          "upright": true
+        }
+      ],
+      "timeline": {
+        "duration": 0.73333335,
+        "channels": [
+          {
+            "node": "a/EmojiRig_Image",
+            "kind": "scale",
+            "x": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0.45,
+                  "tangent": "free",
+                  "inTangent": 7.872,
+                  "outTangent": 7.872
+                },
+                {
+                  "t": 0.16666667,
+                  "v": 1.27,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.23333333,
+                  "v": 1,
+                  "tangent": "flat"
+                }
+              ]
+            },
+            "y": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0.45,
+                  "tangent": "free",
+                  "inTangent": 7.872,
+                  "outTangent": 7.872
+                },
+                {
+                  "t": 0.16666667,
+                  "v": 1.27,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.23333333,
+                  "v": 1,
+                  "tangent": "flat"
+                }
+              ]
+            }
+          },
+          {
+            "node": "a/EmojiRig_Image",
+            "kind": "alpha",
+            "x": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0.3,
+                  "tangent": "free",
+                  "inTangent": 18.9,
+                  "outTangent": 18.9
+                },
+                {
+                  "t": 0.06666667,
+                  "v": 1,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.56666666,
+                  "v": 1,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.73333335,
+                  "v": 0.08,
+                  "tangent": "free",
+                  "inTangent": -9.936,
+                  "outTangent": -9.936
+                }
+              ]
+            }
+          },
+          {
+            "node": "Emoji_Offset",
+            "kind": "position",
+            "x": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": -96.8,
+                  "tangent": "free",
+                  "inTangent": 929.28,
+                  "outTangent": 929.28
+                },
+                {
+                  "t": 0.16666667,
+                  "v": 0,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.23333333,
+                  "v": 0,
+                  "tangent": "flat"
+                }
+              ]
+            },
+            "y": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": -54.45,
+                  "tangent": "free",
+                  "inTangent": 638.88,
+                  "outTangent": 638.88
+                },
+                {
+                  "t": 0.16666667,
+                  "v": 12.1,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.23333333,
+                  "v": 0,
+                  "tangent": "flat"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "awkward",
+      "offsetX": 99,
+      "offsetY": -23,
+      "rigs": [
+        {
+          "name": "a",
+          "images": [
+            "../assets/emojis/awkward.png"
+          ],
+          "placeX": 0,
+          "placeY": 0,
+          "scale": 0.539,
+          "upright": true
+        }
+      ],
+      "timeline": {
+        "duration": 0.6333333,
+        "channels": [
+          {
+            "node": "a/EmojiRig_Image",
+            "kind": "scale",
+            "x": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0.45,
+                  "tangent": "free",
+                  "inTangent": 9.6,
+                  "outTangent": 9.6
+                },
+                {
+                  "t": 0.1,
+                  "v": 1.05,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.16666667,
+                  "v": 1,
+                  "tangent": "flat"
+                }
+              ]
+            },
+            "y": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0.45,
+                  "tangent": "free",
+                  "inTangent": 9.6,
+                  "outTangent": 9.6
+                },
+                {
+                  "t": 0.1,
+                  "v": 1.05,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.16666667,
+                  "v": 1,
+                  "tangent": "flat"
+                }
+              ]
+            }
+          },
+          {
+            "node": "a/EmojiRig_Image",
+            "kind": "alpha",
+            "x": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0.35,
+                  "tangent": "free",
+                  "inTangent": 11.7,
+                  "outTangent": 11.7
+                },
+                {
+                  "t": 0.1,
+                  "v": 1,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.5,
+                  "v": 1,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.6333333,
+                  "v": 0.08,
+                  "tangent": "free",
+                  "inTangent": -12.42,
+                  "outTangent": -12.42
+                }
+              ]
+            }
+          },
+          {
+            "node": "Emoji_Offset",
+            "kind": "position",
+            "y": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": -13.6,
+                  "tangent": "free",
+                  "inTangent": 261.12,
+                  "outTangent": 261.12
+                },
+                {
+                  "t": 0.1,
+                  "v": 2.72,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.16666667,
+                  "v": 0,
+                  "tangent": "flat"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "exclamation",
+      "offsetX": 192,
+      "offsetY": 36,
+      "rigs": [
+        {
+          "name": "a",
+          "images": [
+            "../assets/emojis/exclamation.png"
+          ],
+          "placeX": 0,
+          "placeY": 0,
+          "scale": 0.715,
+          "upright": true
+        }
+      ],
+      "timeline": {
+        "duration": 0.6333333,
+        "channels": [
+          {
+            "node": "a/EmojiRig_Image",
+            "kind": "scale",
+            "x": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0.45,
+                  "tangent": "free",
+                  "inTangent": 9,
+                  "outTangent": 9
+                },
+                {
+                  "t": 0.13333334,
+                  "v": 1.2,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.2,
+                  "v": 0.95,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.26666668,
+                  "v": 1,
+                  "tangent": "flat"
+                }
+              ]
+            },
+            "y": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0.45,
+                  "tangent": "free",
+                  "inTangent": 9,
+                  "outTangent": 9
+                },
+                {
+                  "t": 0.13333334,
+                  "v": 1.2,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.2,
+                  "v": 0.95,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.26666668,
+                  "v": 1,
+                  "tangent": "flat"
+                }
+              ]
+            }
+          },
+          {
+            "node": "a/EmojiRig_Image",
+            "kind": "alpha",
+            "x": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0.35,
+                  "tangent": "free",
+                  "inTangent": 17.55,
+                  "outTangent": 17.55
+                },
+                {
+                  "t": 0.06666667,
+                  "v": 1,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.5,
+                  "v": 1,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.6333333,
+                  "v": 0.08,
+                  "tangent": "free",
+                  "inTangent": -12.42,
+                  "outTangent": -12.42
+                }
+              ]
+            }
+          },
+          {
+            "node": "Emoji_Offset",
+            "kind": "position",
+            "x": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": -11.04,
+                  "tangent": "free",
+                  "inTangent": 132.48,
+                  "outTangent": 132.48
+                },
+                {
+                  "t": 0.13333334,
+                  "v": 0,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.2,
+                  "v": 0,
+                  "tangent": "flat"
+                }
+              ]
+            },
+            "y": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": -27.6,
+                  "tangent": "free",
+                  "inTangent": 419.52,
+                  "outTangent": 419.52
+                },
+                {
+                  "t": 0.13333334,
+                  "v": 7.36,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.2,
+                  "v": 0,
+                  "tangent": "flat"
+                }
+              ]
+            }
+          },
+          {
+            "node": "a/EmojiRig_Image",
+            "kind": "euler",
+            "z": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.13333334,
+                  "v": -10,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.2,
+                  "v": 3,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.26666668,
+                  "v": 0,
+                  "tangent": "flat"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "flower",
+      "offsetX": 135,
+      "offsetY": 3,
+      "rigs": [
+        {
+          "name": "big",
+          "images": [
+            "../assets/emojis/flower.png"
+          ],
+          "placeX": 0,
+          "placeY": 0,
+          "scale": 0.322,
+          "upright": true
+        },
+        {
+          "name": "s1",
+          "images": [
+            "../assets/emojis/flower.png"
+          ],
+          "placeX": -56,
+          "placeY": 30,
+          "scale": 0.199,
+          "upright": true
+        },
+        {
+          "name": "s2",
+          "images": [
+            "../assets/emojis/flower.png"
+          ],
+          "placeX": 41,
+          "placeY": -43,
+          "scale": 0.159,
+          "upright": true
+        }
+      ],
+      "timeline": {
+        "duration": 2.0333333,
+        "channels": [
+          {
+            "node": "big/EmojiRig_Image",
+            "kind": "scale",
+            "x": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0.4,
+                  "tangent": "free",
+                  "inTangent": 9.36,
+                  "outTangent": 9.36
+                },
+                {
+                  "t": 0.13333334,
+                  "v": 1.18,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.2,
+                  "v": 0.97,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.23333333,
+                  "v": 1,
+                  "tangent": "flat"
+                }
+              ]
+            },
+            "y": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0.4,
+                  "tangent": "free",
+                  "inTangent": 9.36,
+                  "outTangent": 9.36
+                },
+                {
+                  "t": 0.13333334,
+                  "v": 1.18,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.2,
+                  "v": 0.97,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.23333333,
+                  "v": 1,
+                  "tangent": "flat"
+                }
+              ]
+            }
+          },
+          {
+            "node": "big/EmojiRig_Image",
+            "kind": "alpha",
+            "x": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0.3,
+                  "tangent": "free",
+                  "inTangent": 18.9,
+                  "outTangent": 18.9
+                },
+                {
+                  "t": 0.06666667,
+                  "v": 1,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 1.8666667,
+                  "v": 1,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 2.0333333,
+                  "v": 0.08,
+                  "tangent": "free",
+                  "inTangent": -9.936,
+                  "outTangent": -9.936
+                }
+              ]
+            }
+          },
+          {
+            "node": "s1/EmojiRig_Image",
+            "kind": "scale",
+            "x": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0.4,
+                  "tangent": "step"
+                },
+                {
+                  "t": 0.33333334,
+                  "v": 0.4,
+                  "tangent": "free",
+                  "inTangent": 9.36,
+                  "outTangent": 9.36
+                },
+                {
+                  "t": 0.46666667,
+                  "v": 1.18,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.53333336,
+                  "v": 0.97,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.56666666,
+                  "v": 1,
+                  "tangent": "flat"
+                }
+              ]
+            },
+            "y": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0.4,
+                  "tangent": "step"
+                },
+                {
+                  "t": 0.33333334,
+                  "v": 0.4,
+                  "tangent": "free",
+                  "inTangent": 9.36,
+                  "outTangent": 9.36
+                },
+                {
+                  "t": 0.46666667,
+                  "v": 1.18,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.53333336,
+                  "v": 0.97,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.56666666,
+                  "v": 1,
+                  "tangent": "flat"
+                }
+              ]
+            }
+          },
+          {
+            "node": "s1/EmojiRig_Image",
+            "kind": "alpha",
+            "x": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0,
+                  "tangent": "step"
+                },
+                {
+                  "t": 0.33333334,
+                  "v": 0.3,
+                  "tangent": "free",
+                  "inTangent": 18.9,
+                  "outTangent": 18.9
+                },
+                {
+                  "t": 0.4,
+                  "v": 1,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 1.8666667,
+                  "v": 1,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 2.0333333,
+                  "v": 0.08,
+                  "tangent": "free",
+                  "inTangent": -9.936,
+                  "outTangent": -9.936
+                }
+              ]
+            }
+          },
+          {
+            "node": "s2/EmojiRig_Image",
+            "kind": "scale",
+            "x": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0.4,
+                  "tangent": "step"
+                },
+                {
+                  "t": 0.6666667,
+                  "v": 0.4,
+                  "tangent": "free",
+                  "inTangent": 9.36,
+                  "outTangent": 9.36
+                },
+                {
+                  "t": 0.8,
+                  "v": 1.18,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.8666667,
+                  "v": 0.97,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.9,
+                  "v": 1,
+                  "tangent": "flat"
+                }
+              ]
+            },
+            "y": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0.4,
+                  "tangent": "step"
+                },
+                {
+                  "t": 0.6666667,
+                  "v": 0.4,
+                  "tangent": "free",
+                  "inTangent": 9.36,
+                  "outTangent": 9.36
+                },
+                {
+                  "t": 0.8,
+                  "v": 1.18,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.8666667,
+                  "v": 0.97,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.9,
+                  "v": 1,
+                  "tangent": "flat"
+                }
+              ]
+            }
+          },
+          {
+            "node": "s2/EmojiRig_Image",
+            "kind": "alpha",
+            "x": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0,
+                  "tangent": "step"
+                },
+                {
+                  "t": 0.6666667,
+                  "v": 0.3,
+                  "tangent": "free",
+                  "inTangent": 18.9,
+                  "outTangent": 18.9
+                },
+                {
+                  "t": 0.73333335,
+                  "v": 1,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 1.8666667,
+                  "v": 1,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 2.0333333,
+                  "v": 0.08,
+                  "tangent": "free",
+                  "inTangent": -9.936,
+                  "outTangent": -9.936
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "flurry",
+      "offsetX": 132,
+      "offsetY": -115,
+      "rigs": [
+        {
+          "name": "d1",
+          "images": [
+            "../assets/emojis/flurry_1.png"
+          ],
+          "placeX": 0,
+          "placeY": 0,
+          "scale": 0.22
+        },
+        {
+          "name": "d2",
+          "images": [
+            "../assets/emojis/flurry_2.png"
+          ],
+          "placeX": 0,
+          "placeY": 0,
+          "scale": 0.223
+        },
+        {
+          "name": "d3",
+          "images": [
+            "../assets/emojis/flurry_3.png"
+          ],
+          "placeX": 0,
+          "placeY": 0,
+          "scale": 0.179
+        }
+      ],
+      "timeline": {
+        "duration": 0.43333334,
+        "channels": [
+          {
+            "node": "d1/EmojiRig_Image",
+            "kind": "alpha",
+            "x": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0.5,
+                  "tangent": "free",
+                  "inTangent": 15,
+                  "outTangent": 15
+                },
+                {
+                  "t": 0.033333335,
+                  "v": 1,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.16666667,
+                  "v": 1,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.23333333,
+                  "v": 0,
+                  "tangent": "free",
+                  "inTangent": -30,
+                  "outTangent": -30
+                }
+              ]
+            }
+          },
+          {
+            "node": "d1/EmojiRig_Image",
+            "kind": "position",
+            "x": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": -36.104,
+                  "tangent": "free",
+                  "inTangent": 222.426,
+                  "outTangent": 222.426
+                },
+                {
+                  "t": 0.23333333,
+                  "v": 15.795,
+                  "tangent": "free",
+                  "inTangent": 222.426,
+                  "outTangent": 222.426
+                }
+              ]
+            },
+            "y": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 41.369,
+                  "tangent": "free",
+                  "inTangent": 16.119,
+                  "outTangent": 16.119
+                },
+                {
+                  "t": 0.23333333,
+                  "v": 45.13,
+                  "tangent": "free",
+                  "inTangent": 16.119,
+                  "outTangent": 16.119
+                }
+              ]
+            }
+          },
+          {
+            "node": "d2/EmojiRig_Image",
+            "kind": "alpha",
+            "x": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0,
+                  "tangent": "step"
+                },
+                {
+                  "t": 0.06666667,
+                  "v": 0.5,
+                  "tangent": "free",
+                  "inTangent": 15,
+                  "outTangent": 15
+                },
+                {
+                  "t": 0.1,
+                  "v": 1,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.26666668,
+                  "v": 1,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.33333334,
+                  "v": 0,
+                  "tangent": "free",
+                  "inTangent": -30,
+                  "outTangent": -30
+                }
+              ]
+            }
+          },
+          {
+            "node": "d2/EmojiRig_Image",
+            "kind": "position",
+            "x": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0,
+                  "tangent": "step"
+                },
+                {
+                  "t": 0.06666667,
+                  "v": 0,
+                  "tangent": "free",
+                  "inTangent": 129.747,
+                  "outTangent": 129.747
+                },
+                {
+                  "t": 0.33333334,
+                  "v": 34.6,
+                  "tangent": "free",
+                  "inTangent": 129.747,
+                  "outTangent": 129.747
+                }
+              ]
+            },
+            "y": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0,
+                  "tangent": "step"
+                },
+                {
+                  "t": 0.06666667,
+                  "v": 0,
+                  "tangent": "free",
+                  "inTangent": -39.489,
+                  "outTangent": -39.489
+                },
+                {
+                  "t": 0.33333334,
+                  "v": -10.53,
+                  "tangent": "free",
+                  "inTangent": -39.489,
+                  "outTangent": -39.489
+                }
+              ]
+            }
+          },
+          {
+            "node": "d3/EmojiRig_Image",
+            "kind": "alpha",
+            "x": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0,
+                  "tangent": "step"
+                },
+                {
+                  "t": 0.16666667,
+                  "v": 0.5,
+                  "tangent": "free",
+                  "inTangent": 15,
+                  "outTangent": 15
+                },
+                {
+                  "t": 0.2,
+                  "v": 1,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.36666667,
+                  "v": 1,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.43333334,
+                  "v": 0,
+                  "tangent": "free",
+                  "inTangent": -30,
+                  "outTangent": -30
+                }
+              ]
+            }
+          },
+          {
+            "node": "d3/EmojiRig_Image",
+            "kind": "position",
+            "x": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": -23.317,
+                  "tangent": "step"
+                },
+                {
+                  "t": 0.16666667,
+                  "v": -23.317,
+                  "tangent": "free",
+                  "inTangent": 135.39,
+                  "outTangent": 135.39
+                },
+                {
+                  "t": 0.43333334,
+                  "v": 12.787,
+                  "tangent": "free",
+                  "inTangent": 135.39,
+                  "outTangent": 135.39
+                }
+              ]
+            },
+            "y": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": -25.574,
+                  "tangent": "step"
+                },
+                {
+                  "t": 0.16666667,
+                  "v": -25.574,
+                  "tangent": "free",
+                  "inTangent": -84.618,
+                  "outTangent": -84.618
+                },
+                {
+                  "t": 0.43333334,
+                  "v": -48.138,
+                  "tangent": "free",
+                  "inTangent": -84.618,
+                  "outTangent": -84.618
+                }
+              ]
+            }
+          },
+          {
+            "node": "d1/EmojiRig_Image",
+            "kind": "scale",
+            "x": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": -1,
+                  "tangent": "flat"
+                }
+              ]
+            }
+          },
+          {
+            "node": "d2/EmojiRig_Image",
+            "kind": "scale",
+            "x": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": -1,
+                  "tangent": "flat"
+                }
+              ]
+            }
+          },
+          {
+            "node": "d3/EmojiRig_Image",
+            "kind": "scale",
+            "x": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": -1,
+                  "tangent": "flat"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "talk",
+      "offsetX": 119,
+      "offsetY": -108,
+      "rigs": [
+        {
+          "name": "a",
+          "images": [
+            "../assets/emojis/talk.png"
+          ],
+          "placeX": 0,
+          "placeY": 0,
+          "scale": 0.325
+        }
+      ],
+      "timeline": {
+        "duration": 0.6333333,
+        "channels": [
+          {
+            "node": "a/EmojiRig_Image",
+            "kind": "scale",
+            "x": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": -0.4,
+                  "tangent": "free",
+                  "inTangent": -9,
+                  "outTangent": -9
+                },
+                {
+                  "t": 0.13333334,
+                  "v": -1.15,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.23333333,
+                  "v": -1,
+                  "tangent": "flat"
+                }
+              ]
+            },
+            "y": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0.4,
+                  "tangent": "free",
+                  "inTangent": 9,
+                  "outTangent": 9
+                },
+                {
+                  "t": 0.13333334,
+                  "v": 1.15,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.23333333,
+                  "v": 1,
+                  "tangent": "flat"
+                }
+              ]
+            }
+          },
+          {
+            "node": "a/EmojiRig_Image",
+            "kind": "alpha",
+            "x": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0.3,
+                  "tangent": "free",
+                  "inTangent": 18.9,
+                  "outTangent": 18.9
+                },
+                {
+                  "t": 0.06666667,
+                  "v": 1,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.5,
+                  "v": 1,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.6333333,
+                  "v": 0.08,
+                  "tangent": "free",
+                  "inTangent": -12.42,
+                  "outTangent": -12.42
+                }
+              ]
+            }
+          },
+          {
+            "node": "Emoji_Offset",
+            "kind": "position",
+            "y": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.13333334,
+                  "v": -12,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.33333334,
+                  "v": 8,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.5,
+                  "v": -14,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.6333333,
+                  "v": -6,
+                  "tangent": "flat"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "idea",
+      "offsetX": 169,
+      "offsetY": 142,
+      "rigs": [
+        {
+          "name": "a",
+          "images": [
+            "../assets/emojis/idea.png"
+          ],
+          "placeX": 0,
+          "placeY": 0,
+          "scale": 0.582,
+          "upright": true
+        }
+      ],
+      "timeline": {
+        "duration": 0.6333333,
+        "channels": [
+          {
+            "node": "a/EmojiRig_Image",
+            "kind": "scale",
+            "x": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0.4,
+                  "tangent": "free",
+                  "inTangent": 7.2,
+                  "outTangent": 7.2
+                },
+                {
+                  "t": 0.16666667,
+                  "v": 1.15,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.23333333,
+                  "v": 1,
+                  "tangent": "flat"
+                }
+              ]
+            },
+            "y": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0.4,
+                  "tangent": "free",
+                  "inTangent": 7.2,
+                  "outTangent": 7.2
+                },
+                {
+                  "t": 0.16666667,
+                  "v": 1.15,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.23333333,
+                  "v": 1,
+                  "tangent": "flat"
+                }
+              ]
+            }
+          },
+          {
+            "node": "a/EmojiRig_Image",
+            "kind": "alpha",
+            "x": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0.3,
+                  "tangent": "free",
+                  "inTangent": 18.9,
+                  "outTangent": 18.9
+                },
+                {
+                  "t": 0.06666667,
+                  "v": 1,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.56666666,
+                  "v": 1,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.6333333,
+                  "v": 0.08,
+                  "tangent": "free",
+                  "inTangent": -24.84,
+                  "outTangent": -24.84
+                }
+              ]
+            }
+          },
+          {
+            "node": "Emoji_Offset",
+            "kind": "position",
+            "x": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": -19.58,
+                  "tangent": "free",
+                  "inTangent": 313.281,
+                  "outTangent": 313.281
+                },
+                {
+                  "t": 0.1,
+                  "v": 0,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.23333333,
+                  "v": 0,
+                  "tangent": "flat"
+                }
+              ]
+            },
+            "y": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": -10.68,
+                  "tangent": "free",
+                  "inTangent": 256.32,
+                  "outTangent": 256.32
+                },
+                {
+                  "t": 0.1,
+                  "v": 5.34,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.23333333,
+                  "v": 0,
+                  "tangent": "flat"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "love",
+      "offsetX": 240,
+      "offsetY": -20,
+      "rigs": [
+        {
+          "name": "a",
+          "images": [
+            "../assets/emojis/love.png"
+          ],
+          "placeX": 0,
+          "placeY": 0,
+          "scale": 0.441,
+          "upright": true
+        }
+      ],
+      "timeline": {
+        "duration": 0.53333336,
+        "channels": [
+          {
+            "node": "Emoji_Offset",
+            "kind": "position",
+            "x": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": -119.966,
+                  "tangent": "free",
+                  "inTangent": 194.619,
+                  "outTangent": 194.619
+                },
+                {
+                  "t": 0.06666667,
+                  "v": -106.992,
+                  "tangent": "free",
+                  "inTangent": 286.563,
+                  "outTangent": 286.563
+                },
+                {
+                  "t": 0.1,
+                  "v": -88.885,
+                  "tangent": "free",
+                  "inTangent": 359.535,
+                  "outTangent": 359.535
+                },
+                {
+                  "t": 0.16666667,
+                  "v": -70.973,
+                  "tangent": "free",
+                  "inTangent": 393.924,
+                  "outTangent": 393.924
+                },
+                {
+                  "t": 0.2,
+                  "v": -46.379,
+                  "tangent": "free",
+                  "inTangent": 549.024,
+                  "outTangent": 549.024
+                },
+                {
+                  "t": 0.33333334,
+                  "v": 11.909,
+                  "tangent": "free",
+                  "inTangent": 563.619,
+                  "outTangent": 563.619
+                },
+                {
+                  "t": 0.36666667,
+                  "v": 38.343,
+                  "tangent": "free",
+                  "inTangent": 456.492,
+                  "outTangent": 456.492
+                },
+                {
+                  "t": 0.46666667,
+                  "v": 70.392,
+                  "tangent": "free",
+                  "inTangent": 157.689,
+                  "outTangent": 157.689
+                },
+                {
+                  "t": 0.53333336,
+                  "v": 77.363,
+                  "tangent": "free",
+                  "inTangent": 104.571,
+                  "outTangent": 104.571
+                }
+              ]
+            },
+            "y": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": -65.841,
+                  "tangent": "free",
+                  "inTangent": 373.26,
+                  "outTangent": 373.26
+                },
+                {
+                  "t": 0.06666667,
+                  "v": -40.957,
+                  "tangent": "free",
+                  "inTangent": 451.812,
+                  "outTangent": 451.812
+                },
+                {
+                  "t": 0.1,
+                  "v": -21.882,
+                  "tangent": "free",
+                  "inTangent": 229.203,
+                  "outTangent": 229.203
+                },
+                {
+                  "t": 0.2,
+                  "v": -7.552,
+                  "tangent": "free",
+                  "inTangent": 110.598,
+                  "outTangent": 110.598
+                },
+                {
+                  "t": 0.43333334,
+                  "v": 13.459,
+                  "tangent": "free",
+                  "inTangent": 117.366,
+                  "outTangent": 117.366
+                },
+                {
+                  "t": 0.53333336,
+                  "v": 30.306,
+                  "tangent": "free",
+                  "inTangent": 168.477,
+                  "outTangent": 168.477
+                }
+              ]
+            }
+          },
+          {
+            "node": "a/EmojiRig_Image",
+            "kind": "scale",
+            "x": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0.5,
+                  "tangent": "free",
+                  "inTangent": 7.44,
+                  "outTangent": 7.44
+                },
+                {
+                  "t": 0.13333334,
+                  "v": 1.12,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.2,
+                  "v": 1,
+                  "tangent": "flat"
+                }
+              ]
+            },
+            "y": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0.5,
+                  "tangent": "free",
+                  "inTangent": 7.44,
+                  "outTangent": 7.44
+                },
+                {
+                  "t": 0.13333334,
+                  "v": 1.12,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.2,
+                  "v": 1,
+                  "tangent": "flat"
+                }
+              ]
+            }
+          },
+          {
+            "node": "a/EmojiRig_Image",
+            "kind": "alpha",
+            "x": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0.35,
+                  "tangent": "free",
+                  "inTangent": 17.55,
+                  "outTangent": 17.55
+                },
+                {
+                  "t": 0.06666667,
+                  "v": 1,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.43333334,
+                  "v": 1,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.53333336,
+                  "v": 0.08,
+                  "tangent": "free",
+                  "inTangent": -16.56,
+                  "outTangent": -16.56
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "music",
+      "offsetX": 209,
+      "offsetY": -51,
+      "rigs": [
+        {
+          "name": "a",
+          "images": [
+            "../assets/emojis/music.png"
+          ],
+          "placeX": 0,
+          "placeY": 0,
+          "scale": 0.447,
+          "upright": true
+        }
+      ],
+      "timeline": {
+        "duration": 0.6333333,
+        "channels": [
+          {
+            "node": "Emoji_Offset",
+            "kind": "position",
+            "x": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": -120.788,
+                  "tangent": "free",
+                  "inTangent": 331.425,
+                  "outTangent": 331.425
+                },
+                {
+                  "t": 0.33333334,
+                  "v": -10.313,
+                  "tangent": "free",
+                  "inTangent": 382.071,
+                  "outTangent": 382.071
+                },
+                {
+                  "t": 0.36666667,
+                  "v": 4.72,
+                  "tangent": "free",
+                  "inTangent": 282.657,
+                  "outTangent": 282.657
+                },
+                {
+                  "t": 0.5,
+                  "v": 32.164,
+                  "tangent": "free",
+                  "inTangent": 141.804,
+                  "outTangent": 141.804
+                },
+                {
+                  "t": 0.6333333,
+                  "v": 46.585,
+                  "tangent": "free",
+                  "inTangent": 108.159,
+                  "outTangent": 108.159
+                }
+              ]
+            },
+            "y": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": -12.061,
+                  "tangent": "free",
+                  "inTangent": -31.464,
+                  "outTangent": -31.464
+                },
+                {
+                  "t": 0.06666667,
+                  "v": -14.159,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.13333334,
+                  "v": -2.36,
+                  "tangent": "free",
+                  "inTangent": 77.751,
+                  "outTangent": 77.751
+                },
+                {
+                  "t": 0.2,
+                  "v": 0.961,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.43333334,
+                  "v": -0.262,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.56666666,
+                  "v": 11.013,
+                  "tangent": "free",
+                  "inTangent": 114.168,
+                  "outTangent": 114.168
+                },
+                {
+                  "t": 0.6333333,
+                  "v": 22.724,
+                  "tangent": "free",
+                  "inTangent": 175.677,
+                  "outTangent": 175.677
+                }
+              ]
+            }
+          },
+          {
+            "node": "a/EmojiRig_Image",
+            "kind": "scale",
+            "x": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0.5,
+                  "tangent": "free",
+                  "inTangent": 7.44,
+                  "outTangent": 7.44
+                },
+                {
+                  "t": 0.13333334,
+                  "v": 1.12,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.2,
+                  "v": 1,
+                  "tangent": "flat"
+                }
+              ]
+            },
+            "y": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0.5,
+                  "tangent": "free",
+                  "inTangent": 7.44,
+                  "outTangent": 7.44
+                },
+                {
+                  "t": 0.13333334,
+                  "v": 1.12,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.2,
+                  "v": 1,
+                  "tangent": "flat"
+                }
+              ]
+            }
+          },
+          {
+            "node": "a/EmojiRig_Image",
+            "kind": "alpha",
+            "x": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0.35,
+                  "tangent": "free",
+                  "inTangent": 17.55,
+                  "outTangent": 17.55
+                },
+                {
+                  "t": 0.06666667,
+                  "v": 1,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.53333336,
+                  "v": 1,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.6333333,
+                  "v": 0.08,
+                  "tangent": "free",
+                  "inTangent": -16.56,
+                  "outTangent": -16.56
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "question",
+      "offsetX": 218,
+      "offsetY": 37,
+      "rigs": [
+        {
+          "name": "a",
+          "images": [
+            "../assets/emojis/question.png"
+          ],
+          "placeX": 0,
+          "placeY": 0,
+          "scale": 0.546,
+          "upright": true
+        }
+      ],
+      "timeline": {
+        "duration": 1.0333333,
+        "channels": [
+          {
+            "node": "a/EmojiRig_Image",
+            "kind": "scale",
+            "x": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0.34,
+                  "tangent": "free",
+                  "inTangent": 8.448,
+                  "outTangent": 8.448
+                },
+                {
+                  "t": 0.16666667,
+                  "v": 1.22,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.26666668,
+                  "v": 1,
+                  "tangent": "flat"
+                }
+              ]
+            },
+            "y": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0.34,
+                  "tangent": "free",
+                  "inTangent": 8.448,
+                  "outTangent": 8.448
+                },
+                {
+                  "t": 0.16666667,
+                  "v": 1.22,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.26666668,
+                  "v": 1,
+                  "tangent": "flat"
+                }
+              ]
+            }
+          },
+          {
+            "node": "a/EmojiRig_Image",
+            "kind": "alpha",
+            "x": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0.35,
+                  "tangent": "free",
+                  "inTangent": 17.55,
+                  "outTangent": 17.55
+                },
+                {
+                  "t": 0.06666667,
+                  "v": 1,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.8666667,
+                  "v": 1,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 1.0333333,
+                  "v": 0.08,
+                  "tangent": "free",
+                  "inTangent": -9.936,
+                  "outTangent": -9.936
+                }
+              ]
+            }
+          },
+          {
+            "node": "Emoji_Offset",
+            "kind": "position",
+            "x": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": -30.6,
+                  "tangent": "free",
+                  "inTangent": 489.6,
+                  "outTangent": 489.6
+                },
+                {
+                  "t": 0.16666667,
+                  "v": 20.4,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.26666668,
+                  "v": 0,
+                  "tangent": "flat"
+                }
+              ]
+            },
+            "y": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": -51,
+                  "tangent": "free",
+                  "inTangent": 548.352,
+                  "outTangent": 548.352
+                },
+                {
+                  "t": 0.16666667,
+                  "v": 6.12,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.26666668,
+                  "v": 0,
+                  "tangent": "flat"
+                }
+              ]
+            }
+          },
+          {
+            "node": "a/EmojiRig_Image",
+            "kind": "euler",
+            "z": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.16666667,
+                  "v": 10,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.26666668,
+                  "v": -5,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.36666667,
+                  "v": 0,
+                  "tangent": "flat"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "resentful",
+      "offsetX": 213,
+      "offsetY": 107,
+      "rigs": [
+        {
+          "name": "a",
+          "images": [
+            "../assets/emojis/resentful.png"
+          ],
+          "placeX": -101,
+          "placeY": 42,
+          "scale": 0.32
+        },
+        {
+          "name": "b",
+          "images": [
+            "../assets/emojis/resentful.png"
+          ],
+          "placeX": 0,
+          "placeY": 0,
+          "scale": 0.682
+        }
+      ],
+      "timeline": {
+        "duration": 0.93333334,
+        "channels": [
+          {
+            "node": "a/EmojiRig_Image",
+            "kind": "scale",
+            "x": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0.35,
+                  "tangent": "free",
+                  "inTangent": 12,
+                  "outTangent": 12
+                },
+                {
+                  "t": 0.1,
+                  "v": 1.1,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.16666667,
+                  "v": 1,
+                  "tangent": "flat"
+                }
+              ]
+            },
+            "y": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0.35,
+                  "tangent": "free",
+                  "inTangent": 12,
+                  "outTangent": 12
+                },
+                {
+                  "t": 0.1,
+                  "v": 1.1,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.16666667,
+                  "v": 1,
+                  "tangent": "flat"
+                }
+              ]
+            }
+          },
+          {
+            "node": "a/EmojiRig_Image",
+            "kind": "alpha",
+            "x": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0.4,
+                  "tangent": "free",
+                  "inTangent": 16.2,
+                  "outTangent": 16.2
+                },
+                {
+                  "t": 0.06666667,
+                  "v": 1,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.4,
+                  "v": 1,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.6,
+                  "v": 0,
+                  "tangent": "free",
+                  "inTangent": -9,
+                  "outTangent": -9
+                }
+              ]
+            }
+          },
+          {
+            "node": "a/EmojiRig_Image",
+            "kind": "position",
+            "x": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": -11.9,
+                  "tangent": "free",
+                  "inTangent": 95.199,
+                  "outTangent": 95.199
+                },
+                {
+                  "t": 0.2,
+                  "v": 0,
+                  "tangent": "flat"
+                }
+              ]
+            },
+            "y": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": -35.7,
+                  "tangent": "free",
+                  "inTangent": 285.6,
+                  "outTangent": 285.6
+                },
+                {
+                  "t": 0.2,
+                  "v": 0,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.93333334,
+                  "v": 11.9,
+                  "tangent": "flat"
+                }
+              ]
+            }
+          },
+          {
+            "node": "b/EmojiRig_Image",
+            "kind": "scale",
+            "x": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0.25,
+                  "tangent": "step"
+                },
+                {
+                  "t": 0.06666667,
+                  "v": 0.25,
+                  "tangent": "free",
+                  "inTangent": 6.639,
+                  "outTangent": 6.639
+                },
+                {
+                  "t": 0.26666668,
+                  "v": 1.08,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.36666667,
+                  "v": 1,
+                  "tangent": "flat"
+                }
+              ]
+            },
+            "y": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0.25,
+                  "tangent": "step"
+                },
+                {
+                  "t": 0.06666667,
+                  "v": 0.25,
+                  "tangent": "free",
+                  "inTangent": 6.639,
+                  "outTangent": 6.639
+                },
+                {
+                  "t": 0.26666668,
+                  "v": 1.08,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.36666667,
+                  "v": 1,
+                  "tangent": "flat"
+                }
+              ]
+            }
+          },
+          {
+            "node": "b/EmojiRig_Image",
+            "kind": "alpha",
+            "x": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0,
+                  "tangent": "step"
+                },
+                {
+                  "t": 0.06666667,
+                  "v": 0.4,
+                  "tangent": "free",
+                  "inTangent": 16.2,
+                  "outTangent": 16.2
+                },
+                {
+                  "t": 0.13333334,
+                  "v": 1,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.6666667,
+                  "v": 1,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.93333334,
+                  "v": 0.08,
+                  "tangent": "free",
+                  "inTangent": -6.21,
+                  "outTangent": -6.21
+                }
+              ]
+            }
+          },
+          {
+            "node": "b/EmojiRig_Image",
+            "kind": "position",
+            "x": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": -65.45,
+                  "tangent": "step"
+                },
+                {
+                  "t": 0.06666667,
+                  "v": -65.45,
+                  "tangent": "free",
+                  "inTangent": 448.8,
+                  "outTangent": 448.8
+                },
+                {
+                  "t": 0.3,
+                  "v": 0,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.93333334,
+                  "v": 9.52,
+                  "tangent": "free",
+                  "inTangent": 15.033,
+                  "outTangent": 15.033
+                }
+              ]
+            },
+            "y": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": -23.8,
+                  "tangent": "step"
+                },
+                {
+                  "t": 0.06666667,
+                  "v": -23.8,
+                  "tangent": "free",
+                  "inTangent": 163.2,
+                  "outTangent": 163.2
+                },
+                {
+                  "t": 0.3,
+                  "v": 0,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.93333334,
+                  "v": 7.14,
+                  "tangent": "free",
+                  "inTangent": 11.274,
+                  "outTangent": 11.274
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "shock",
+      "offsetX": 160,
+      "offsetY": 148,
+      "rigs": [
+        {
+          "name": "a",
+          "images": [
+            "../assets/emojis/shock.png"
+          ],
+          "placeX": 0,
+          "placeY": 0,
+          "scale": 0.687,
+          "upright": true
+        }
+      ],
+      "timeline": {
+        "duration": 1.2333333,
+        "channels": [
+          {
+            "node": "a/EmojiRig_Image",
+            "kind": "scale",
+            "x": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0.5,
+                  "tangent": "free",
+                  "inTangent": 12.639,
+                  "outTangent": 12.639
+                },
+                {
+                  "t": 0.1,
+                  "v": 1.29,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.16666667,
+                  "v": 1,
+                  "tangent": "flat"
+                }
+              ]
+            },
+            "y": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0.5,
+                  "tangent": "free",
+                  "inTangent": 12.639,
+                  "outTangent": 12.639
+                },
+                {
+                  "t": 0.1,
+                  "v": 1.29,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.16666667,
+                  "v": 1,
+                  "tangent": "flat"
+                }
+              ]
+            }
+          },
+          {
+            "node": "a/EmojiRig_Image",
+            "kind": "alpha",
+            "x": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0.4,
+                  "tangent": "free",
+                  "inTangent": 16.2,
+                  "outTangent": 16.2
+                },
+                {
+                  "t": 0.06666667,
+                  "v": 1,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 1.0333333,
+                  "v": 1,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 1.2333333,
+                  "v": 0.08,
+                  "tangent": "free",
+                  "inTangent": -8.28,
+                  "outTangent": -8.28
+                }
+              ]
+            }
+          },
+          {
+            "node": "Emoji_Offset",
+            "kind": "position",
+            "x": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": -43.26,
+                  "tangent": "free",
+                  "inTangent": 642.72,
+                  "outTangent": 642.72
+                },
+                {
+                  "t": 0.13333334,
+                  "v": 10.3,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.2,
+                  "v": 0,
+                  "tangent": "flat"
+                }
+              ]
+            },
+            "y": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": -37.08,
+                  "tangent": "free",
+                  "inTangent": 543.84,
+                  "outTangent": 543.84
+                },
+                {
+                  "t": 0.13333334,
+                  "v": 8.24,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.2,
+                  "v": 0,
+                  "tangent": "flat"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "shy",
+      "offsetX": 217,
+      "offsetY": 40,
+      "rigs": [
+        {
+          "name": "bubble",
+          "images": [
+            "../assets/emojis/shy.png"
+          ],
+          "placeX": 0.405,
+          "placeY": 5.501,
+          "scale": 0.743,
+          "upright": true
+        }
+      ],
+      "timeline": {
+        "duration": 1.3333334,
+        "channels": [
+          {
+            "node": "Emoji_Offset",
+            "kind": "scale",
+            "x": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0.4,
+                  "tangent": "free",
+                  "inTangent": 9.36,
+                  "outTangent": 9.36
+                },
+                {
+                  "t": 0.13333334,
+                  "v": 1.18,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.2,
+                  "v": 0.97,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.23333333,
+                  "v": 1,
+                  "tangent": "flat"
+                }
+              ]
+            },
+            "y": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0.4,
+                  "tangent": "free",
+                  "inTangent": 9.36,
+                  "outTangent": 9.36
+                },
+                {
+                  "t": 0.13333334,
+                  "v": 1.18,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.2,
+                  "v": 0.97,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.23333333,
+                  "v": 1,
+                  "tangent": "flat"
+                }
+              ]
+            }
+          },
+          {
+            "node": "Emoji_Offset",
+            "kind": "alpha",
+            "x": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0.3,
+                  "tangent": "free",
+                  "inTangent": 18.9,
+                  "outTangent": 18.9
+                },
+                {
+                  "t": 0.06666667,
+                  "v": 1,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 1.1666666,
+                  "v": 1,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 1.3333334,
+                  "v": 0.08,
+                  "tangent": "free",
+                  "inTangent": -9.936,
+                  "outTangent": -9.936
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "sigh",
+      "offsetX": 136,
+      "offsetY": -150,
+      "rigs": [
+        {
+          "name": "a",
+          "images": [
+            "../assets/emojis/sigh.png"
+          ],
+          "placeX": 0,
+          "placeY": 0,
+          "scale": 0.313
+        }
+      ],
+      "timeline": {
+        "duration": 0.73333335,
+        "channels": [
+          {
+            "node": "Emoji_Offset",
+            "kind": "position",
+            "x": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": -50.141,
+                  "tangent": "free",
+                  "inTangent": 192.795,
+                  "outTangent": 192.795
+                },
+                {
+                  "t": 0.13333334,
+                  "v": -24.434,
+                  "tangent": "free",
+                  "inTangent": 136.113,
+                  "outTangent": 136.113
+                },
+                {
+                  "t": 0.3,
+                  "v": -6.903,
+                  "tangent": "free",
+                  "inTangent": 55.083,
+                  "outTangent": 55.083
+                },
+                {
+                  "t": 0.73333335,
+                  "v": 9.265,
+                  "tangent": "free",
+                  "inTangent": 37.311,
+                  "outTangent": 37.311
+                }
+              ]
+            },
+            "y": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 18.349,
+                  "tangent": "free",
+                  "inTangent": -79.026,
+                  "outTangent": -79.026
+                },
+                {
+                  "t": 0.13333334,
+                  "v": 7.812,
+                  "tangent": "free",
+                  "inTangent": -46.803,
+                  "outTangent": -46.803
+                },
+                {
+                  "t": 0.3,
+                  "v": 2.271,
+                  "tangent": "free",
+                  "inTangent": -17.58,
+                  "outTangent": -17.58
+                },
+                {
+                  "t": 0.73333335,
+                  "v": -2.907,
+                  "tangent": "free",
+                  "inTangent": -11.949,
+                  "outTangent": -11.949
+                }
+              ]
+            }
+          },
+          {
+            "node": "a/EmojiRig_Image",
+            "kind": "scale",
+            "x": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": -0.5,
+                  "tangent": "free",
+                  "inTangent": -7.2,
+                  "outTangent": -7.2
+                },
+                {
+                  "t": 0.13333334,
+                  "v": -1.1,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.2,
+                  "v": -1,
+                  "tangent": "flat"
+                }
+              ]
+            },
+            "y": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0.5,
+                  "tangent": "free",
+                  "inTangent": 7.2,
+                  "outTangent": 7.2
+                },
+                {
+                  "t": 0.13333334,
+                  "v": 1.1,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.2,
+                  "v": 1,
+                  "tangent": "flat"
+                }
+              ]
+            }
+          },
+          {
+            "node": "a/EmojiRig_Image",
+            "kind": "alpha",
+            "x": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0.35,
+                  "tangent": "free",
+                  "inTangent": 4.389,
+                  "outTangent": 4.389
+                },
+                {
+                  "t": 0.26666668,
+                  "v": 1,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.6333333,
+                  "v": 1,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.73333335,
+                  "v": 0.08,
+                  "tangent": "free",
+                  "inTangent": -16.56,
+                  "outTangent": -16.56
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "sleepy",
+      "offsetX": 140,
+      "offsetY": -35,
+      "rigs": [
+        {
+          "name": "z1",
+          "images": [
+            "../assets/emojis/sleepy.png"
+          ],
+          "placeX": 0,
+          "placeY": 0,
+          "scale": 0.249,
+          "upright": true
+        },
+        {
+          "name": "z2",
+          "images": [
+            "../assets/emojis/sleepy.png"
+          ],
+          "placeX": 0,
+          "placeY": 0,
+          "scale": 0.249,
+          "upright": true
+        }
+      ],
+      "timeline": {
+        "duration": 4.4333334,
+        "channels": [
+          {
+            "node": "z1/EmojiRig_Image",
+            "kind": "alpha",
+            "x": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0,
+                  "tangent": "free",
+                  "inTangent": 9.999,
+                  "outTangent": 9.999
+                },
+                {
+                  "t": 0.1,
+                  "v": 1,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 1.5,
+                  "v": 1,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 1.7,
+                  "v": 0,
+                  "tangent": "free",
+                  "inTangent": -5.001,
+                  "outTangent": 0,
+                  "broken": true
+                },
+                {
+                  "t": 1.7333333,
+                  "v": 0,
+                  "tangent": "step"
+                },
+                {
+                  "t": 2.0,
+                  "v": 0,
+                  "tangent": "free",
+                  "inTangent": 9.999,
+                  "outTangent": 9.999
+                },
+                {
+                  "t": 2.1,
+                  "v": 1,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 3.5,
+                  "v": 1,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 3.7,
+                  "v": 0,
+                  "tangent": "free",
+                  "inTangent": -5.001,
+                  "outTangent": 0,
+                  "broken": true
+                },
+                {
+                  "t": 3.7333333,
+                  "v": 0,
+                  "tangent": "step"
+                },
+                {
+                  "t": 4.0,
+                  "v": 0,
+                  "tangent": "free",
+                  "inTangent": 9.999,
+                  "outTangent": 9.999
+                },
+                {
+                  "t": 4.1,
+                  "v": 1,
+                  "tangent": "free",
+                  "inTangent": 9.999,
+                  "outTangent": 9.999
+                }
+              ]
+            }
+          },
+          {
+            "node": "z1/EmojiRig_Image",
+            "kind": "position",
+            "x": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": -1.78,
+                  "tangent": "free",
+                  "inTangent": 36.702,
+                  "outTangent": 36.702
+                },
+                {
+                  "t": 0.3,
+                  "v": 9.231,
+                  "tangent": "free",
+                  "inTangent": 15.729,
+                  "outTangent": 15.729
+                },
+                {
+                  "t": 0.5,
+                  "v": 11.233,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.7,
+                  "v": 0.222,
+                  "tangent": "free",
+                  "inTangent": -69.735,
+                  "outTangent": -69.735
+                },
+                {
+                  "t": 0.9,
+                  "v": -18.796,
+                  "tangent": "free",
+                  "inTangent": -73.62,
+                  "outTangent": -73.62
+                },
+                {
+                  "t": 1.1,
+                  "v": -30.808,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 1.3,
+                  "v": -24.802,
+                  "tangent": "free",
+                  "inTangent": 51.477,
+                  "outTangent": 51.477
+                },
+                {
+                  "t": 1.5,
+                  "v": 11.233,
+                  "tangent": "free",
+                  "inTangent": 172.341,
+                  "outTangent": 172.341
+                },
+                {
+                  "t": 1.7,
+                  "v": 44.265,
+                  "tangent": "free",
+                  "inTangent": 165.159,
+                  "outTangent": 0,
+                  "broken": true
+                },
+                {
+                  "t": 1.7333333,
+                  "v": 44.265,
+                  "tangent": "step"
+                },
+                {
+                  "t": 2.0,
+                  "v": -1.78,
+                  "tangent": "free",
+                  "inTangent": 36.702,
+                  "outTangent": 36.702
+                },
+                {
+                  "t": 2.3,
+                  "v": 9.231,
+                  "tangent": "free",
+                  "inTangent": 15.729,
+                  "outTangent": 15.729
+                },
+                {
+                  "t": 2.5,
+                  "v": 11.233,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 2.7,
+                  "v": 0.222,
+                  "tangent": "free",
+                  "inTangent": -69.735,
+                  "outTangent": -69.735
+                },
+                {
+                  "t": 2.9,
+                  "v": -18.796,
+                  "tangent": "free",
+                  "inTangent": -73.62,
+                  "outTangent": -73.62
+                },
+                {
+                  "t": 3.1,
+                  "v": -30.808,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 3.3,
+                  "v": -24.802,
+                  "tangent": "free",
+                  "inTangent": 51.477,
+                  "outTangent": 51.477
+                },
+                {
+                  "t": 3.5,
+                  "v": 11.233,
+                  "tangent": "free",
+                  "inTangent": 172.341,
+                  "outTangent": 172.341
+                },
+                {
+                  "t": 3.7,
+                  "v": 44.265,
+                  "tangent": "free",
+                  "inTangent": 165.159,
+                  "outTangent": 0,
+                  "broken": true
+                },
+                {
+                  "t": 3.7333333,
+                  "v": 44.265,
+                  "tangent": "step"
+                },
+                {
+                  "t": 4.0,
+                  "v": -1.78,
+                  "tangent": "free",
+                  "inTangent": 36.702,
+                  "outTangent": 36.702
+                },
+                {
+                  "t": 4.3,
+                  "v": 9.231,
+                  "tangent": "free",
+                  "inTangent": 36.702,
+                  "outTangent": 36.702
+                }
+              ]
+            },
+            "y": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": -62.616,
+                  "tangent": "free",
+                  "inTangent": 63.396,
+                  "outTangent": 63.396
+                },
+                {
+                  "t": 0.3,
+                  "v": -43.598,
+                  "tangent": "free",
+                  "inTangent": 58.929,
+                  "outTangent": 58.929
+                },
+                {
+                  "t": 0.5,
+                  "v": -32.587,
+                  "tangent": "free",
+                  "inTangent": 61.659,
+                  "outTangent": 61.659
+                },
+                {
+                  "t": 0.7,
+                  "v": -18.574,
+                  "tangent": "free",
+                  "inTangent": 87.111,
+                  "outTangent": 87.111
+                },
+                {
+                  "t": 0.9,
+                  "v": 4.449,
+                  "tangent": "free",
+                  "inTangent": 90.876,
+                  "outTangent": 90.876
+                },
+                {
+                  "t": 1.1,
+                  "v": 19.463,
+                  "tangent": "free",
+                  "inTangent": 77.493,
+                  "outTangent": 77.493
+                },
+                {
+                  "t": 1.3,
+                  "v": 35.479,
+                  "tangent": "free",
+                  "inTangent": 57.657,
+                  "outTangent": 57.657
+                },
+                {
+                  "t": 1.5,
+                  "v": 44.488,
+                  "tangent": "free",
+                  "inTangent": 45.045,
+                  "outTangent": 45.045
+                },
+                {
+                  "t": 1.7,
+                  "v": 53.496,
+                  "tangent": "free",
+                  "inTangent": 45.045,
+                  "outTangent": 0,
+                  "broken": true
+                },
+                {
+                  "t": 1.7333333,
+                  "v": 53.496,
+                  "tangent": "step"
+                },
+                {
+                  "t": 2.0,
+                  "v": -62.616,
+                  "tangent": "free",
+                  "inTangent": 63.396,
+                  "outTangent": 63.396
+                },
+                {
+                  "t": 2.3,
+                  "v": -43.598,
+                  "tangent": "free",
+                  "inTangent": 58.929,
+                  "outTangent": 58.929
+                },
+                {
+                  "t": 2.5,
+                  "v": -32.587,
+                  "tangent": "free",
+                  "inTangent": 61.659,
+                  "outTangent": 61.659
+                },
+                {
+                  "t": 2.7,
+                  "v": -18.574,
+                  "tangent": "free",
+                  "inTangent": 87.111,
+                  "outTangent": 87.111
+                },
+                {
+                  "t": 2.9,
+                  "v": 4.449,
+                  "tangent": "free",
+                  "inTangent": 90.876,
+                  "outTangent": 90.876
+                },
+                {
+                  "t": 3.1,
+                  "v": 19.463,
+                  "tangent": "free",
+                  "inTangent": 77.493,
+                  "outTangent": 77.493
+                },
+                {
+                  "t": 3.3,
+                  "v": 35.479,
+                  "tangent": "free",
+                  "inTangent": 57.657,
+                  "outTangent": 57.657
+                },
+                {
+                  "t": 3.5,
+                  "v": 44.488,
+                  "tangent": "free",
+                  "inTangent": 45.045,
+                  "outTangent": 45.045
+                },
+                {
+                  "t": 3.7,
+                  "v": 53.496,
+                  "tangent": "free",
+                  "inTangent": 45.045,
+                  "outTangent": 0,
+                  "broken": true
+                },
+                {
+                  "t": 3.7333333,
+                  "v": 53.496,
+                  "tangent": "step"
+                },
+                {
+                  "t": 4.0,
+                  "v": -62.616,
+                  "tangent": "free",
+                  "inTangent": 63.396,
+                  "outTangent": 63.396
+                },
+                {
+                  "t": 4.3,
+                  "v": -43.598,
+                  "tangent": "free",
+                  "inTangent": 63.396,
+                  "outTangent": 63.396
+                }
+              ]
+            }
+          },
+          {
+            "node": "z2/EmojiRig_Image",
+            "kind": "alpha",
+            "x": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 1,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.5,
+                  "v": 1,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.7,
+                  "v": 0,
+                  "tangent": "free",
+                  "inTangent": -5.001,
+                  "outTangent": 0,
+                  "broken": true
+                },
+                {
+                  "t": 0.73333335,
+                  "v": 0,
+                  "tangent": "step"
+                },
+                {
+                  "t": 1.0,
+                  "v": 0,
+                  "tangent": "free",
+                  "inTangent": 9.999,
+                  "outTangent": 9.999
+                },
+                {
+                  "t": 1.1,
+                  "v": 1,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 2.5,
+                  "v": 1,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 2.7,
+                  "v": 0,
+                  "tangent": "free",
+                  "inTangent": -5.001,
+                  "outTangent": 0,
+                  "broken": true
+                },
+                {
+                  "t": 2.7333333,
+                  "v": 0,
+                  "tangent": "step"
+                },
+                {
+                  "t": 3.0,
+                  "v": 0,
+                  "tangent": "free",
+                  "inTangent": 9.999,
+                  "outTangent": 9.999
+                },
+                {
+                  "t": 3.1,
+                  "v": 1,
+                  "tangent": "free",
+                  "inTangent": 9.999,
+                  "outTangent": 9.999
+                }
+              ]
+            }
+          },
+          {
+            "node": "z2/EmojiRig_Image",
+            "kind": "position",
+            "x": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": -24.802,
+                  "tangent": "free",
+                  "inTangent": -60.057,
+                  "outTangent": -60.057
+                },
+                {
+                  "t": 0.1,
+                  "v": -30.808,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.3,
+                  "v": -24.802,
+                  "tangent": "free",
+                  "inTangent": 51.477,
+                  "outTangent": 51.477
+                },
+                {
+                  "t": 0.5,
+                  "v": 11.233,
+                  "tangent": "free",
+                  "inTangent": 172.341,
+                  "outTangent": 172.341
+                },
+                {
+                  "t": 0.7,
+                  "v": 44.265,
+                  "tangent": "free",
+                  "inTangent": 165.159,
+                  "outTangent": 0,
+                  "broken": true
+                },
+                {
+                  "t": 0.73333335,
+                  "v": 44.265,
+                  "tangent": "step"
+                },
+                {
+                  "t": 1.0,
+                  "v": -1.78,
+                  "tangent": "free",
+                  "inTangent": 36.702,
+                  "outTangent": 36.702
+                },
+                {
+                  "t": 1.3,
+                  "v": 9.231,
+                  "tangent": "free",
+                  "inTangent": 15.729,
+                  "outTangent": 15.729
+                },
+                {
+                  "t": 1.5,
+                  "v": 11.233,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 1.7,
+                  "v": 0.222,
+                  "tangent": "free",
+                  "inTangent": -69.735,
+                  "outTangent": -69.735
+                },
+                {
+                  "t": 1.9,
+                  "v": -18.796,
+                  "tangent": "free",
+                  "inTangent": -73.62,
+                  "outTangent": -73.62
+                },
+                {
+                  "t": 2.1,
+                  "v": -30.808,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 2.3,
+                  "v": -24.802,
+                  "tangent": "free",
+                  "inTangent": 51.477,
+                  "outTangent": 51.477
+                },
+                {
+                  "t": 2.5,
+                  "v": 11.233,
+                  "tangent": "free",
+                  "inTangent": 172.341,
+                  "outTangent": 172.341
+                },
+                {
+                  "t": 2.7,
+                  "v": 44.265,
+                  "tangent": "free",
+                  "inTangent": 165.159,
+                  "outTangent": 0,
+                  "broken": true
+                },
+                {
+                  "t": 2.7333333,
+                  "v": 44.265,
+                  "tangent": "step"
+                },
+                {
+                  "t": 3.0,
+                  "v": -1.78,
+                  "tangent": "free",
+                  "inTangent": 36.702,
+                  "outTangent": 36.702
+                },
+                {
+                  "t": 3.3,
+                  "v": 9.231,
+                  "tangent": "free",
+                  "inTangent": 15.729,
+                  "outTangent": 15.729
+                },
+                {
+                  "t": 3.5,
+                  "v": 11.233,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 3.7,
+                  "v": 0.222,
+                  "tangent": "free",
+                  "inTangent": -69.735,
+                  "outTangent": -69.735
+                },
+                {
+                  "t": 3.9,
+                  "v": -18.796,
+                  "tangent": "free",
+                  "inTangent": -73.62,
+                  "outTangent": -73.62
+                },
+                {
+                  "t": 4.1,
+                  "v": -30.808,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 4.3,
+                  "v": -24.802,
+                  "tangent": "free",
+                  "inTangent": 30.03,
+                  "outTangent": 30.03
+                }
+              ]
+            },
+            "y": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 11.956,
+                  "tangent": "free",
+                  "inTangent": 75.072,
+                  "outTangent": 75.072
+                },
+                {
+                  "t": 0.1,
+                  "v": 19.463,
+                  "tangent": "free",
+                  "inTangent": 77.493,
+                  "outTangent": 77.493
+                },
+                {
+                  "t": 0.3,
+                  "v": 35.479,
+                  "tangent": "free",
+                  "inTangent": 57.657,
+                  "outTangent": 57.657
+                },
+                {
+                  "t": 0.5,
+                  "v": 44.488,
+                  "tangent": "free",
+                  "inTangent": 45.045,
+                  "outTangent": 45.045
+                },
+                {
+                  "t": 0.7,
+                  "v": 53.496,
+                  "tangent": "free",
+                  "inTangent": 45.045,
+                  "outTangent": 0,
+                  "broken": true
+                },
+                {
+                  "t": 0.73333335,
+                  "v": 53.496,
+                  "tangent": "step"
+                },
+                {
+                  "t": 1.0,
+                  "v": -62.616,
+                  "tangent": "free",
+                  "inTangent": 63.396,
+                  "outTangent": 63.396
+                },
+                {
+                  "t": 1.3,
+                  "v": -43.598,
+                  "tangent": "free",
+                  "inTangent": 58.929,
+                  "outTangent": 58.929
+                },
+                {
+                  "t": 1.5,
+                  "v": -32.587,
+                  "tangent": "free",
+                  "inTangent": 61.659,
+                  "outTangent": 61.659
+                },
+                {
+                  "t": 1.7,
+                  "v": -18.574,
+                  "tangent": "free",
+                  "inTangent": 87.111,
+                  "outTangent": 87.111
+                },
+                {
+                  "t": 1.9,
+                  "v": 4.449,
+                  "tangent": "free",
+                  "inTangent": 90.876,
+                  "outTangent": 90.876
+                },
+                {
+                  "t": 2.1,
+                  "v": 19.463,
+                  "tangent": "free",
+                  "inTangent": 77.493,
+                  "outTangent": 77.493
+                },
+                {
+                  "t": 2.3,
+                  "v": 35.479,
+                  "tangent": "free",
+                  "inTangent": 57.657,
+                  "outTangent": 57.657
+                },
+                {
+                  "t": 2.5,
+                  "v": 44.488,
+                  "tangent": "free",
+                  "inTangent": 45.045,
+                  "outTangent": 45.045
+                },
+                {
+                  "t": 2.7,
+                  "v": 53.496,
+                  "tangent": "free",
+                  "inTangent": 45.045,
+                  "outTangent": 0,
+                  "broken": true
+                },
+                {
+                  "t": 2.7333333,
+                  "v": 53.496,
+                  "tangent": "step"
+                },
+                {
+                  "t": 3.0,
+                  "v": -62.616,
+                  "tangent": "free",
+                  "inTangent": 63.396,
+                  "outTangent": 63.396
+                },
+                {
+                  "t": 3.3,
+                  "v": -43.598,
+                  "tangent": "free",
+                  "inTangent": 58.929,
+                  "outTangent": 58.929
+                },
+                {
+                  "t": 3.5,
+                  "v": -32.587,
+                  "tangent": "free",
+                  "inTangent": 61.659,
+                  "outTangent": 61.659
+                },
+                {
+                  "t": 3.7,
+                  "v": -18.574,
+                  "tangent": "free",
+                  "inTangent": 87.111,
+                  "outTangent": 87.111
+                },
+                {
+                  "t": 3.9,
+                  "v": 4.449,
+                  "tangent": "free",
+                  "inTangent": 90.876,
+                  "outTangent": 90.876
+                },
+                {
+                  "t": 4.1,
+                  "v": 19.463,
+                  "tangent": "free",
+                  "inTangent": 77.493,
+                  "outTangent": 77.493
+                },
+                {
+                  "t": 4.3,
+                  "v": 35.479,
+                  "tangent": "free",
+                  "inTangent": 80.079,
+                  "outTangent": 80.079
+                }
+              ]
+            }
+          },
+          {
+            "node": "Emoji_Offset",
+            "kind": "alpha",
+            "x": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 1,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 4.266667,
+                  "v": 1,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 4.4333334,
+                  "v": 0.08,
+                  "tangent": "free",
+                  "inTangent": -9.936,
+                  "outTangent": -9.936
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "speechless",
+      "offsetX": 220,
+      "offsetY": 31,
+      "rigs": [
+        {
+          "name": "bubble",
+          "images": [
+            "../assets/emojis/speechless_1.png",
+            "../assets/emojis/speechless_2.png",
+            "../assets/emojis/speechless_3.png",
+            "../assets/emojis/speechless_4.png"
+          ],
+          "placeX": -0.217,
+          "placeY": 0.875,
+          "scale": 0.435,
+          "upright": true
+        }
+      ],
+      "timeline": {
+        "duration": 1.4333333,
+        "channels": [
+          {
+            "node": "bubble/EmojiRig_Image",
+            "kind": "alpha",
+            "x": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0,
+                  "tangent": "free",
+                  "inTangent": 13.5,
+                  "outTangent": 13.5
+                },
+                {
+                  "t": 0.13333334,
+                  "v": 1,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 1.2666667,
+                  "v": 1,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 1.4333333,
+                  "v": 0.08,
+                  "tangent": "free",
+                  "inTangent": -9.936,
+                  "outTangent": -9.936
+                }
+              ]
+            }
+          },
+          {
+            "node": "bubble/EmojiRig_Image",
+            "kind": "image",
+            "x": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0,
+                  "tangent": "step"
+                },
+                {
+                  "t": 0.23333333,
+                  "v": 1,
+                  "tangent": "step"
+                },
+                {
+                  "t": 0.7,
+                  "v": 2,
+                  "tangent": "step"
+                },
+                {
+                  "t": 1.1,
+                  "v": 3,
+                  "tangent": "step"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "star",
+      "offsetX": 147,
+      "offsetY": -14,
+      "rigs": [
+        {
+          "name": "big",
+          "images": [
+            "../assets/emojis/star.png"
+          ],
+          "placeX": 0,
+          "placeY": 0,
+          "scale": 0.331,
+          "upright": true
+        },
+        {
+          "name": "s1",
+          "images": [
+            "../assets/emojis/star.png"
+          ],
+          "placeX": -41,
+          "placeY": -31,
+          "scale": 0.205,
+          "upright": true
+        },
+        {
+          "name": "s2",
+          "images": [
+            "../assets/emojis/star.png"
+          ],
+          "placeX": 34,
+          "placeY": 36,
+          "scale": 0.133,
+          "upright": true
+        }
+      ],
+      "timeline": {
+        "duration": 0.93333334,
+        "channels": [
+          {
+            "node": "big/EmojiRig_Image",
+            "kind": "scale",
+            "x": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0.4,
+                  "tangent": "free",
+                  "inTangent": 9.36,
+                  "outTangent": 9.36
+                },
+                {
+                  "t": 0.13333334,
+                  "v": 1.18,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.2,
+                  "v": 0.97,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.23333333,
+                  "v": 1,
+                  "tangent": "flat"
+                }
+              ]
+            },
+            "y": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0.4,
+                  "tangent": "free",
+                  "inTangent": 9.36,
+                  "outTangent": 9.36
+                },
+                {
+                  "t": 0.13333334,
+                  "v": 1.18,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.2,
+                  "v": 0.97,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.23333333,
+                  "v": 1,
+                  "tangent": "flat"
+                }
+              ]
+            }
+          },
+          {
+            "node": "big/EmojiRig_Image",
+            "kind": "alpha",
+            "x": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0.3,
+                  "tangent": "free",
+                  "inTangent": 18.9,
+                  "outTangent": 18.9
+                },
+                {
+                  "t": 0.06666667,
+                  "v": 1,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.76666665,
+                  "v": 1,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.93333334,
+                  "v": 0.08,
+                  "tangent": "free",
+                  "inTangent": -9.936,
+                  "outTangent": -9.936
+                }
+              ]
+            }
+          },
+          {
+            "node": "s1/EmojiRig_Image",
+            "kind": "scale",
+            "x": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0.4,
+                  "tangent": "step"
+                },
+                {
+                  "t": 0.13333334,
+                  "v": 0.4,
+                  "tangent": "free",
+                  "inTangent": 9.36,
+                  "outTangent": 9.36
+                },
+                {
+                  "t": 0.26666668,
+                  "v": 1.18,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.33333334,
+                  "v": 0.97,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.36666667,
+                  "v": 1,
+                  "tangent": "flat"
+                }
+              ]
+            },
+            "y": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0.4,
+                  "tangent": "step"
+                },
+                {
+                  "t": 0.13333334,
+                  "v": 0.4,
+                  "tangent": "free",
+                  "inTangent": 9.36,
+                  "outTangent": 9.36
+                },
+                {
+                  "t": 0.26666668,
+                  "v": 1.18,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.33333334,
+                  "v": 0.97,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.36666667,
+                  "v": 1,
+                  "tangent": "flat"
+                }
+              ]
+            }
+          },
+          {
+            "node": "s1/EmojiRig_Image",
+            "kind": "alpha",
+            "x": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0,
+                  "tangent": "step"
+                },
+                {
+                  "t": 0.13333334,
+                  "v": 0.3,
+                  "tangent": "free",
+                  "inTangent": 18.9,
+                  "outTangent": 18.9
+                },
+                {
+                  "t": 0.2,
+                  "v": 1,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.76666665,
+                  "v": 1,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.93333334,
+                  "v": 0.08,
+                  "tangent": "free",
+                  "inTangent": -9.936,
+                  "outTangent": -9.936
+                }
+              ]
+            }
+          },
+          {
+            "node": "s2/EmojiRig_Image",
+            "kind": "scale",
+            "x": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0.4,
+                  "tangent": "step"
+                },
+                {
+                  "t": 0.26666668,
+                  "v": 0.4,
+                  "tangent": "free",
+                  "inTangent": 9.36,
+                  "outTangent": 9.36
+                },
+                {
+                  "t": 0.4,
+                  "v": 1.18,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.46666667,
+                  "v": 0.97,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.5,
+                  "v": 1,
+                  "tangent": "flat"
+                }
+              ]
+            },
+            "y": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0.4,
+                  "tangent": "step"
+                },
+                {
+                  "t": 0.26666668,
+                  "v": 0.4,
+                  "tangent": "free",
+                  "inTangent": 9.36,
+                  "outTangent": 9.36
+                },
+                {
+                  "t": 0.4,
+                  "v": 1.18,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.46666667,
+                  "v": 0.97,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.5,
+                  "v": 1,
+                  "tangent": "flat"
+                }
+              ]
+            }
+          },
+          {
+            "node": "s2/EmojiRig_Image",
+            "kind": "alpha",
+            "x": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0,
+                  "tangent": "step"
+                },
+                {
+                  "t": 0.26666668,
+                  "v": 0.3,
+                  "tangent": "free",
+                  "inTangent": 18.9,
+                  "outTangent": 18.9
+                },
+                {
+                  "t": 0.33333334,
+                  "v": 1,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.76666665,
+                  "v": 1,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.93333334,
+                  "v": 0.08,
+                  "tangent": "free",
+                  "inTangent": -9.936,
+                  "outTangent": -9.936
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "sweaty",
+      "offsetX": 95,
+      "offsetY": -31,
+      "rigs": [
+        {
+          "name": "a",
+          "images": [
+            "../assets/emojis/sweaty.png"
+          ],
+          "placeX": 0,
+          "placeY": 0,
+          "scale": 0.457,
+          "upright": true
+        }
+      ],
+      "timeline": {
+        "duration": 0.8333333,
+        "channels": [
+          {
+            "node": "a/EmojiRig_Image",
+            "kind": "scale",
+            "x": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0.7,
+                  "tangent": "free",
+                  "inTangent": 2.721,
+                  "outTangent": 2.721
+                },
+                {
+                  "t": 0.2,
+                  "v": 1.04,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.3,
+                  "v": 1,
+                  "tangent": "flat"
+                }
+              ]
+            },
+            "y": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0.7,
+                  "tangent": "free",
+                  "inTangent": 2.721,
+                  "outTangent": 2.721
+                },
+                {
+                  "t": 0.2,
+                  "v": 1.04,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.3,
+                  "v": 1,
+                  "tangent": "flat"
+                }
+              ]
+            }
+          },
+          {
+            "node": "a/EmojiRig_Image",
+            "kind": "alpha",
+            "x": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0.35,
+                  "tangent": "free",
+                  "inTangent": 8.775,
+                  "outTangent": 8.775
+                },
+                {
+                  "t": 0.13333334,
+                  "v": 1,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.6666667,
+                  "v": 1,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.8333333,
+                  "v": 0.08,
+                  "tangent": "free",
+                  "inTangent": -9.936,
+                  "outTangent": -9.936
+                }
+              ]
+            }
+          },
+          {
+            "node": "Emoji_Offset",
+            "kind": "position",
+            "y": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 13.78,
+                  "tangent": "free",
+                  "inTangent": -82.68,
+                  "outTangent": -82.68
+                },
+                {
+                  "t": 0.26666668,
+                  "v": 0,
+                  "tangent": "flat"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "symbol",
+      "offsetX": 204,
+      "offsetY": 22,
+      "rigs": [
+        {
+          "name": "ex",
+          "images": [
+            "../assets/emojis/symbol.png"
+          ],
+          "placeX": 1.298,
+          "placeY": 8.472,
+          "scale": 0.637,
+          "upright": true
+        }
+      ],
+      "timeline": {
+        "duration": 0.8333333,
+        "channels": [
+          {
+            "node": "ex/EmojiRig_Image",
+            "kind": "scale",
+            "x": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0.4,
+                  "tangent": "free",
+                  "inTangent": 9.36,
+                  "outTangent": 9.36
+                },
+                {
+                  "t": 0.13333334,
+                  "v": 1.18,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.2,
+                  "v": 0.97,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.23333333,
+                  "v": 1,
+                  "tangent": "flat"
+                }
+              ]
+            },
+            "y": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0.4,
+                  "tangent": "free",
+                  "inTangent": 9.36,
+                  "outTangent": 9.36
+                },
+                {
+                  "t": 0.13333334,
+                  "v": 1.18,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.2,
+                  "v": 0.97,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.23333333,
+                  "v": 1,
+                  "tangent": "flat"
+                }
+              ]
+            }
+          },
+          {
+            "node": "ex/EmojiRig_Image",
+            "kind": "alpha",
+            "x": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0.3,
+                  "tangent": "free",
+                  "inTangent": 18.9,
+                  "outTangent": 18.9
+                },
+                {
+                  "t": 0.06666667,
+                  "v": 1,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.6666667,
+                  "v": 1,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.8333333,
+                  "v": 0.08,
+                  "tangent": "free",
+                  "inTangent": -9.936,
+                  "outTangent": -9.936
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "think",
+      "offsetX": 83,
+      "offsetY": -3,
+      "rigs": [
+        {
+          "name": "cloud",
+          "images": [
+            "../assets/emojis/think.png"
+          ],
+          "placeX": -12.436,
+          "placeY": 3.45,
+          "scale": 0.417,
+          "upright": true
+        }
+      ],
+      "timeline": {
+        "duration": 1.2333333,
+        "channels": [
+          {
+            "node": "cloud/EmojiRig_Image",
+            "kind": "scale",
+            "x": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0.4,
+                  "tangent": "step"
+                },
+                {
+                  "t": 0.2,
+                  "v": 0.4,
+                  "tangent": "free",
+                  "inTangent": 9.36,
+                  "outTangent": 9.36
+                },
+                {
+                  "t": 0.33333334,
+                  "v": 1.18,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.4,
+                  "v": 0.97,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.43333334,
+                  "v": 1,
+                  "tangent": "flat"
+                }
+              ]
+            },
+            "y": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0.4,
+                  "tangent": "step"
+                },
+                {
+                  "t": 0.2,
+                  "v": 0.4,
+                  "tangent": "free",
+                  "inTangent": 9.36,
+                  "outTangent": 9.36
+                },
+                {
+                  "t": 0.33333334,
+                  "v": 1.18,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.4,
+                  "v": 0.97,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.43333334,
+                  "v": 1,
+                  "tangent": "flat"
+                }
+              ]
+            }
+          },
+          {
+            "node": "cloud/EmojiRig_Image",
+            "kind": "alpha",
+            "x": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0,
+                  "tangent": "step"
+                },
+                {
+                  "t": 0.2,
+                  "v": 0.3,
+                  "tangent": "free",
+                  "inTangent": 18.9,
+                  "outTangent": 18.9
+                },
+                {
+                  "t": 0.26666668,
+                  "v": 1,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 1.0666667,
+                  "v": 1,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 1.2333333,
+                  "v": 0.08,
+                  "tangent": "free",
+                  "inTangent": -9.936,
+                  "outTangent": -9.936
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "vexation",
+      "offsetX": 198,
+      "offsetY": -20,
+      "rigs": [
+        {
+          "name": "a",
+          "images": [
+            "../assets/emojis/vexation_1.png",
+            "../assets/emojis/vexation_2.png"
+          ],
+          "placeX": 0,
+          "placeY": 0,
+          "scale": 0.833,
+          "rotation": 28,
+          "upright": true
+        }
+      ],
+      "timeline": {
+        "duration": 1.0333333,
+        "channels": [
+          {
+            "node": "a/EmojiRig_Image",
+            "kind": "scale",
+            "x": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": -0.723,
+                  "tangent": "free",
+                  "inTangent": -2.01,
+                  "outTangent": -2.01
+                },
+                {
+                  "t": 0.033333335,
+                  "v": -0.79,
+                  "tangent": "free",
+                  "inTangent": -1.104,
+                  "outTangent": -1.104
+                },
+                {
+                  "t": 0.13333334,
+                  "v": -0.866,
+                  "tangent": "free",
+                  "inTangent": -0.675,
+                  "outTangent": -0.675
+                },
+                {
+                  "t": 0.26666668,
+                  "v": -0.947,
+                  "tangent": "free",
+                  "inTangent": -0.039,
+                  "outTangent": -0.039
+                },
+                {
+                  "t": 0.36666667,
+                  "v": -0.949,
+                  "tangent": "free",
+                  "inTangent": -0.039,
+                  "outTangent": -0.039
+                },
+                {
+                  "t": 0.4,
+                  "v": -1,
+                  "tangent": "free",
+                  "inTangent": -1.53,
+                  "outTangent": -1.53
+                }
+              ]
+            },
+            "y": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0.723,
+                  "tangent": "free",
+                  "inTangent": 2.01,
+                  "outTangent": 2.01
+                },
+                {
+                  "t": 0.033333335,
+                  "v": 0.79,
+                  "tangent": "free",
+                  "inTangent": 1.104,
+                  "outTangent": 1.104
+                },
+                {
+                  "t": 0.13333334,
+                  "v": 0.866,
+                  "tangent": "free",
+                  "inTangent": 0.675,
+                  "outTangent": 0.675
+                },
+                {
+                  "t": 0.26666668,
+                  "v": 0.947,
+                  "tangent": "free",
+                  "inTangent": 0.039,
+                  "outTangent": 0.039
+                },
+                {
+                  "t": 0.36666667,
+                  "v": 0.949,
+                  "tangent": "free",
+                  "inTangent": 0.039,
+                  "outTangent": 0.039
+                },
+                {
+                  "t": 0.4,
+                  "v": 1,
+                  "tangent": "free",
+                  "inTangent": 1.53,
+                  "outTangent": 1.53
+                }
+              ]
+            }
+          },
+          {
+            "node": "a/EmojiRig_Image",
+            "kind": "image",
+            "x": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0,
+                  "tangent": "step"
+                },
+                {
+                  "t": 0.16666667,
+                  "v": 1,
+                  "tangent": "step"
+                },
+                {
+                  "t": 0.33333334,
+                  "v": 0,
+                  "tangent": "step"
+                },
+                {
+                  "t": 0.5,
+                  "v": 1,
+                  "tangent": "step"
+                },
+                {
+                  "t": 0.6666667,
+                  "v": 0,
+                  "tangent": "step"
+                },
+                {
+                  "t": 0.8333333,
+                  "v": 1,
+                  "tangent": "step"
+                },
+                {
+                  "t": 1.0,
+                  "v": 0,
+                  "tangent": "step"
+                }
+              ]
+            }
+          },
+          {
+            "node": "Emoji_Offset",
+            "kind": "position",
+            "x": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": -10.011,
+                  "tangent": "free",
+                  "inTangent": -37.542,
+                  "outTangent": -37.542
+                },
+                {
+                  "t": 0.06666667,
+                  "v": -12.514,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.33333334,
+                  "v": 0,
+                  "tangent": "free",
+                  "inTangent": 46.929,
+                  "outTangent": 46.929
+                }
+              ]
+            },
+            "y": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": -13.997,
+                  "tangent": "free",
+                  "inTangent": -23.637,
+                  "outTangent": -23.637
+                },
+                {
+                  "t": 0.06666667,
+                  "v": -15.573,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.13333334,
+                  "v": -9.455,
+                  "tangent": "free",
+                  "inTangent": 24.567,
+                  "outTangent": 24.567
+                },
+                {
+                  "t": 0.8,
+                  "v": 0,
+                  "tangent": "free",
+                  "inTangent": 14.184,
+                  "outTangent": 14.184
+                }
+              ]
+            }
+          },
+          {
+            "node": "a/EmojiRig_Image",
+            "kind": "alpha",
+            "x": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0.4,
+                  "tangent": "free",
+                  "inTangent": 8.1,
+                  "outTangent": 8.1
+                },
+                {
+                  "t": 0.13333334,
+                  "v": 1,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 0.9,
+                  "v": 1,
+                  "tangent": "flat"
+                },
+                {
+                  "t": 1.0333333,
+                  "v": 0.08,
+                  "tangent": "free",
+                  "inTangent": -12.42,
+                  "outTangent": -12.42
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "twinkle",
+      "offsetX": 0,
+      "offsetY": 150,
+      "rigs": [
+        {
+          "name": "left",
+          "images": [
+            "../assets/emojis/star.png"
+          ],
+          "placeX": -150,
+          "placeY": -30,
+          "scale": 0.3,
+          "rotation": 0
+        },
+        {
+          "name": "center",
+          "images": [
+            "../assets/emojis/star.png"
+          ],
+          "placeX": 0,
+          "placeY": 40,
+          "scale": 0.3,
+          "rotation": 0
+        },
+        {
+          "name": "right",
+          "images": [
+            "../assets/emojis/star.png"
+          ],
+          "placeX": 150,
+          "placeY": -30,
+          "scale": 0.3,
+          "rotation": 15
+        }
+      ],
+      "timeline": {
+        "name": "emoji:twinkle",
+        "rig": "emoji",
+        "duration": 0.96666664,
+        "end": "restore",
+        "previewMode": "relative",
+        "channels": [
+          {
+            "node": "left/EmojiRig_Image",
+            "kind": "scale",
+            "x": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0.35,
+                  "inTangent": 0,
+                  "outTangent": 0,
+                  "tangent": "flat",
+                  "broken": false
+                },
+                {
+                  "t": 0.13333334,
+                  "v": 1,
+                  "inTangent": 0,
+                  "outTangent": 0,
+                  "tangent": "flat",
+                  "broken": false
+                },
+                {
+                  "t": 0.96666664,
+                  "v": 1,
+                  "inTangent": 0,
+                  "outTangent": 0,
+                  "tangent": "flat",
+                  "broken": false
+                }
+              ]
+            },
+            "y": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0.35,
+                  "inTangent": 0,
+                  "outTangent": 0,
+                  "tangent": "flat",
+                  "broken": false
+                },
+                {
+                  "t": 0.13333334,
+                  "v": 1,
+                  "inTangent": 0,
+                  "outTangent": 0,
+                  "tangent": "flat",
+                  "broken": false
+                },
+                {
+                  "t": 0.96666664,
+                  "v": 1,
+                  "inTangent": 0,
+                  "outTangent": 0,
+                  "tangent": "flat",
+                  "broken": false
+                }
+              ]
+            }
+          },
+          {
+            "node": "left/EmojiRig_Image",
+            "kind": "alpha",
+            "x": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0,
+                  "inTangent": 0,
+                  "outTangent": 0,
+                  "tangent": "flat",
+                  "broken": false
+                },
+                {
+                  "t": 0.13333334,
+                  "v": 1,
+                  "inTangent": 0,
+                  "outTangent": 0,
+                  "tangent": "flat",
+                  "broken": false
+                },
+                {
+                  "t": 0.53333336,
+                  "v": 1,
+                  "inTangent": 0,
+                  "outTangent": 0,
+                  "tangent": "flat",
+                  "broken": false
+                },
+                {
+                  "t": 0.76666665,
+                  "v": 0,
+                  "inTangent": 0,
+                  "outTangent": 0,
+                  "tangent": "flat",
+                  "broken": false
+                }
+              ]
+            }
+          },
+          {
+            "node": "center/EmojiRig_Image",
+            "kind": "scale",
+            "x": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0.35,
+                  "inTangent": 0,
+                  "outTangent": 0,
+                  "tangent": "flat",
+                  "broken": false
+                },
+                {
+                  "t": 0.13333334,
+                  "v": 0.35,
+                  "inTangent": 0,
+                  "outTangent": 0,
+                  "tangent": "flat",
+                  "broken": false
+                },
+                {
+                  "t": 0.26666668,
+                  "v": 1,
+                  "inTangent": 0,
+                  "outTangent": 0,
+                  "tangent": "flat",
+                  "broken": false
+                },
+                {
+                  "t": 0.96666664,
+                  "v": 1,
+                  "inTangent": 0,
+                  "outTangent": 0,
+                  "tangent": "flat",
+                  "broken": false
+                }
+              ]
+            },
+            "y": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0.35,
+                  "inTangent": 0,
+                  "outTangent": 0,
+                  "tangent": "flat",
+                  "broken": false
+                },
+                {
+                  "t": 0.13333334,
+                  "v": 0.35,
+                  "inTangent": 0,
+                  "outTangent": 0,
+                  "tangent": "flat",
+                  "broken": false
+                },
+                {
+                  "t": 0.26666668,
+                  "v": 1,
+                  "inTangent": 0,
+                  "outTangent": 0,
+                  "tangent": "flat",
+                  "broken": false
+                },
+                {
+                  "t": 0.96666664,
+                  "v": 1,
+                  "inTangent": 0,
+                  "outTangent": 0,
+                  "tangent": "flat",
+                  "broken": false
+                }
+              ]
+            }
+          },
+          {
+            "node": "center/EmojiRig_Image",
+            "kind": "alpha",
+            "x": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0,
+                  "inTangent": 0,
+                  "outTangent": 0,
+                  "tangent": "flat",
+                  "broken": false
+                },
+                {
+                  "t": 0.13333334,
+                  "v": 0,
+                  "inTangent": 0,
+                  "outTangent": 0,
+                  "tangent": "flat",
+                  "broken": false
+                },
+                {
+                  "t": 0.26666668,
+                  "v": 1,
+                  "inTangent": 0,
+                  "outTangent": 0,
+                  "tangent": "flat",
+                  "broken": false
+                },
+                {
+                  "t": 0.6666667,
+                  "v": 1,
+                  "inTangent": 0,
+                  "outTangent": 0,
+                  "tangent": "flat",
+                  "broken": false
+                },
+                {
+                  "t": 0.8666667,
+                  "v": 0,
+                  "inTangent": 0,
+                  "outTangent": 0,
+                  "tangent": "flat",
+                  "broken": false
+                }
+              ]
+            }
+          },
+          {
+            "node": "right/EmojiRig_Image",
+            "kind": "scale",
+            "x": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0.35,
+                  "inTangent": 0,
+                  "outTangent": 0,
+                  "tangent": "flat",
+                  "broken": false
+                },
+                {
+                  "t": 0.26666668,
+                  "v": 0.35,
+                  "inTangent": 0,
+                  "outTangent": 0,
+                  "tangent": "flat",
+                  "broken": false
+                },
+                {
+                  "t": 0.36666667,
+                  "v": 1,
+                  "inTangent": 0,
+                  "outTangent": 0,
+                  "tangent": "flat",
+                  "broken": false
+                },
+                {
+                  "t": 0.96666664,
+                  "v": 1,
+                  "inTangent": 0,
+                  "outTangent": 0,
+                  "tangent": "flat",
+                  "broken": false
+                }
+              ]
+            },
+            "y": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0.35,
+                  "inTangent": 0,
+                  "outTangent": 0,
+                  "tangent": "flat",
+                  "broken": false
+                },
+                {
+                  "t": 0.26666668,
+                  "v": 0.35,
+                  "inTangent": 0,
+                  "outTangent": 0,
+                  "tangent": "flat",
+                  "broken": false
+                },
+                {
+                  "t": 0.36666667,
+                  "v": 1,
+                  "inTangent": 0,
+                  "outTangent": 0,
+                  "tangent": "flat",
+                  "broken": false
+                },
+                {
+                  "t": 0.96666664,
+                  "v": 1,
+                  "inTangent": 0,
+                  "outTangent": 0,
+                  "tangent": "flat",
+                  "broken": false
+                }
+              ]
+            }
+          },
+          {
+            "node": "right/EmojiRig_Image",
+            "kind": "alpha",
+            "x": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0,
+                  "inTangent": 0,
+                  "outTangent": 0,
+                  "tangent": "flat",
+                  "broken": false
+                },
+                {
+                  "t": 0.26666668,
+                  "v": 0,
+                  "inTangent": 0,
+                  "outTangent": 0,
+                  "tangent": "flat",
+                  "broken": false
+                },
+                {
+                  "t": 0.36666667,
+                  "v": 1,
+                  "inTangent": 0,
+                  "outTangent": 0,
+                  "tangent": "flat",
+                  "broken": false
+                },
+                {
+                  "t": 0.8,
+                  "v": 1,
+                  "inTangent": 0,
+                  "outTangent": 0,
+                  "tangent": "flat",
+                  "broken": false
+                },
+                {
+                  "t": 0.96666664,
+                  "v": 0,
+                  "inTangent": 0,
+                  "outTangent": 0,
+                  "tangent": "flat",
+                  "broken": false
+                }
+              ]
+            }
+          },
+          {
+            "node": "Emoji_Offset",
+            "kind": "position",
+            "y": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0,
+                  "inTangent": 0,
+                  "outTangent": 0,
+                  "tangent": "flat",
+                  "broken": false
+                },
+                {
+                  "t": 0.96666664,
+                  "v": 30,
+                  "inTangent": 0,
+                  "outTangent": 0,
+                  "tangent": "flat",
+                  "broken": false
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "spans": []
+    }
+  ]
+}

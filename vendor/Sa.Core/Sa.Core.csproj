@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- 도메인. 화면도 Avalonia도 모른다 — 프로젝트 폴더를 읽고 점검한다. 패키지를 쓰지 않는다. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Sa.Core</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Sa.Core.Tests" />
+  </ItemGroup>
+</Project>

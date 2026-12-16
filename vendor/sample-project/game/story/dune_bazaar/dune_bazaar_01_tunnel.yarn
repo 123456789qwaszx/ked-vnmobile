@@ -1,0 +1,65 @@
+// 장면: 굴 지름길 — 서리의 이야기 속 (tunnel)
+// 하나 남은 길목을 약탈자가 차지했다
+
+// 에피소드: 하나 남은 길목
+title: dune_bazaar_01_tunnel_01
+---
+<<at in screen_cover white 0fr>>
+<<at in shot_reset_all 0fr>>
+<<at in shot_dolly 2 0fr>>
+<<at in bg_spawn bg_main tunnel_inside stage00>>
+<<at in bg_fade_in bg_main 0fr>>
+<<at in slot raider_f>>
+<<at in cast raider_f raider_f a 02>>
+<<at in focus_scale raider_f 0.88 0fr>>
+<<at in place raider_f -3.45u -10u 0fr>>
+<<at in slot raider_m>>
+<<at in cast raider_m raider_m a 04>>
+<<at in focus_scale raider_m 0.97 0fr>>
+<<at in place raider_m 2.95u -11.1u 0fr>>
+<<at in pause 0.5s>>
+<<at in screen_cover_clear 0.5s>>
+<<at in sfx audio/sfx_whoosh>>
+<<gap in 1.6s>>
+<<at start slot seori_c card_l>>
+<<at start cast seori_c seori a 05>>
+<<at start focus_scale seori_c 1.21 0fr>>
+<<at start place seori_c -20.65u -3.8u 0fr>>
+<<at start cutin_open card_l panel_rain -18.35u 1.25u 1>>
+<<at start fade_in seori_c 0fr>>
+<<at start emoji seori_c speechless>>
+서리: [beat=in/]굴은 언덕 밑을 가로지르는 옛 물길이야. 한낮에도 서늘해서 짐꾼들이 즐겨 다녔지. #line:db01_055
+<<at start slot dain_c card_r>>
+<<at start cast dain_c dain a 04>>
+<<at start place dain_c 17.4u -0.1u 0fr>>
+<<at start cutin_open card_r panel_question 18.55u 1.15u 0.94>>
+<<at start fade_in dain_c 0fr>>
+<<at start emoji dain_c question>>
+다인: 그런데 왜요? #line:db01_056
+<<at start motion seori_c g08_bow>>
+<<at start face_swap seori_c 02 0.27s>>
+서리: 며칠 전 모래 폭풍에 한쪽 입구가 반쯤 무너졌어. 드나드는 길이 하나로 줄었지. #line:db01_057
+<<detour dune_bazaar_01_tunnel_aside>>
+<<at start fade_in raider_f 0.3s>>
+<<at start fade_in raider_m 0.3s>>
+<<at start face_swap seori_c 06 0.2s>>
+서리: 그 하나 남은 길목을, 약탈자 둘이 차지했다. #line:db01_058
+<<at start cutin_panel card_r panel_lightning>>
+<<at start motion dain_c g05_flinch>>
+<<at start face_swap dain_c 08 0.2s>>
+<<at start emoji dain_c exclamation>>
+다인: 길목을 통째로? #line:db01_059
+<<at start face_swap dain_c 12 0.23s>>
+<<at start emoji dain_c speechless>>
+다인: 지나는 수레마다 돈을 걷겠다는 겁니까! #line:db01_060
+<<at start face_swap seori_c 12 0.23s>>
+<<at start emoji seori_c sigh flip>>
+서리: 그렇게 되는 셈이지. #line:db01_061
+===
+
+// 분기 카드: 무너진 쪽의 틈 — 「하나 남은 길목」에서 들른다
+title: dune_bazaar_01_tunnel_aside
+---
+서리: 무너진 쪽에는 사람 하나 겨우 빠질 틈만 남았더군. #line:db01_a01
+다인: 수레는 못 지나가겠군요. #line:db01_a02
+===

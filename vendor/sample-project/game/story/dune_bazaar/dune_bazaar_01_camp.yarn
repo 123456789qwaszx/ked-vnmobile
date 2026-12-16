@@ -1,0 +1,263 @@
+// 장면: 상회의 천막 안 (camp)
+// 서리 대장이 수레 없이 돌아온다
+
+// 에피소드: 돌아온 대장
+title: dune_bazaar_01_camp_01
+---
+<<at in screen_cover black 0fr>>
+<<at in shot_reset_all 0fr>>
+<<at in shot_dolly 2 0fr>>
+<<at in bg_spawn bg_main tent_inside_day stage00>>
+<<at in bg_fade_in bg_main 0fr>>
+<<at in slot traveler>>
+<<at in cast traveler traveler a 02>>
+<<at in focus_scale traveler 0.9 0fr>>
+<<at in place traveler -9.15u -10.2u 0fr>>
+<<at in slot dain>>
+<<at in cast dain dain a 07>>
+<<at in focus_scale dain 0.95 0fr>>
+<<at in place dain 10.25u 0.7u 0fr>>
+<<at in slot seori>>
+<<at in cast seori seori a 02>>
+<<at in focus_scale seori 1.08 0fr>>
+<<at in place seori 4.25u -1.05u 0fr>>
+<<at in slot guard>>
+<<at in cast guard guard_white a 04>>
+<<at in focus_scale guard 0.9 0fr>>
+<<at in place guard 14.95u -10.05u 0fr>>
+<<at in slot maru_a>>
+<<at in cast maru_a maru a 12>>
+<<at in slot maru_b>>
+<<at in cast maru_b maru b 08>>
+<<at in fade_in traveler 0fr>>
+<<at in pause 1s>>
+<<at in screen_cover_clear 0.5s>>
+<<at in fade_in dain 0.6s>>
+<<at in pause 0.3s>>
+<<at in emoji dain exclamation flip>>
+<<at in sfx audio/sfx_whoosh>>
+<<gap in 1.5s>>
+???: [beat=in/]다녀왔다. #line:db01_023
+<<at in screen_cover black 0.35s>>
+<<at in fade_out traveler 0fr>>
+<<at in fade_out dain 0fr>>
+<<at in move_reset traveler 0fr>>
+<<at in place traveler -15.65u -10.05u 0fr>>
+<<at in focus_scale dain 0.97 0fr>>
+<<at in move_reset dain 0fr>>
+<<at in place dain -7.05u 0.7u 0fr>>
+<<at in shot_dolly 4 0fr>>
+<<at in shot_track 5u 0u 0fr>>
+<<at in fade_in seori 0fr>>
+<<at in fade_in guard 0fr>>
+<<at in pause 0.2s>>
+<<at in screen_cover_clear 0.3s>>
+<<at in shot_track 5.8u 0u 1.7s InOutQuad>>
+<<gap in 0.6s>>
+<<at start emoji guard sigh flip>>
+여행자: [beat=in/]휴, 살았다… 천막 안은 바람이 안 불어서 좋네요. #line:db01_024
+<<at start shot_dolly 2 0.9s OutQuart>>
+<<at start shot_track 0u 0u 0.9s OutQuart>>
+<<at start fade_in traveler 0.5s>>
+<<at start fade_in dain 0.5s>>
+<<at start face dain 05>>
+흰 경비: 대장님! 대장님이 돌아오셨다! #line:db01_025
+<<at start motion seori g08_bow>>
+<<at start face_swap seori 09 0.23s>>
+서리: 다들 자리 지키느라 수고했다. #line:db01_026
+<<at start motion dain g10_bob>>
+<<at start face guard 02>>
+다인: 고생하셨습니다. 그런데 대장, 수레는 어디에 두셨습니까. #line:db01_027
+<<at start motion guard g11_lift>>
+<<at start face_swap guard 06 0.27s>>
+<<at end emoji guard twinkle flip>>
+여행자: 아, 수레라면… 그게 말이죠! #line:db01_028
+<<at start face_swap seori 13 0.23s>>
+<<at start emoji seori question>>
+서리: 수레 말이지? #line:db01_029
+<<at start dim bg_main 0.8 0.3s>>
+<<at start face_swap dain 02 0.23s>>
+<<at start face_swap guard 08 0.23s>>
+마루: 후후후… #line:db01_030
+===
+
+// 에피소드: 즉흥 환영사
+title: dune_bazaar_01_camp_02
+---
+<<at in screen_cover white 0.3s>>
+<<at in fade_out traveler 0fr>>
+<<at in fade_out dain 0fr>>
+<<at in fade_out seori 0fr>>
+<<at in fade_out guard 0fr>>
+<<at in shot_reset_all 0fr>>
+<<at in bg_sprite bg_main dune_dusk>>
+<<at in dim bg_main 0.25 0fr>>
+<<at in char_visual_silhouette maru_a 1 0fr>>
+<<at in focus_scale maru_a 1.39 0fr>>
+<<at in place maru_a 5.3u -4.9u 0fr>>
+<<at in fade_in maru_a 0fr>>
+<<at in pause 1.3s>>
+<<at in screen_bars>>
+<<at in screen_cover_clear 0.7s>>
+<<gap in 3s>>
+마루: [beat=in/]들어라, 먼 길을 돌아온 자여! 모래바람이 그대를 삼키려 할 때, 저 언덕 위에 선 그림자를 보았느냐! #bare #line:db01_031
+<<at in pause 0.7s>>
+<<at in screen_flash hit>>
+<<at in pause 0.3s>>
+<<at in screen_cover black 0.25s>>
+<<at in fade_out maru_a 0fr>>
+<<at in char_visual_clear maru_a 0fr>>
+<<at in focus_scale maru_b 1.67 0fr>>
+<<at in place maru_b -4.5u -10.05u 0fr>>
+<<at in fade_in maru_b 0fr>>
+<<at in dim bg_main 0.8 0fr>>
+<<at in pause 0.2s>>
+<<at in screen_cover_clear 0.35s>>
+<<at in motion maru_b g11_lift>>
+<<gap in 2.4s>>
+마루: [beat=in/]그것이 바로 이 몸이다! 시장의 등불이자 흥정의 화신, 마루 님이 그대의 귀환을 축하하러 몸소 내려왔노라! 자, 감격의 눈물을 흘려도 좋다! #bare #line:db01_032
+<<at start screen_bars_clear>>
+<<at start shot_dolly 2 0fr>>
+<<at start bg_sprite bg_main tent_inside_day>>
+<<at start dim bg_main 0 0fr>>
+<<at start focus_scale maru_b 0.92 0fr>>
+<<at start move_reset maru_b 0fr>>
+<<at start place maru_b -2.45u 1.25u 0fr>>
+<<at start focus_scale dain 0.95 0fr>>
+<<at start move_reset dain 0fr>>
+<<at start place dain -16.75u 0.7u 0fr>>
+<<at start face dain 06>>
+<<at start fade_in dain 0.5s>>
+<<at start pause 0.45s>>
+<<at start shot_dolly 1 0.75s OutQuart>>
+<<at start emoji dain awkward>>
+다인: 아까 연습한 대사에는 눈물 이야기가 없었습니다만. #line:db01_033
+<<at start fade_out maru_b 0.15s>>
+<<at start focus_scale maru_a 0.92 0fr>>
+<<at start move_reset maru_a 0fr>>
+<<at start place maru_a 3.45u 1.15u 0fr>>
+<<at start face maru_a 12>>
+<<at start fade_in maru_a 0.2s>>
+<<at end emoji maru_a exclamation>>
+<<at end sfx audio/sfx_surprise>>
+마루: 즉흥이라는 거다, 즉흥! 잔치의 주인공은 그 자리에서 대사를 만들어 내는 법이라고! #line:db01_034
+<<at start move_reset seori 0fr>>
+<<at start place seori 13.95u -1.05u 0fr>>
+<<at start right seori 2u 0fr>>
+<<at start face seori 09>>
+<<at start pause 0.1s>>
+<<at start fade_in seori 0.3s>>
+<<at start left seori 2u 0.35s OutCirc>>
+서리: 잔치를 준비해 준 건 고맙다. 그런데 좋은 소식만 들고 온 게 아니야. #line:db01_035
+<<at start motion seori g10_bob>>
+<<at start face_swap seori 10 0.23s>>
+<<at start emoji seori music>>
+서리: 수레는 같이 오지 못했어. 굴에 두고 왔다. #line:db01_036
+<<at start motion maru_a g03_shake>>
+<<at start face_swap maru_a 23 0.2s>>
+<<at start sfx audio/sfx_surprise>>
+마루: 두고 왔다고? 수레를? #line:db01_037
+<<at start motion dain g08_bow>>
+<<at start face_swap dain 08 0.23s>>
+다인: 대장, 농담이시지요? 저녁 장이 코앞인데요! #line:db01_038
+<<at start fade_out seori 0.15s>>
+<<at start slot guard_c card>>
+<<at start cast guard_c guard_white a 02>>
+<<at start place guard_c 13u -14.45u 0fr>>
+<<at start pause 0.3s>>
+<<at start cutin_open card panel_sparkle 14.86u 1.04u 1>>
+<<at start fade_in guard_c 0fr>>
+<<at start face_swap guard_c 06 0.2s>>
+<<at end sfx audio/sfx_chime>>
+여행자: 저, 그건 제가 설명할게요! #line:db01_039
+===
+
+// 에피소드: 굴의 막대
+title: dune_bazaar_01_camp_03
+---
+<<at in pause 0.25s>>
+<<at in screen_cover black 0.3s>>
+<<at in cutin_close card>>
+<<at in fade_out dain 0fr>>
+<<at in fade_out maru_a 0fr>>
+<<at in move_reset seori 0fr>>
+<<at in place seori 0.5u -1.05u 0fr>>
+<<at in face seori 02>>
+<<at in fade_in seori 0fr>>
+<<at in fade_in traveler 0fr>>
+<<at in shot_dolly 4 0fr>>
+<<at in shot_track -6.25u 1.05u 0fr>>
+<<at in pause 1.6s>>
+<<at in screen_cover_clear 0.35s>>
+<<gap in 3.2s>>
+흰 경비: [beat=in/]자, 물부터 한 잔 드세요. 숨 좀 돌리시고요. #line:db01_040
+<<at start emoji traveler twinkle flip>>
+흰 경비: 굴 지름길로 오셨다면서요? 거긴 원래 비어 있는 길이잖아요? #line:db01_041
+<<at start motion seori g04_sway>>
+<<at start face_swap seori 10 0.2s>>
+서리: 비어 있었지. 그런데 오늘은 굴 한가운데에 누가 막대를 걸쳐 놓고 앉아 있더군. #line:db01_042
+흰 경비: 막대요? 설마 통행세라도 내라는 건 아니겠죠? #line:db01_043
+<<at start motion seori g08_bow>>
+<<at start face_swap seori 09 0.3s>>
+서리: 그 설마야. 수레 한 대에 은화 스무 닢. 못 내면 수레를 맡기고 가라더군. #line:db01_044
+<<at in fade_out traveler 0.3s>>
+<<at in focus_scale maru_a 0.97 0fr>>
+<<at in move_reset maru_a 0fr>>
+<<at in place maru_a 11.7u 0.55u 0fr>>
+<<at in face maru_a 06>>
+<<at in pause 0.3s>>
+<<at in shot_dolly 3 1s OutQuint>>
+<<at in shot_track 0u 0u 1s OutQuint>>
+<<at in left seori 10.8u 1s OutQuint>>
+<<at in fade_in maru_a 0.4s>>
+<<gap in 0.65s>>
+<<at start emoji maru_a awkward flip>>
+마루: [beat=in/]잠깐, 잠깐… #line:db01_045
+<<at start motion seori g10_bob>>
+<<at start motion maru_a g10_bob>>
+<<at start face_swap maru_a 12 0.13s>>
+마루: 그래서 순순히 맡기고 왔다는 거야?! #line:db01_046
+<<at start face_swap seori 05 0.27s>>
+서리: 여행자를 데리고 있었어. 싸울 자리가 아니었다. #line:db01_047
+<<at start shot_dolly 5 1s OutQuint>>
+<<at start shot_track -6u 1u 1s OutQuint>>
+<<at start dim bg_main 0.8 0.5s>>
+<<at start right seori 1.6u 1s OutQuint>>
+<<at start right maru_a 3.8u 1s OutQuint>>
+<<at start face seori 14>>
+<<at start face maru_a 19>>
+<<at start emoji seori speechless>>
+서리: 상대는 둘이었고, 굴은 좁아. 수레를 끌고는 돌아 나올 수도 없지. 사람부터 빼내는 게 먼저였어. #line:db01_048
+<<at start motion seori g04_sway>>
+<<at start face_swap seori 06 0.13s>>
+서리: 물건은 다시 찾으면 된다. 사람은 그렇게 안 돼. #line:db01_049
+<<at start shot_dolly 1 0.6s OutCirc>>
+<<at start shot_track 0u 0u 0.6s OutCirc>>
+<<at start dim bg_main 0 0.4s>>
+<<at start left seori 4.3u 0.6s OutCirc>>
+<<at start left maru_a 1.1u 0.6s OutCirc>>
+<<at start face maru_a 18>>
+<<at start emoji maru_a speechless>>
+마루: 그건… 그렇긴 한데… #line:db01_050
+<<at start motion maru_a g08_bow>>
+<<at start face_swap maru_a 06 0.2s>>
+<<at start face_swap seori 10 0.23s>>
+마루: 그래도 우리 수레잖아, 우리 수레! #line:db01_051
+<<at start focus_scale dain 0.95 0fr>>
+<<at start move_reset dain 0fr>>
+<<at start place dain -0.55u 0.7u 0fr>>
+<<at start face dain 15>>
+<<at start left seori 2.7u 0.9s OutQuint>>
+<<at start right maru_a 2.7u 0.9s OutQuint>>
+<<at start fade_in dain 0.5s>>
+<<at start emoji dain awkward>>
+다인: 대장, 그 둘이 어떤 자들인지는 보셨습니까? #line:db01_052
+<<at start motion seori g10_bob>>
+<<at start face_swap seori 03 0.2s>>
+서리: 붉은 두건을 썼더군. 다인, 그 굴이 지금 어떤 모양인지부터 들어 볼래? #line:db01_053
+<<at start face_swap maru_a 19 0.23s>>
+<<at start motion dain g08_bow>>
+<<at start face_swap dain 04 0.2s>>
+<<at start emoji dain question>>
+다인: …장부에 적을 수 있는 이야기입니까? #line:db01_054
+===

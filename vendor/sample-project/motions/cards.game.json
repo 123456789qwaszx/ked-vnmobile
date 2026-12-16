@@ -1,0 +1,9 @@
+{
+  "format": "ked-motion-game/1",
+  "motions": "../game/motions.json",
+  "emojis": "../game/emojis.json",
+  "delivered": {
+    "motions": "b32c8bb91c08236d8d7d11ddbf893485c3c2a65b9c1a849cba699383d9ff022f",
+    "emojis": "5c6c0220cc4345f25fb987d944aadd020dd3f9d5008cfa8ef89c2b6f71b8aca8"
+  }
+}

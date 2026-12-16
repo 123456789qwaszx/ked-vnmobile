@@ -1,0 +1,222 @@
+{
+  "ChapterId": "dune_bazaar_01",
+  "DisplayName": "모래 시장 1편",
+  "StartEpisodeId": "dune_bazaar_01_bazaar_01",
+  "Stats": [
+    {
+      "Key": "trust",
+      "DisplayName": "trust",
+      "Type": "Number",
+      "Initial": 0,
+      "Minimum": 0,
+      "Maximum": 3
+    }
+  ],
+  "Nodes": [
+    {
+      "EpisodeId": "dune_bazaar_01_bazaar_01",
+      "Title": "흥정꾼 납시오",
+      "IndexText": "",
+      "DialogueEntryId": "dune_bazaar_01_bazaar_01",
+      "VisibleConditions": [],
+      "UnlockConditions": [],
+      "NextOptions": [
+        {
+          "TargetEpisodeId": "dune_bazaar_01_bazaar_02",
+          "ChoiceLabel": "",
+          "Auto": true,
+          "VisibleConditions": [],
+          "Conditions": [],
+          "LockedReasonText": "",
+          "StatChanges": []
+        }
+      ],
+      "EventKey": "",
+      "SceneId": "bazaar",
+      "Position": {
+        "X": 0,
+        "Y": 0
+      }
+    },
+    {
+      "EpisodeId": "dune_bazaar_01_bazaar_02",
+      "Title": "아무것도 하지 않기",
+      "IndexText": "",
+      "DialogueEntryId": "dune_bazaar_01_bazaar_02",
+      "VisibleConditions": [],
+      "UnlockConditions": [],
+      "NextOptions": [
+        {
+          "TargetEpisodeId": "dune_bazaar_01_camp_01",
+          "ChoiceLabel": "",
+          "Auto": true,
+          "VisibleConditions": [],
+          "Conditions": [],
+          "LockedReasonText": "",
+          "StatChanges": []
+        }
+      ],
+      "EventKey": "",
+      "SceneId": "bazaar",
+      "Position": {
+        "X": 760,
+        "Y": 0
+      }
+    },
+    {
+      "EpisodeId": "dune_bazaar_01_camp_01",
+      "Title": "돌아온 대장",
+      "IndexText": "",
+      "DialogueEntryId": "dune_bazaar_01_camp_01",
+      "VisibleConditions": [],
+      "UnlockConditions": [],
+      "NextOptions": [
+        {
+          "TargetEpisodeId": "dune_bazaar_01_camp_02",
+          "ChoiceLabel": "",
+          "Auto": true,
+          "VisibleConditions": [],
+          "Conditions": [],
+          "LockedReasonText": "",
+          "StatChanges": []
+        }
+      ],
+      "EventKey": "",
+      "SceneId": "camp",
+      "Position": {
+        "X": 1520,
+        "Y": 0
+      }
+    },
+    {
+      "EpisodeId": "dune_bazaar_01_camp_02",
+      "Title": "즉흥 환영사",
+      "IndexText": "",
+      "DialogueEntryId": "dune_bazaar_01_camp_02",
+      "VisibleConditions": [],
+      "UnlockConditions": [],
+      "NextOptions": [
+        {
+          "TargetEpisodeId": "dune_bazaar_01_camp_03",
+          "ChoiceLabel": "여행자의 말을 끝까지 듣는다",
+          "Auto": false,
+          "VisibleConditions": [],
+          "Conditions": [],
+          "LockedReasonText": "",
+          "StatChanges": [
+            {
+              "Key": "trust",
+              "Amount": 1,
+              "Op": "Add"
+            }
+          ]
+        },
+        {
+          "TargetEpisodeId": "dune_bazaar_01_camp_03",
+          "ChoiceLabel": "대장에게 직접 묻는다",
+          "Auto": false,
+          "VisibleConditions": [],
+          "Conditions": [],
+          "LockedReasonText": "",
+          "StatChanges": []
+        }
+      ],
+      "EventKey": "",
+      "SceneId": "camp",
+      "Position": {
+        "X": 2280,
+        "Y": 0
+      }
+    },
+    {
+      "EpisodeId": "dune_bazaar_01_camp_03",
+      "Title": "굴의 막대",
+      "IndexText": "",
+      "DialogueEntryId": "dune_bazaar_01_camp_03",
+      "VisibleConditions": [],
+      "UnlockConditions": [],
+      "NextOptions": [
+        {
+          "TargetEpisodeId": "dune_bazaar_01_tunnel_01",
+          "ChoiceLabel": "",
+          "Auto": true,
+          "VisibleConditions": [],
+          "Conditions": [],
+          "LockedReasonText": "",
+          "StatChanges": []
+        }
+      ],
+      "EventKey": "",
+      "SceneId": "camp",
+      "Position": {
+        "X": 3040,
+        "Y": 0
+      }
+    },
+    {
+      "EpisodeId": "dune_bazaar_01_tunnel_01",
+      "Title": "하나 남은 길목",
+      "IndexText": "",
+      "DialogueEntryId": "dune_bazaar_01_tunnel_01",
+      "VisibleConditions": [],
+      "UnlockConditions": [],
+      "NextOptions": [
+        {
+          "TargetEpisodeId": "dune_bazaar_01_camp_2_01",
+          "ChoiceLabel": "",
+          "Auto": true,
+          "VisibleConditions": [],
+          "Conditions": [],
+          "LockedReasonText": "",
+          "StatChanges": []
+        }
+      ],
+      "EventKey": "",
+      "SceneId": "tunnel",
+      "Position": {
+        "X": 3800,
+        "Y": 0
+      }
+    },
+    {
+      "EpisodeId": "dune_bazaar_01_camp_2_01",
+      "Title": "은화 스무 닢",
+      "IndexText": "",
+      "DialogueEntryId": "dune_bazaar_01_camp_2_01",
+      "VisibleConditions": [],
+      "UnlockConditions": [],
+      "NextOptions": [
+        {
+          "TargetEpisodeId": "dune_bazaar_01_camp_2_02",
+          "ChoiceLabel": "",
+          "Auto": true,
+          "VisibleConditions": [],
+          "Conditions": [],
+          "LockedReasonText": "",
+          "StatChanges": []
+        }
+      ],
+      "EventKey": "",
+      "SceneId": "camp_2",
+      "Position": {
+        "X": 4560,
+        "Y": 0
+      }
+    },
+    {
+      "EpisodeId": "dune_bazaar_01_camp_2_02",
+      "Title": "넌 못 간다",
+      "IndexText": "",
+      "DialogueEntryId": "dune_bazaar_01_camp_2_02",
+      "VisibleConditions": [],
+      "UnlockConditions": [],
+      "NextOptions": [],
+      "EventKey": "",
+      "SceneId": "camp_2",
+      "Position": {
+        "X": 5320,
+        "Y": 0
+      }
+    }
+  ]
+}

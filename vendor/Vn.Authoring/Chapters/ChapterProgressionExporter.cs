@@ -1,0 +1,453 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using Vn.Authoring.Model;
+using Vn.Authoring.Rendering;
+
+// 계약 이름의 정본은 코어의 enum이다. 별칭을 두는 이유는
+// 이름이 겹치기 때문이다 — 이쪽에도 `StatChangeKind`가 있다(저작 문법용).
+using Contract = Ked.Progression;
+using Vn.Authoring.Strings;
+
+namespace Vn.Authoring.Chapters;
+
+/// <summary>내보내기 결과. 거부됐으면 JSON이 없고 사유가 전부 담긴다.</summary>
+public sealed record ChapterExportResult(
+    string? Json,
+    ChapterValidationResult Validation)
+{
+    public bool Refused => Json is null;
+    public string? Checksum => Json is null ? null : ChapterExportBytes.Sha256(Json);
+}
+
+/// <summary>
+/// 런타임 `ChapterEpisodeProgressionSO` 대응 JSON을 낸다.
+///
+/// <b>필드는 런타임 저작 타입과 1:1이다</b> — `EpisodeNodeDefinition`·`EpisodeNextOption`·
+/// `EpisodeCondition`의 필드 이름을 그대로 쓰고, 이 레이어의 확장은 `Position`(G-2 —
+/// 게임 내 그래프도 같은 구도) 하나뿐이다. enum은 이름 문자열로 낸다 — 순서 재배열에
+/// 깨지지 않고, 수입기가 이름으로 맵핑한다.
+///
+/// <b>검증 오류가 있으면 거부한다</b> — 내보내기 전에 무결성이 잡혀야 런타임에
+/// 쓰레기가 넘어가지 않는다. <b>픽스처는 싣지 않는다</b> — 테스트 데이터다(§3.1).
+/// </summary>
+public static class ChapterProgressionExporter
+{
+    private static readonly JsonSerializerOptions Options = new()
+    {
+        WriteIndented = true,
+        Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping
+    };
+
+    /// <summary>챕터 모델을 검증해 진행 JSON으로 내보낸다. 판과의 교차 검증은 <see cref="ChapterExportService"/>가 맡는다.</summary>
+    /// <param name="project">기존 호출과 호환되는 인자. 대사 엔트리 이름은 에피소드 ID로 정한다.</param>
+    public static ChapterExportResult Export(ChapterGraphModel chapter, StoryProject? project = null)
+    {
+        ArgumentNullException.ThrowIfNull(chapter);
+
+        return ExportValidated(chapter, ChapterValidator.Validate(chapter), project);
+    }
+
+    /// <summary>
+    /// 이미 계산해 둔 검증 결과로 내보낸다 — <b>같은 증명을 두 번 돌리지 않는다</b>.
+    /// 화면은 검증 결과를 보고 패널에 세우려고 어차피 한 번 계산한다. 검증은 챕터 전체의
+    /// 상태공간을 훑으므로 챕터 하나에 200ms 가까이 든다 — 그 값을 두 번 치르지 않는다.
+    /// </summary>
+    public static ChapterExportResult ExportValidated(
+        ChapterGraphModel chapter,
+        ChapterValidationResult validation,
+        StoryProject? project = null)
+    {
+        ArgumentNullException.ThrowIfNull(chapter);
+        ArgumentNullException.ThrowIfNull(validation);
+
+        if (validation.HasErrors)
+        {
+            return new ChapterExportResult(null, validation);
+        }
+
+        string json = SerializeUnchecked(chapter);
+
+        if (CoreRefusals(chapter, json) is { Count: > 0 } refusals)
+        {
+            return new ChapterExportResult(
+                null,
+                validation with { Diagnostics = [.. validation.Diagnostics, .. refusals] });
+        }
+
+        return new ChapterExportResult(json, validation);
+    }
+
+    /// <summary>저작 중 프리뷰를 코어 모델로 투영한다. 최종 검증은 별도로 유지한다.</summary>
+    private static string SerializeUnchecked(ChapterGraphModel chapter)
+    {
+        ArgumentNullException.ThrowIfNull(chapter);
+
+        var payload = new ChapterJson
+        {
+            ChapterId = chapter.ChapterId,
+            // 비면 Id다.
+            DisplayName = string.IsNullOrWhiteSpace(chapter.DisplayName) ? chapter.ChapterId : chapter.DisplayName.Trim(),
+            StartEpisodeId = chapter.StartEpisode?.EpisodeId ?? string.Empty,
+            // 순서는 챕터에 적힌 순서 그대로다.
+            Stats = chapter.Stats.Select(Stat).ToList(),
+            Nodes = chapter.Episodes.Select(episode => Node(chapter, episode)).ToList()
+        };
+
+        return ChapterExportBytes.Normalize(JsonSerializer.Serialize(payload, Options));
+    }
+
+    /// <summary>
+    /// 낸 JSON을 코어 로더에 실어 보고, 거부 사유를 <b>챕터의 자리(에피소드·간선)로 옮겨</b> 돌려준다.
+    /// 실을 수 있으면 빈 목록이다.
+    ///
+    /// 코어 진단은 <c>Nodes[ep_03].NextOptions[1]</c> 같은 경로를 들고 있다(그 타입의
+    /// 존재 이유라고 저쪽 주석이 적어 뒀다). 그래서 "어딘가 잘못됐다"로 떨어지지 않고
+    /// 기획자가 열 시트와 행까지 짚을 수 있다 — 이 레이어의 규칙이 그것이다.
+    /// </summary>
+    internal static IReadOnlyList<ChapterDiagnostic> CoreRefusals(
+        ChapterGraphModel chapter, string json)
+    {
+        Contract.ChapterProgressionDto? dto;
+
+        try
+        {
+            dto = JsonSerializer.Deserialize<Contract.ChapterProgressionDto>(json);
+        }
+        catch (JsonException exception)
+        {
+            // 우리가 방금 쓴 글을 우리가 못 읽는다 — 조용히 넘기면 안 되는 종류다(규율 1).
+            return [Refusal(chapter, null, string.Format(Msg.Export_CouldnTReadBackWritten, exception.Message))];
+        }
+
+        if (dto is null)
+        {
+            return [Refusal(chapter, null, Msg.Export_WrittenJSONIsEmpty)];
+        }
+
+        Contract.ProgressionLoadResult load = Contract.ProgressionLoader.Load(dto);
+
+        // 경고는 막지 않는다. 코어의 Warning은 "실을 수는 있지만 봐야 한다"이고,
+        // 그것까지 거부하면 이쪽이 저쪽보다 엄해져 또 다른 갈림이 된다.
+        return load.Diagnostics
+            .Where(item => item.Severity == Contract.ProgressionDiagnosticSeverity.Error)
+            .Select(item => Refusal(chapter, item.Path, item.Message))
+            .ToList();
+    }
+
+    /// <summary>코어 경로(<c>Nodes[ep].NextOptions[i]</c>)를 자리(에피소드 · 간선)로 옮긴다.</summary>
+    private static ChapterDiagnostic Refusal(ChapterGraphModel chapter, string? path, string message)
+    {
+        (string? sheet, string? episodeId, ChapterEdge? edge) = Locate(chapter, path);
+
+        return new ChapterDiagnostic(
+            ChapterDiagnosticSeverity.Error,
+            ChapterDiagnosticCode.CoreRefusedChapter,
+            chapter.SourcePath,
+            sheet,
+            episodeId,
+            string.Format(Msg.Export_ProgressionCoreCanTLoad, message) +
+            (edge is null ? string.Empty : $" ({edge.Where})") +
+            (path is { Length: > 0 } ? string.Format(Msg.Export_CorePath, path) : string.Empty));
+    }
+
+    private static (string? Sheet, string? EpisodeId, ChapterEdge? Edge) Locate(ChapterGraphModel chapter, string? path)
+    {
+        if (path is null || Episode(path) is not { } episodeId)
+        {
+            return (null, null, null);
+        }
+
+        // `Nodes[X].NextOptions[i]` — i는 **그 에피소드에서 나가는 간선의 순서**다.
+        // 내보내기가 그 순서(챕터에 적힌 순서)로 싣으므로 여기서도 같게 센다.
+        if (OptionIndex(path) is { } index)
+        {
+            List<ChapterEdge> outgoing = chapter.Edges
+                .Where(edge => string.Equals(edge.FromEpisodeId, episodeId, StringComparison.Ordinal))
+                .ToList();
+
+            if (index >= 0 && index < outgoing.Count)
+            {
+                return (ChapterSheetNames.Edges, null, outgoing[index]);
+            }
+        }
+
+        return (ChapterSheetNames.Episodes, episodeId, null);
+    }
+
+    private static string? Episode(string path) => Between(path, "Nodes[", "]");
+
+    private static int? OptionIndex(string path) =>
+        int.TryParse(Between(path, "NextOptions[", "]"), out int index) ? index : null;
+
+    private static string? Between(string text, string open, string close)
+    {
+        int start = text.IndexOf(open, StringComparison.Ordinal);
+
+        if (start < 0)
+        {
+            return null;
+        }
+
+        start += open.Length;
+        int end = text.IndexOf(close, start, StringComparison.Ordinal);
+
+        return end < 0 ? null : text[start..end];
+    }
+
+    /// <summary>
+    /// 스탯 정의 한 벌 → 런타임 <c>StatDefinition</c>.
+    ///
+    /// 초기값·최소·최대가 런타임 입력에 없으면 툴의 도달성 증명만 <c>Clamp(값, 최소, 최대)</c>로
+    /// 걷고 런타임은 경계를 몰라, 증명과 실제 플레이가 갈린다. 값의 주인은 챕터의
+    /// 스탯 정의다([구성] 탭 「조건 및 스탯」의 스탯 표 — 같은 <c>trust</c>라도 챕터마다 초기값이 다를 수 있어
+    /// 게임 단위가 아니라 챕터에 실린다).
+    ///
+    /// <b>타입 이름을 번역한다.</b> 이쪽은 <c>Int</c>, 저쪽(`Ked.Progression.StatType`)은
+    /// <b><c>Number</c></b>다. enum이 이름 문자열로 나가므로 그대로 내면 수입기가 모르는
+    /// 이름을 만난다 — 조건 연산자를 <c>AtLeast → "GreaterOrEqual"</c>로 옮기는 것과
+    /// 같은 자리, 같은 이유다.
+    /// </summary>
+    private static StatJson Stat(ChapterStat stat) => new()
+    {
+        Key = stat.Key,
+        // 표시 이름은 걷혔다 — 계약 칸에는 키를 그대로 낸다(게임이 키로 로컬라이즈한다, writer-fields W2).
+        DisplayName = stat.Key,
+        Type = stat.Type == ChapterStatType.Bool
+            ? nameof(Contract.StatType.Bool)
+            : nameof(Contract.StatType.Number),
+        Initial = stat.Initial,
+        Minimum = stat.Minimum,
+        Maximum = stat.Maximum
+    };
+
+    /// <summary>
+    /// 에피소드 하나의 <c>DialogueEntryId</c> — <b>곧 그 에피소드의 Yarn 노드 타이틀</b>이고 EpisodeId에서 짓는다(에피소드 카드의 이름도 늘
+    /// EpisodeId다 — 저장 검증이 지킨다). 진행 JSON과 대사 Yarn(<see cref="ChapterYarnExporter"/>)이 <b>이 함수 하나</b>를 지난다 — 둘이 갈리면
+    /// 진행 JSON이 없는 노드를 부른다. ⛔ 따로 적던 `대사엔트리` 칸 · 판 카드의 이름으로 짓던 길은 2026-11-18에 걷혔다(old-shapes O5).
+    /// </summary>
+    internal static string DialogueEntryIdOf(ChapterEpisode episode) =>
+        YarnNaming.StoryNodeTitleOf(episode.EpisodeId);
+
+    private static NodeJson Node(ChapterGraphModel chapter, ChapterEpisode episode) => new()
+    {
+        EpisodeId = episode.EpisodeId,
+        // 끝 카드의 "마지막 에피소드" 줄이다. 비면 에피소드 이름(EpisodeId) — 빈 줄보다 낫다.
+        Title = episode.ShownTitle,
+        IndexText = episode.Index,
+        // 에피소드의 종류는 계약에 없다 — 저작의 `종류` 열은 <b>산출물에 실리지 않는다</b>.
+        // 이미터의 이름 규칙을 지난다 — SanitizeNodeName이 `장면 1`을 `장면_1`로 만든다.
+        DialogueEntryId = DialogueEntryIdOf(episode),
+        // 관문은 에피소드가 아니라 그 길(간선)이 갖는다. 노드의 두 필드는 스키마
+        // 1:1을 위해 남기되 비어 나간다(런타임 수입기가 NextOption 쪽을 읽어야 한다).
+        VisibleConditions = [],
+        UnlockConditions = [],
+        // 간선 하나 = NextOption 하나. 문구는 간선의 `선택지` 열 값 그대로이고, 비면
+        // 빈 문자열 = 보이지 않는 기본(자동 진행). 조건·잠금·스탯변화·도착도 전부 간선 것이다.
+        // 순서는 챕터에 적힌 간선 순서 — 적은 순서가 곧 화면에 뜨는 순서다.
+        NextOptions = chapter.Edges
+            .Where(edge => string.Equals(edge.FromEpisodeId, episode.EpisodeId, StringComparison.Ordinal))
+            .Select(edge => new NextOptionJson
+            {
+                TargetEpisodeId = edge.ToEpisodeId,
+                // 자동 길은 빈 문구다(계약). 자동 길이 아닌 길에 문구가 없으면(검증 경고 OptionLabelBlank) <b>임시 문구</b>로 낸다 —
+                // `[TODO] Missing choice text -> 도착ID`(2026-11-26 소유자). 빈 문구 그대로는 코어가 받지 않고, 빼면 뒤 선택지의
+                // OptionIndex가 밀린다. ⛔ 그 전에는 빈 문구가 오류라 여기까지 오지 않았다.
+                ChoiceLabel = !edge.Auto && edge.HasNoOptionLabel
+                    ? MissingChoiceText.For(edge.ToEpisodeId)
+                    : edge.OptionLabel ?? string.Empty,
+                Auto = edge.Auto,
+                VisibleConditions = Conditions(chapter, edge.VisibleConditionLabel),
+                Conditions = Conditions(chapter, edge.ConditionLabel),
+                // 잠기면 숨기는 칸은 계약에 없다 — 숨기려는 조건은 <b>표시조건</b>에 적는다
+                // (`해금조건 + 잠기면 숨김`과 결과가 같고, 말이 한 번만 나온다).
+                LockedReasonText = edge.LockedMessage ?? string.Empty,
+                StatChanges = edge.StatChanges
+                    .Select(delta => new StatChangeJson
+                    {
+                        Key = delta.Key,
+                        Amount = delta.Amount,
+                        Op = delta.IsSet
+                            ? nameof(Contract.StatChangeKind.Set)
+                            : nameof(Contract.StatChangeKind.Add)
+                    })
+                    .ToList()
+            })
+            .ToList(),
+        SceneId = episode.SceneId.Trim(),
+        // `EndingKey`·`IsChapterEndingCandidate`는 싣지 않는다. 대신 `EventKey`가 에피소드 `이벤트키` 열의 값 그대로 실린다.
+        // 유니티가 "이 에피소드를 다 시청했을 때"의 이벤트·보상 트리거로 쓰는 패스스루
+        // 인덱스이고, 툴은 해석하지 않는다.
+        EventKey = episode.EventKey?.Trim() ?? string.Empty,
+        // ⛔ `DesignerNote`(에피소드 지시)는 2026-11-17에 칸째 걷혔다(소유자) — 지시의 집은 대사 Yarn의 주석이다
+        //    (`ChapterYarnExporter`). 런타임 DTO에도 없던 칸이라(계약서 F절) 읽는 쪽이 없다.
+        Position = new PositionJson { X = episode.X, Y = episode.Y }
+    };
+
+    /// <summary>
+    /// 챕터 조건 → 런타임 <c>ProgressionCondition</c>. 남은 종류는 <b>스탯 하나뿐이다</b> —
+    /// <c>Stat + GreaterOrEqual/LessOrEqual/GreaterThan/LessThan/Equal</c>.
+    ///
+    /// <c>cleared:</c>는 없다. 코어가 클리어 이력을 추적하지 않아
+    /// <c>ConditionKind</c>가 <c>Stat</c> 하나뿐이고, 그 자리는 <b>Bool 스탯</b>이
+    /// 대신한다(그 에피소드를 떠나는 간선에서 <c>깃발 = true</c>로 켠다). 파서가 비교 연산자가 없는 항으로
+    /// 막으므로 여기까지 오지 않는다.
+    ///
+    /// `!=`(NotEqual)는 파서가 아직 닫혀 있으므로(런타임 확인 후 개방 대기)
+    /// 여기 나올 수 없다.
+    /// </summary>
+    private static List<ConditionJson> Conditions(ChapterGraphModel chapter, string? label)
+    {
+        if (string.IsNullOrEmpty(label) || chapter.FindCondition(label) is not { } condition)
+        {
+            return new List<ConditionJson>();
+        }
+
+        // AND 조건의 배열 순서는 의미가 없다. 파서/컬렉션 구현의 열거 순서에 기대지 않고
+        // 계약 필드로 정렬해 의미가 같은 조건 묶음의 바이트가 흔들리지 않게 한다.
+        return condition.Parsed
+            .OrderBy(term => term.Key, StringComparer.Ordinal)
+            .ThenBy(term => term.Comparison)
+            .ThenBy(term => term.Value)
+            .Select(term => new ConditionJson
+            {
+                Kind = nameof(Contract.ConditionKind.Stat),
+                Key = term.Key,
+                Op = term.Comparison switch
+                {
+                    ConditionComparison.AtLeast => nameof(Contract.ComparisonOp.GreaterOrEqual),
+                    ConditionComparison.AtMost => nameof(Contract.ComparisonOp.LessOrEqual),
+                    ConditionComparison.Above => nameof(Contract.ComparisonOp.GreaterThan),
+                    ConditionComparison.Below => nameof(Contract.ComparisonOp.LessThan),
+                    _ => nameof(Contract.ComparisonOp.Equal)
+                },
+                IntValue = term.Value
+            }).ToList();
+    }
+
+    // ── JSON 모양 — 런타임 저작 타입과 1:1 ──────────────────────────────────
+
+    private sealed class ChapterJson
+    {
+        public string ChapterId { get; set; } = string.Empty;
+        public string DisplayName { get; set; } = string.Empty;
+        public string StartEpisodeId { get; set; } = string.Empty;
+
+        /// <summary>
+        /// 이 챕터가 쓰는 스탯의 정의 (계약서 §G-1).
+        /// <c>Nodes</c>보다 <b>앞에</b> 둔다: 수입기가 조건·스탯변화의 키를 검사하려면
+        /// 스탯 사전이 먼저 서야 하고, 사람이 읽을 때도 어휘가 먼저 오는 것이 자연스럽다.
+        /// </summary>
+        public List<StatJson> Stats { get; set; } = new();
+
+        public List<NodeJson> Nodes { get; set; } = new();
+    }
+
+    /// <summary>런타임 <c>StatDefinition</c>과 1:1. <c>Type</c>은 이름 문자열이다.</summary>
+    private sealed class StatJson
+    {
+        public string Key { get; set; } = string.Empty;
+        public string DisplayName { get; set; } = string.Empty;
+
+        /// <summary><c>Number</c> 또는 <c>Bool</c> — 이쪽 <c>Int</c>가 저쪽 <c>Number</c>다.</summary>
+        public string Type { get; set; } = nameof(Contract.StatType.Number);
+
+        public int Initial { get; set; }
+        public int Minimum { get; set; }
+        public int Maximum { get; set; }
+    }
+
+    private sealed class NodeJson
+    {
+        public string EpisodeId { get; set; } = string.Empty;
+        public string Title { get; set; } = string.Empty;
+        public string IndexText { get; set; } = string.Empty;
+        public string DialogueEntryId { get; set; } = string.Empty;
+        public List<ConditionJson> VisibleConditions { get; set; } = new();
+        public List<ConditionJson> UnlockConditions { get; set; } = new();
+        public List<NextOptionJson> NextOptions { get; set; } = new();
+
+        // `IsChapterEndingCandidate`·`EndingKey`는 안 싣는다 —
+        // 저작에 엔딩키라는 개념이 없고, 코어 DTO는 빈 값을 기본으로 받는다.
+
+        /// <summary>
+        /// 에피소드 `이벤트키` — 유니티 전용 패스스루. "이 에피소드를 다 시청했을 때"
+        /// 이벤트·보상을 매다는 인덱스이고 진행 평가에는 안 낀다.
+        /// </summary>
+        public string EventKey { get; set; } = string.Empty;
+
+        /// <summary>저장·롤백 경계 — 늘 채워진다(에피소드는 늘 장면에 속한다 · 저장 검증이 지킨다).</summary>
+        public string SceneId { get; set; } = string.Empty;
+
+        /// <summary>이 레이어의 확장 (G-2) — 게임 내 그래프가 같은 구도로 그린다.</summary>
+        public PositionJson Position { get; set; } = new();
+    }
+
+    private sealed class NextOptionJson
+    {
+        public string TargetEpisodeId { get; set; } = string.Empty;
+
+        /// <summary>
+        /// 화면에 뜨는 문구. <b>비면 코어가 자동 진행으로 읽는다</b> — 간선의 종류를 적는
+        /// 칸은 계약에 없고 문구의 유무가 그 자리다.
+        ///
+        /// 저작에서 모든 길이 선택지이고 빈 문구가 오류이므로, "실수로 지운 것"과 "의도한 자동"을
+        /// 데이터로 가를 필요가 없다 — 이쪽이 빈 문구를 먼저 막는다.
+        /// </summary>
+        public string ChoiceLabel { get; set; } = string.Empty;
+
+        /// <summary>문구 공백 추론을 대신하는 런타임의 명시적 자동 진행 표식.</summary>
+        public bool Auto { get; set; }
+
+        /// <summary>
+        /// <b>표시조건</b> — 이 선택지가 목록에 보이려면. 에피소드 노드의
+        /// `VisibleConditions`가 할 일을 길 단위로 한다. 런타임 계약에 아직 없는
+        /// 필드다 — 수입기와 함께 확정할 것.
+        /// </summary>
+        public List<ConditionJson> VisibleConditions { get; set; } = new();
+
+        /// <summary><b>해금조건</b> — 보이지만 고를 수 있으려면.</summary>
+        public List<ConditionJson> Conditions { get; set; } = new();
+        public string LockedReasonText { get; set; } = string.Empty;
+
+        /// <summary>
+        /// 이 간선을 타는 순간 1회 커밋할 스탯 증감 (스탯이 변하는 유일한 자리).
+        /// 런타임은 에피소드 전환 시점에 원자적으로 반영해야 한다(스탯 시트의 최소/최대로 clamp).
+        /// </summary>
+        public List<StatChangeJson> StatChanges { get; set; } = new();
+    }
+
+    private sealed class StatChangeJson
+    {
+        public string Key { get; set; } = string.Empty;
+
+        /// <summary><c>Op</c>가 <c>"Set"</c>이면 <b>정할 값</b>, 그 외에는 증감량이다.</summary>
+        public int Amount { get; set; }
+
+        /// <summary>
+        /// 더하기인가 정하기인가 (`ked-progression` `0.2.0`의 `StatChangeDto.Op`).
+        /// <c>"Add"</c> = <c>trust +2</c> · <c>"Set"</c> = <c>met_willow true</c>.
+        /// 빼고 내면 깃발이 영원히 안 켜진 채로 게임이 돌아간다.
+        ///
+        /// <c>"Add"</c>를 <b>비우지 않고 명시</b>한다. 저쪽은 빈 문자열도 더하기로 읽지만
+        /// (구 JSON 호환), 적어 두면 이 값을 아무도 안 정한 것과 더하기로 정한 것이 JSON에서
+        /// 구별된다 — 규율 1(침묵 금지)의 이 층 판이다.
+        /// </summary>
+        public string Op { get; set; } = "Add";
+    }
+
+    private sealed class ConditionJson
+    {
+        public string Kind { get; set; } = string.Empty;
+        public string Key { get; set; } = string.Empty;
+        public string Op { get; set; } = string.Empty;
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+        public int IntValue { get; set; }
+    }
+
+    private sealed class PositionJson
+    {
+        public double X { get; set; }
+        public double Y { get; set; }
+    }
+}

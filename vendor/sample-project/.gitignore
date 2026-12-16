@@ -1,0 +1,11 @@
+# 플레이어와 툴이 주고받는 파일 — Git에 올리지 않는다(런타임 docs/PLAN_player.md §5).
+# 기록(켤 때마다 새로 쓴다)
+player.log
+# 줄 미리 보기의 실행 기록
+player-trace.json
+# 툴이 플레이어에게 보내는 요청
+player-request.json
+# 켜져 있음의 표시 — 플레이어가 도는 동안 쥔다
+player.lock
+# 툴이 한 번에 바꿔 쓰려고 잠깐 두는 파일 — 쓰는 도중에 죽으면 남는다(다음 쓰기가 덮는다)
+*.tmp

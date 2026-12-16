@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- 연출 고치기의 도메인. Avalonia를 모른다 — 줄 읽기는 St.Spec의 것이고, 여기에는 줄 고치기(yarn을 쓰는 함수)가 있다.
+       편집은 전부 조작(LineEdit)으로 수렴하고, 그리기는 St.App의 몫이다. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>St.Authoring</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="St.Authoring.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- 런타임 ExportedTuning의 사본(리그 스키마 · 기준 해상도) — 줄마다 살아 있는 슬롯을 코어의 폴드로 셀 때 쓴다(docs/PLAN.md §2.7).
+         손으로 고치지 않는다 — 코어 사본과 함께 들인다(src/Ked.Presentation.Core/vendoring.md). -->
+    <EmbeddedResource Include="Defaults\**\*.json" LogicalName="Defaults/%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- 런타임에서 복사 반입한 연출 코어 — 시간 토큰 · 줄의 앵커 · 원문 추출. 고치지 않는다. -->
+    <ProjectReference Include="..\Ked.Presentation.Core\Ked.Presentation.Core.csproj" />
+    <!-- 명세 표 · 줄 읽기 — 이 저장소의 것이다(2026-11-29에 런타임에서 넘겨받았다). -->
+    <ProjectReference Include="..\St.Spec\St.Spec.csproj" />
+  </ItemGroup>
+</Project>

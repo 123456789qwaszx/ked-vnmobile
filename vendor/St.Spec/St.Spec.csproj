@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- 커맨드의 명세 표(Spec/ — 종류 · 라벨 · 인자 칸 · 슬라이더 범위)와 줄 읽기(Read/ — 줄을 앵커 · 종류로 읽는다).
+       2026-11-29까지 런타임 코어(Core/Spec · Core/Read)에 있던 것을 이 저장소가 넘겨받았다 — 사본이 아니라 이 툴의 것이다. 여기서 고친다.
+       커맨드의 이름 · 인자 자리 · 생략값의 정본은 런타임의 커맨드 표(Playback/CommandBridge/CommandBridge.Table.cs)다 — 런타임에 커맨드가 생기면 Spec/에 적는다.
+       컴파일 설정은 넘겨받을 때의 것 그대로다(코어 사본과 같다). 네임스페이스도 아직 Ked.Presentation.Core다. -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- 줄의 앵커(LineBeatSchedule) · 원문 추출(YarnCommandTextExtractor) · 토큰은 런타임 코어의 사본을 쓴다. -->
+    <ProjectReference Include="..\Ked.Presentation.Core\Ked.Presentation.Core.csproj" />
+  </ItemGroup>
+
+</Project>

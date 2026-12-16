@@ -1,0 +1,11 @@
+{
+  "_안내": "이 툴이 저장할 때 복제한 파일 — 이번에 복제하지 않은 파일은 바이트가 이 지문과 같을 때만 걷는다.",
+  "files": [
+    {
+      "format": "Progression",
+      "folder": "../../game/story/dune_bazaar",
+      "name": "dune_bazaar_01.progression.json",
+      "sha256": "BD71D2215A26A0597CED086D87B810F53B8A673304988C20FCE9BA1B0D5AC90C"
+    }
+  ]
+}

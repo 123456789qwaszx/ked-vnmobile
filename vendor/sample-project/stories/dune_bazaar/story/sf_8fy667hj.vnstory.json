@@ -1,0 +1,1106 @@
+{
+  "formatVersion": 3,
+  "fileId": "sf_8fy667hj",
+  "name": "dune_bazaar_01",
+  "nodes": [
+    {
+      "id": "nd_a7gimpql",
+      "kind": "dialogue",
+      "name": "dune_bazaar_01_bazaar_01",
+      "layout": {
+        "x": 0,
+        "y": 0,
+        "width": 320,
+        "writingHeight": 430,
+        "fitHeight": true,
+        "pinnedToBase": true,
+        "pinnedWidthOnly": true
+      },
+      "script": {
+        "primaryLocale": "ko-KR",
+        "sourceRevision": 1,
+        "lines": [
+          {
+            "id": "db01_001",
+            "revision": 1
+          },
+          {
+            "id": "db01_002",
+            "revision": 1
+          },
+          {
+            "id": "db01_003",
+            "revision": 1
+          },
+          {
+            "id": "db01_004",
+            "revision": 1
+          },
+          {
+            "id": "db01_005",
+            "revision": 1
+          },
+          {
+            "id": "db01_006",
+            "revision": 1
+          },
+          {
+            "id": "db01_007",
+            "revision": 1
+          },
+          {
+            "id": "db01_008",
+            "revision": 1
+          },
+          {
+            "id": "db01_009",
+            "revision": 1
+          },
+          {
+            "id": "db01_010",
+            "revision": 1
+          },
+          {
+            "id": "db01_011",
+            "revision": 1
+          },
+          {
+            "id": "db01_012",
+            "revision": 1
+          }
+        ],
+        "locales": [
+          {
+            "locale": "ko-KR",
+            "entries": {
+              "db01_001": {
+                "text": "모래 언덕 너머, 해가 기울 무렵이면 천막이 하나둘 서는 시장이 있다."
+              },
+              "db01_002": {
+                "text": "사람들은 그곳을 모래 시장이라 부른다."
+              },
+              "db01_003": {
+                "speaker": "???",
+                "text": "후후후…"
+              },
+              "db01_004": {
+                "speaker": "???",
+                "text": "오늘도 이 시장의 물건값은 이 몸의 눈짓 한 번에 오르내리는구나. 다들 숨죽이고 기다려라…"
+              },
+              "db01_005": {
+                "speaker": "마루",
+                "text": "모래 시장 제일의 흥정꾼, 마루 님이 납셨다! 길을 비켜라!"
+              },
+              "db01_006": {
+                "speaker": "???",
+                "text": "……"
+              },
+              "db01_007": {
+                "speaker": "마루",
+                "text": "어이, 다인. 거기서 뭐 해? 이 몸이 등장했는데 박수는?"
+              },
+              "db01_008": {
+                "speaker": "다인",
+                "text": "박수는 수레가 도착한 다음에 치겠습니다. 저녁 장에 낼 물건이 아직 하나도 안 왔어요. 지금은 빈 천막뿐입니다."
+              },
+              "db01_009": {
+                "speaker": "마루",
+                "text": "뭐?!"
+              },
+              "db01_010": {
+                "speaker": "마루",
+                "text": "빈 천막으로는 이 몸의 체면이 서지 않잖아!"
+              },
+              "db01_011": {
+                "speaker": "다인",
+                "text": "체면보다 장부가 먼저 비겠지요…"
+              },
+              "db01_012": {
+                "speaker": "마루",
+                "text": "흥이다~"
+              }
+            }
+          }
+        ]
+      },
+      "episodeMark": "dune_bazaar_01_bazaar_01",
+      "lines": [],
+      "writerBase": {
+        "font": "",
+        "size": 15,
+        "lineSpacing": 140
+      }
+    },
+    {
+      "id": "nd_42zwpavt",
+      "kind": "dialogue",
+      "name": "dune_bazaar_01_bazaar_02",
+      "layout": {
+        "x": 0,
+        "y": 669,
+        "width": 320,
+        "writingHeight": 388,
+        "fitHeight": true,
+        "pinnedToBase": true,
+        "pinnedWidthOnly": true
+      },
+      "script": {
+        "primaryLocale": "ko-KR",
+        "sourceRevision": 1,
+        "lines": [
+          {
+            "id": "db01_013",
+            "revision": 1
+          },
+          {
+            "id": "db01_014",
+            "revision": 1
+          },
+          {
+            "id": "db01_015",
+            "revision": 1
+          },
+          {
+            "id": "db01_016",
+            "revision": 1
+          },
+          {
+            "id": "db01_017",
+            "revision": 1
+          },
+          {
+            "id": "db01_018",
+            "revision": 1
+          },
+          {
+            "id": "db01_019",
+            "revision": 1
+          },
+          {
+            "id": "db01_020",
+            "revision": 1
+          },
+          {
+            "id": "db01_021",
+            "revision": 1
+          },
+          {
+            "id": "db01_022",
+            "revision": 1
+          }
+        ],
+        "locales": [
+          {
+            "locale": "ko-KR",
+            "entries": {
+              "db01_013": {
+                "speaker": "다인",
+                "text": "수레는 서리 대장이 끌고 옵니다. 굴 지름길로 오면 해 지기 전에는 닿을 거예요."
+              },
+              "db01_014": {
+                "speaker": "다인",
+                "text": "그때까지 자리만 지키면 됩니다. 손님이 물으면 곧 온다고만 하세요."
+              },
+              "db01_015": {
+                "speaker": "마루",
+                "text": "가만히 기다리기만 하라고…"
+              },
+              "db01_016": {
+                "speaker": "다인",
+                "text": "네. 지난번처럼 없는 물건을 먼저 팔겠다고 나서면 안 됩니다. 그때 물어 준 값이 아직 장부에 남아 있어요."
+              },
+              "db01_017": {
+                "speaker": "다인",
+                "text": "오늘은 정말로, 아무것도 하지 않는 게 돕는 겁니다."
+              },
+              "db01_018": {
+                "speaker": "마루",
+                "text": "아하! 좋은 수가 떠올랐다!"
+              },
+              "db01_019": {
+                "speaker": "다인",
+                "text": "방금 제 말을 듣기는 하셨습니까? 아무것도 하지 말라고 했는데요?"
+              },
+              "db01_020": {
+                "speaker": "마루",
+                "text": "들었지!"
+              },
+              "db01_021": {
+                "speaker": "마루",
+                "text": "그러니까 이 몸은 아무것도 안 팔고, 환영 잔치를 열겠다! 대장이 오면 깜짝 놀라게!"
+              },
+              "db01_022": {
+                "speaker": "다인",
+                "text": "…잔칫값은 누구 장부에서 나가는 걸까."
+              }
+            }
+          }
+        ]
+      },
+      "episodeMark": "dune_bazaar_01_bazaar_02",
+      "lines": [],
+      "writerBase": {
+        "font": "",
+        "size": 15,
+        "lineSpacing": 140
+      }
+    },
+    {
+      "id": "nd_flb7hza9",
+      "kind": "dialogue",
+      "name": "dune_bazaar_01_camp_01",
+      "layout": {
+        "x": 104,
+        "y": 1294,
+        "width": 320,
+        "writingHeight": 241,
+        "fitHeight": true,
+        "pinnedToBase": true,
+        "pinnedWidthOnly": true
+      },
+      "script": {
+        "primaryLocale": "ko-KR",
+        "sourceRevision": 1,
+        "lines": [
+          {
+            "id": "db01_023",
+            "revision": 1
+          },
+          {
+            "id": "db01_024",
+            "revision": 1
+          },
+          {
+            "id": "db01_025",
+            "revision": 1
+          },
+          {
+            "id": "db01_026",
+            "revision": 1
+          },
+          {
+            "id": "db01_027",
+            "revision": 1
+          },
+          {
+            "id": "db01_028",
+            "revision": 1
+          },
+          {
+            "id": "db01_029",
+            "revision": 1
+          },
+          {
+            "id": "db01_030",
+            "revision": 1
+          }
+        ],
+        "locales": [
+          {
+            "locale": "ko-KR",
+            "entries": {
+              "db01_023": {
+                "speaker": "???",
+                "text": "다녀왔다."
+              },
+              "db01_024": {
+                "speaker": "여행자",
+                "text": "휴, 살았다… 천막 안은 바람이 안 불어서 좋네요."
+              },
+              "db01_025": {
+                "speaker": "흰 경비",
+                "text": "대장님! 대장님이 돌아오셨다!"
+              },
+              "db01_026": {
+                "speaker": "서리",
+                "text": "다들 자리 지키느라 수고했다."
+              },
+              "db01_027": {
+                "speaker": "다인",
+                "text": "고생하셨습니다. 그런데 대장, 수레는 어디에 두셨습니까."
+              },
+              "db01_028": {
+                "speaker": "여행자",
+                "text": "아, 수레라면… 그게 말이죠!"
+              },
+              "db01_029": {
+                "speaker": "서리",
+                "text": "수레 말이지?"
+              },
+              "db01_030": {
+                "speaker": "마루",
+                "text": "후후후…"
+              }
+            }
+          }
+        ]
+      },
+      "episodeMark": "dune_bazaar_01_camp_01",
+      "lines": [],
+      "writerBase": {
+        "font": "",
+        "size": 15,
+        "lineSpacing": 140
+      }
+    },
+    {
+      "id": "nd_ef0z4daf",
+      "kind": "dialogue",
+      "name": "dune_bazaar_01_camp_02",
+      "layout": {
+        "x": 0,
+        "y": 1772,
+        "width": 320,
+        "writingHeight": 409,
+        "fitHeight": true,
+        "pinnedToBase": true,
+        "pinnedWidthOnly": true
+      },
+      "script": {
+        "primaryLocale": "ko-KR",
+        "sourceRevision": 1,
+        "lines": [
+          {
+            "id": "db01_031",
+            "revision": 1
+          },
+          {
+            "id": "db01_032",
+            "revision": 1
+          },
+          {
+            "id": "db01_033",
+            "revision": 1
+          },
+          {
+            "id": "db01_034",
+            "revision": 1
+          },
+          {
+            "id": "db01_035",
+            "revision": 1
+          },
+          {
+            "id": "db01_036",
+            "revision": 1
+          },
+          {
+            "id": "db01_037",
+            "revision": 1
+          },
+          {
+            "id": "db01_038",
+            "revision": 1
+          },
+          {
+            "id": "db01_039",
+            "revision": 1
+          }
+        ],
+        "locales": [
+          {
+            "locale": "ko-KR",
+            "entries": {
+              "db01_031": {
+                "speaker": "마루",
+                "text": "들어라, 먼 길을 돌아온 자여! 모래바람이 그대를 삼키려 할 때, 저 언덕 위에 선 그림자를 보았느냐!"
+              },
+              "db01_032": {
+                "speaker": "마루",
+                "text": "그것이 바로 이 몸이다! 시장의 등불이자 흥정의 화신, 마루 님이 그대의 귀환을 축하하러 몸소 내려왔노라! 자, 감격의 눈물을 흘려도 좋다!"
+              },
+              "db01_033": {
+                "speaker": "다인",
+                "text": "아까 연습한 대사에는 눈물 이야기가 없었습니다만."
+              },
+              "db01_034": {
+                "speaker": "마루",
+                "text": "즉흥이라는 거다, 즉흥! 잔치의 주인공은 그 자리에서 대사를 만들어 내는 법이라고!"
+              },
+              "db01_035": {
+                "speaker": "서리",
+                "text": "잔치를 준비해 준 건 고맙다. 그런데 좋은 소식만 들고 온 게 아니야."
+              },
+              "db01_036": {
+                "speaker": "서리",
+                "text": "수레는 같이 오지 못했어. 굴에 두고 왔다."
+              },
+              "db01_037": {
+                "speaker": "마루",
+                "text": "두고 왔다고? 수레를?"
+              },
+              "db01_038": {
+                "speaker": "다인",
+                "text": "대장, 농담이시지요? 저녁 장이 코앞인데요!"
+              },
+              "db01_039": {
+                "speaker": "여행자",
+                "text": "저, 그건 제가 설명할게요!"
+              }
+            }
+          }
+        ]
+      },
+      "episodeMark": "dune_bazaar_01_camp_02",
+      "lines": [],
+      "writerBase": {
+        "font": "",
+        "size": 15,
+        "lineSpacing": 140
+      }
+    },
+    {
+      "id": "nd_x1p3sl2j",
+      "kind": "dialogue",
+      "name": "dune_bazaar_01_camp_03",
+      "layout": {
+        "x": 265.38,
+        "y": 2514.19,
+        "width": 320,
+        "writingHeight": 577,
+        "fitHeight": true,
+        "pinnedToBase": true,
+        "pinnedWidthOnly": true
+      },
+      "script": {
+        "primaryLocale": "ko-KR",
+        "sourceRevision": 1,
+        "lines": [
+          {
+            "id": "db01_040",
+            "revision": 1
+          },
+          {
+            "id": "db01_041",
+            "revision": 1
+          },
+          {
+            "id": "db01_042",
+            "revision": 1
+          },
+          {
+            "id": "db01_043",
+            "revision": 1
+          },
+          {
+            "id": "db01_044",
+            "revision": 1
+          },
+          {
+            "id": "db01_045",
+            "revision": 1
+          },
+          {
+            "id": "db01_046",
+            "revision": 1
+          },
+          {
+            "id": "db01_047",
+            "revision": 1
+          },
+          {
+            "id": "db01_048",
+            "revision": 1
+          },
+          {
+            "id": "db01_049",
+            "revision": 1
+          },
+          {
+            "id": "db01_050",
+            "revision": 1
+          },
+          {
+            "id": "db01_051",
+            "revision": 1
+          },
+          {
+            "id": "db01_052",
+            "revision": 1
+          },
+          {
+            "id": "db01_053",
+            "revision": 1
+          },
+          {
+            "id": "db01_054",
+            "revision": 1
+          }
+        ],
+        "locales": [
+          {
+            "locale": "ko-KR",
+            "entries": {
+              "db01_040": {
+                "speaker": "흰 경비",
+                "text": "자, 물부터 한 잔 드세요. 숨 좀 돌리시고요."
+              },
+              "db01_041": {
+                "speaker": "흰 경비",
+                "text": "굴 지름길로 오셨다면서요? 거긴 원래 비어 있는 길이잖아요?"
+              },
+              "db01_042": {
+                "speaker": "서리",
+                "text": "비어 있었지. 그런데 오늘은 굴 한가운데에 누가 막대를 걸쳐 놓고 앉아 있더군."
+              },
+              "db01_043": {
+                "speaker": "흰 경비",
+                "text": "막대요? 설마 통행세라도 내라는 건 아니겠죠?"
+              },
+              "db01_044": {
+                "speaker": "서리",
+                "text": "그 설마야. 수레 한 대에 은화 스무 닢. 못 내면 수레를 맡기고 가라더군."
+              },
+              "db01_045": {
+                "speaker": "마루",
+                "text": "잠깐, 잠깐…"
+              },
+              "db01_046": {
+                "speaker": "마루",
+                "text": "그래서 순순히 맡기고 왔다는 거야?!"
+              },
+              "db01_047": {
+                "speaker": "서리",
+                "text": "여행자를 데리고 있었어. 싸울 자리가 아니었다."
+              },
+              "db01_048": {
+                "speaker": "서리",
+                "text": "상대는 둘이었고, 굴은 좁아. 수레를 끌고는 돌아 나올 수도 없지. 사람부터 빼내는 게 먼저였어."
+              },
+              "db01_049": {
+                "speaker": "서리",
+                "text": "물건은 다시 찾으면 된다. 사람은 그렇게 안 돼."
+              },
+              "db01_050": {
+                "speaker": "마루",
+                "text": "그건… 그렇긴 한데…"
+              },
+              "db01_051": {
+                "speaker": "마루",
+                "text": "그래도 우리 수레잖아, 우리 수레!"
+              },
+              "db01_052": {
+                "speaker": "다인",
+                "text": "대장, 그 둘이 어떤 자들인지는 보셨습니까?"
+              },
+              "db01_053": {
+                "speaker": "서리",
+                "text": "붉은 두건을 썼더군. 다인, 그 굴이 지금 어떤 모양인지부터 들어 볼래?"
+              },
+              "db01_054": {
+                "speaker": "다인",
+                "text": "…장부에 적을 수 있는 이야기입니까?"
+              }
+            }
+          }
+        ]
+      },
+      "episodeMark": "dune_bazaar_01_camp_03",
+      "lines": [],
+      "writerBase": {
+        "font": "",
+        "size": 15,
+        "lineSpacing": 140
+      }
+    },
+    {
+      "id": "nd_69e2x415",
+      "kind": "dialogue",
+      "name": "dune_bazaar_01_tunnel_01",
+      "layout": {
+        "x": 358.89,
+        "y": 3327.33,
+        "width": 320,
+        "writingHeight": 241,
+        "fitHeight": true,
+        "pinnedToBase": true,
+        "pinnedWidthOnly": true
+      },
+      "script": {
+        "primaryLocale": "ko-KR",
+        "sourceRevision": 1,
+        "lines": [
+          {
+            "id": "db01_055",
+            "revision": 1
+          },
+          {
+            "id": "db01_056",
+            "revision": 1
+          },
+          {
+            "id": "db01_057",
+            "revision": 1
+          },
+          {
+            "id": "db01_058",
+            "revision": 1
+          },
+          {
+            "id": "db01_059",
+            "revision": 1
+          },
+          {
+            "id": "db01_060",
+            "revision": 1
+          },
+          {
+            "id": "db01_061",
+            "revision": 1
+          }
+        ],
+        "locales": [
+          {
+            "locale": "ko-KR",
+            "entries": {
+              "db01_055": {
+                "speaker": "서리",
+                "text": "굴은 언덕 밑을 가로지르는 옛 물길이야. 한낮에도 서늘해서 짐꾼들이 즐겨 다녔지."
+              },
+              "db01_056": {
+                "speaker": "다인",
+                "text": "그런데 왜요?"
+              },
+              "db01_057": {
+                "speaker": "서리",
+                "text": "며칠 전 모래 폭풍에 한쪽 입구가 반쯤 무너졌어. 드나드는 길이 하나로 줄었지."
+              },
+              "db01_058": {
+                "speaker": "서리",
+                "text": "그 하나 남은 길목을, 약탈자 둘이 차지했다."
+              },
+              "db01_059": {
+                "speaker": "다인",
+                "text": "길목을 통째로?"
+              },
+              "db01_060": {
+                "speaker": "다인",
+                "text": "지나는 수레마다 돈을 걷겠다는 겁니까!"
+              },
+              "db01_061": {
+                "speaker": "서리",
+                "text": "그렇게 되는 셈이지."
+              }
+            }
+          }
+        ]
+      },
+      "episodeMark": "dune_bazaar_01_tunnel_01",
+      "lines": [
+        {
+          "lineId": "db01_058",
+          "detour": "nd_cqqlcnr3"
+        }
+      ],
+      "writerBase": {
+        "font": "",
+        "size": 15,
+        "lineSpacing": 140
+      }
+    },
+    {
+      "id": "nd_cqqlcnr3",
+      "kind": "dialogue",
+      "name": "dune_bazaar_01_tunnel_aside",
+      "layout": {
+        "x": 768.89,
+        "y": 3327.33,
+        "width": 320,
+        "writingHeight": 160,
+        "fitHeight": true,
+        "pinnedToBase": true,
+        "pinnedWidthOnly": true
+      },
+      "script": {
+        "primaryLocale": "ko-KR",
+        "sourceRevision": 1,
+        "lines": [
+          {
+            "id": "db01_a01",
+            "revision": 1
+          },
+          {
+            "id": "db01_a02",
+            "revision": 1
+          }
+        ],
+        "locales": [
+          {
+            "locale": "ko-KR",
+            "entries": {
+              "db01_a01": {
+                "speaker": "서리",
+                "text": "무너진 쪽에는 사람 하나 겨우 빠질 틈만 남았더군."
+              },
+              "db01_a02": {
+                "speaker": "다인",
+                "text": "수레는 못 지나가겠군요."
+              }
+            }
+          }
+        ]
+      },
+      "branchCard": true,
+      "title": "무너진 쪽의 틈",
+      "lines": [],
+      "writerBase": {
+        "font": "",
+        "size": 15,
+        "lineSpacing": 140
+      }
+    },
+    {
+      "id": "nd_yoaj7fz8",
+      "kind": "dialogue",
+      "name": "dune_bazaar_01_camp_2_01",
+      "layout": {
+        "x": 667.27,
+        "y": 4026.42,
+        "width": 320,
+        "writingHeight": 598,
+        "fitHeight": true,
+        "pinnedToBase": true,
+        "pinnedWidthOnly": true
+      },
+      "script": {
+        "primaryLocale": "ko-KR",
+        "sourceRevision": 1,
+        "lines": [
+          {
+            "id": "db01_062",
+            "revision": 1
+          },
+          {
+            "id": "db01_063",
+            "revision": 1
+          },
+          {
+            "id": "db01_064",
+            "revision": 1
+          },
+          {
+            "id": "db01_065",
+            "revision": 1
+          },
+          {
+            "id": "db01_066",
+            "revision": 1
+          },
+          {
+            "id": "db01_067",
+            "revision": 1
+          },
+          {
+            "id": "db01_068",
+            "revision": 1
+          },
+          {
+            "id": "db01_069",
+            "revision": 1
+          },
+          {
+            "id": "db01_070",
+            "revision": 1
+          },
+          {
+            "id": "db01_071",
+            "revision": 1
+          },
+          {
+            "id": "db01_072",
+            "revision": 1
+          },
+          {
+            "id": "db01_073",
+            "revision": 1
+          },
+          {
+            "id": "db01_074",
+            "revision": 1
+          },
+          {
+            "id": "db01_075",
+            "revision": 1
+          }
+        ],
+        "locales": [
+          {
+            "locale": "ko-KR",
+            "entries": {
+              "db01_062": {
+                "speaker": "서리",
+                "text": "그래서 수레는 지금 굴 안쪽, 그 둘의 막대 너머에 서 있다. 물건은 건드리지 않겠다고 했어."
+              },
+              "db01_063": {
+                "speaker": "흰 경비",
+                "text": "네? 그 말을 믿으세요?"
+              },
+              "db01_064": {
+                "speaker": "흰 경비",
+                "text": "약탈자가 남의 수레를 곱게 지켜 줄 리가 없잖아요! 내일이면 바퀴까지 뜯어 팔 거라고요!"
+              },
+              "db01_065": {
+                "speaker": "여행자",
+                "text": "그래도 은화 스무 닢이면 찾을 수는 있는 거죠."
+              },
+              "db01_066": {
+                "speaker": "여행자",
+                "text": "저도 보탤게요. 저 때문에 수레를 두고 오신 거니까요."
+              },
+              "db01_067": {
+                "speaker": "서리",
+                "text": "그게 문제다."
+              },
+              "db01_068": {
+                "speaker": "서리",
+                "text": "돈을 내면 다음에도 내야 해. 저 길목은 계속 저들 것이 되지."
+              },
+              "db01_069": {
+                "speaker": "흰 경비",
+                "text": "그럼 다른 상회들과 힘을 합치면 되잖아요!"
+              },
+              "db01_070": {
+                "speaker": "흰 경비",
+                "text": "아니, 안 되겠네요! 다들 자기 수레가 잡히기 전까지는 남의 일이에요. 지난 폭풍 때 천막 기둥 하나 빌려주지 않던 사람들이라고요!"
+              },
+              "db01_071": {
+                "speaker": "여행자",
+                "text": "그렇다고 우리끼리 굴에 들어갈 수도 없고…"
+              },
+              "db01_072": {
+                "speaker": "여행자",
+                "text": "시장 관리소에 알리는 건요? 길목을 막는 건 엄연히 규칙을 어기는 일인데."
+              },
+              "db01_073": {
+                "speaker": "흰 경비",
+                "text": "관리소는 시장 울타리 밖의 일에는 나서지 않아요. 굴은 울타리 바깥이고…"
+              },
+              "db01_074": {
+                "speaker": "서리",
+                "text": "오늘은 여기까지만 하지."
+              },
+              "db01_075": {
+                "speaker": "서리",
+                "text": "다들 지쳤어. 방법은 내일 아침에 다시 생각하자. 저녁 장은 쉰다."
+              }
+            }
+          }
+        ]
+      },
+      "episodeMark": "dune_bazaar_01_camp_2_01",
+      "lines": [],
+      "writerBase": {
+        "font": "",
+        "size": 15,
+        "lineSpacing": 140
+      }
+    },
+    {
+      "id": "nd_a79j1kcj",
+      "kind": "dialogue",
+      "name": "dune_bazaar_01_camp_2_02",
+      "layout": {
+        "x": 113.71,
+        "y": 4856.48,
+        "width": 320,
+        "writingHeight": 430,
+        "fitHeight": true,
+        "pinnedToBase": true,
+        "pinnedWidthOnly": true
+      },
+      "script": {
+        "primaryLocale": "ko-KR",
+        "sourceRevision": 1,
+        "lines": [
+          {
+            "id": "db01_076",
+            "revision": 1
+          },
+          {
+            "id": "db01_077",
+            "revision": 1
+          },
+          {
+            "id": "db01_078",
+            "revision": 1
+          },
+          {
+            "id": "db01_079",
+            "revision": 1
+          },
+          {
+            "id": "db01_080",
+            "revision": 1
+          },
+          {
+            "id": "db01_081",
+            "revision": 1
+          },
+          {
+            "id": "db01_082",
+            "revision": 1
+          },
+          {
+            "id": "db01_083",
+            "revision": 1
+          },
+          {
+            "id": "db01_084",
+            "revision": 1
+          },
+          {
+            "id": "db01_085",
+            "revision": 1
+          },
+          {
+            "id": "db01_086",
+            "revision": 1
+          },
+          {
+            "id": "db01_087",
+            "revision": 1
+          },
+          {
+            "id": "db01_088",
+            "revision": 1
+          }
+        ],
+        "locales": [
+          {
+            "locale": "ko-KR",
+            "entries": {
+              "db01_076": {
+                "speaker": "마루",
+                "text": "내일 아침이라니, 그렇게 한가한 소리를…"
+              },
+              "db01_077": {
+                "speaker": "마루",
+                "text": "좋아, 정했다! 이 마루 님이 직접 굴에 가서 수레를 찾아오겠다! 흥정이라면 이 시장에서 이 몸을 이길 자가 없으니까, 스무 닢을 한 닢으로 깎아 주마!"
+              },
+              "db01_078": {
+                "speaker": "마루",
+                "text": "다들 보고만 있으라고!"
+              },
+              "db01_079": {
+                "speaker": "서리",
+                "text": "안 돼. 넌 못 간다."
+              },
+              "db01_080": {
+                "speaker": "마루",
+                "text": "어, 어째서…"
+              },
+              "db01_081": {
+                "speaker": "마루",
+                "text": "이 몸의 흥정 솜씨를 못 믿겠다는 거야?!"
+              },
+              "db01_082": {
+                "speaker": "마루",
+                "text": "지난번엔 대추 한 자루를 반값에 샀다고!"
+              },
+              "db01_083": {
+                "speaker": "서리",
+                "text": "솜씨 문제가 아니야. 저들은 값을 흥정하러 앉아 있는 게 아니라, 겁을 팔러 앉아 있는 거다."
+              },
+              "db01_084": {
+                "speaker": "마루",
+                "text": "겁 같은 건 이 몸한테 안 통해!"
+              },
+              "db01_085": {
+                "speaker": "마루",
+                "text": "그러니까 더더욱 이 몸이 가야 하는 거잖아!"
+              },
+              "db01_086": {
+                "speaker": "서리",
+                "text": "…그 말이 제일 걱정이다."
+              },
+              "db01_087": {
+                "speaker": "마루",
+                "text": "두고 봐! 꼭 찾아올 테니까!"
+              },
+              "db01_088": {
+                "speaker": "마루",
+                "text": "내일 저녁 장에는 우리 천막이 제일 먼저 불을 밝힐 거다. 이 마루 님이 약속하지…"
+              }
+            }
+          }
+        ]
+      },
+      "episodeMark": "dune_bazaar_01_camp_2_02",
+      "lines": [
+        {
+          "lineId": "db01_087",
+          "detour": "nd_0ic43hyg"
+        }
+      ],
+      "writerBase": {
+        "font": "",
+        "size": 15,
+        "lineSpacing": 140
+      }
+    },
+    {
+      "id": "nd_0ic43hyg",
+      "kind": "dialogue",
+      "name": "dune_bazaar_01_camp_2_tip",
+      "layout": {
+        "x": 523.71,
+        "y": 4856.48,
+        "width": 320,
+        "writingHeight": 160,
+        "fitHeight": true,
+        "pinnedToBase": true,
+        "pinnedWidthOnly": true
+      },
+      "script": {
+        "primaryLocale": "ko-KR",
+        "sourceRevision": 1,
+        "lines": [
+          {
+            "id": "db01_b01",
+            "revision": 1
+          },
+          {
+            "id": "db01_b02",
+            "revision": 1
+          }
+        ],
+        "locales": [
+          {
+            "locale": "ko-KR",
+            "entries": {
+              "db01_b01": {
+                "speaker": "여행자",
+                "text": "저기… 무너진 쪽의 틈이라면, 제가 빠져나온 길이에요."
+              },
+              "db01_b02": {
+                "speaker": "마루",
+                "text": "뭐라고? 그걸 왜 이제 말해!"
+              }
+            }
+          }
+        ]
+      },
+      "branchCard": true,
+      "title": "여행자의 귀띔",
+      "lines": [
+        {
+          "lineId": "db01_b01",
+          "condition": {
+            "kind": "beginIf",
+            "condition": "trust 1 이상"
+          }
+        }
+      ],
+      "trailing": [
+        {
+          "kind": "endIf"
+        }
+      ],
+      "writerBase": {
+        "font": "",
+        "size": 15,
+        "lineSpacing": 140
+      }
+    }
+  ]
+}

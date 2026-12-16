@@ -1,0 +1,127 @@
+// 장면: 모래 시장의 거리 (bazaar)
+// 마루와 다인이 저녁 장에 낼 수레를 기다린다
+
+// 에피소드: 흥정꾼 납시오
+title: dune_bazaar_01_bazaar_01
+---
+<<at in shot_reset_all 0fr>>
+<<at in bg_spawn bg_main dune_day stage00>>
+<<at in bg_fade_in bg_main 0fr>>
+<<at in slot maru_a>>
+<<at in cast maru_a maru a 02>>
+<<at in focus_scale maru_a 0.97 0fr>>
+<<at in place maru_a 3.8u 0.55u 0fr>>
+<<at in slot dain>>
+<<at in cast dain dain a 06>>
+<<at in focus_scale dain 0.95 0fr>>
+<<at in place dain 9.5u 0.7u 0fr>>
+<<at in slot maru_b>>
+<<at in cast maru_b maru b 08>>
+<<at in focus_scale maru_b 1.07 0fr>>
+<<at in place maru_b -3.2u 0.7u 0fr>>
+<<at in screen_bars 0s 0.18 0.23>>
+<<at in bgm audio/bazaar_theme 1s>>
+[beat=in/]모래 언덕 너머, 해가 기울 무렵이면 천막이 하나둘 서는 시장이 있다. #caption #line:db01_001
+사람들은 그곳을 모래 시장이라 부른다. #caption #line:db01_002
+<<at in screen_cover black 0.45s>>
+<<at in screen_bars_clear>>
+<<at in bg_sprite bg_main bazaar_street_day>>
+<<at in char_visual_silhouette maru_a 1 0fr>>
+<<at in screen_cover_clear 0.3s>>
+<<at in shot_dolly 1 1.4s OutSine>>
+<<at in pause 0.3s>>
+<<at in fade_in maru_a 0.4s>>
+<<at in pause 0.4s>>
+<<at in screen_flash soft>>
+<<gap in 3s>>
+???: [beat=in/]후후후… #line:db01_003
+<<at start shot_dolly 2 0.25s OutSine>>
+???: 오늘도 이 시장의 물건값은 이 몸의 눈짓 한 번에 오르내리는구나. 다들 숨죽이고 기다려라… #line:db01_004
+<<at start char_visual_clear maru_a 0.2s>>
+<<at start face maru_a 06>>
+<<at start motion maru_a g08_bow>>
+마루: 모래 시장 제일의 흥정꾼, 마루 님이 납셨다! 길을 비켜라! #line:db01_005
+<<at start shot_track -0.75u 0u 1s OutCubic>>
+<<at start left maru_a 3.45u 1s OutCubic>>
+<<at start char_visual_silhouette dain 1 0fr>>
+<<at start fade_in dain 0.5s>>
+<<at start emoji dain speechless>>
+<<at end emoji maru_a star>>
+???: …… #line:db01_006
+<<at start shot_dolly 3 0.75s OutExpo>>
+<<at start shot_track 1.85u 0u 0.75s OutExpo>>
+<<at start char_visual_clear dain 0.25s>>
+<<at start face maru_a 02>>
+마루: 어이, 다인. 거기서 뭐 해? 이 몸이 등장했는데 박수는? #line:db01_007
+<<at start motion dain g10_bob>>
+<<at start face_swap dain 05 0.23s>>
+다인: 박수는 수레가 도착한 다음에 치겠습니다. 저녁 장에 낼 물건이 아직 하나도 안 왔어요. 지금은 빈 천막뿐입니다. #line:db01_008
+<<at start shot_dolly 1 0.85s OutQuart>>
+<<at start shot_track 0.45u 0u 0.85s OutQuart>>
+<<at start left maru_a 2.85u 0.85s OutQuart>>
+<<at start face maru_a 12>>
+<<at end motion maru_a g05_flinch>>
+마루: 뭐?! #line:db01_009
+마루: 빈 천막으로는 이 몸의 체면이 서지 않잖아! #line:db01_010
+<<at start face_swap dain 08 0.23s>>
+다인: 체면보다 장부가 먼저 비겠지요… #line:db01_011
+<<at start motion maru_a g08_bow>>
+<<at start face_swap maru_a 25 0.23s>>
+<<at end motion dain g10_bob>>
+마루: 흥이다~ #line:db01_012
+===
+
+// 에피소드: 아무것도 하지 않기
+title: dune_bazaar_01_bazaar_02
+---
+<<at start face dain 06>>
+다인: 수레는 서리 대장이 끌고 옵니다. 굴 지름길로 오면 해 지기 전에는 닿을 거예요. #line:db01_013
+<<at start shot_dolly 2 0.8s OutQuart>>
+<<at start shot_track -0.75u 0u 0.8s OutQuart>>
+<<at start left dain 2.7u 0.8s OutQuart>>
+<<at start face dain 04>>
+다인: 그때까지 자리만 지키면 됩니다. 손님이 물으면 곧 온다고만 하세요. #line:db01_014
+<<at start left maru_a 2.7u 0.85s OutQuart>>
+<<at start face maru_a 13>>
+<<at start emoji maru_a question>>
+마루: 가만히 기다리기만 하라고… #line:db01_015
+<<at start motion dain g04_sway>>
+<<at start face_swap dain 02 0.23s>>
+<<at end emoji dain think>>
+다인: 네. 지난번처럼 없는 물건을 먼저 팔겠다고 나서면 안 됩니다. 그때 물어 준 값이 아직 장부에 남아 있어요. #line:db01_016
+<<at start motion dain g10_bob>>
+<<at start face_swap dain 05 0.23s>>
+다인: 오늘은 정말로, 아무것도 하지 않는 게 돕는 겁니다. #line:db01_017
+<<at start right maru_a 5.4u 0.75s OutBack>>
+<<at start face maru_a 14>>
+<<at start motion dain g05_flinch>>
+<<at start face_swap dain 06 0.2s>>
+마루: 아하! 좋은 수가 떠올랐다! #line:db01_018
+<<at start face dain 05>>
+<<at start pause 0.3s>>
+<<at start shot_dolly 1 0.95s OutQuint>>
+<<at start left maru_a 3.8u 0.95s OutQuint>>
+<<at start left dain 1.6u 0.95s OutQuint>>
+다인: 방금 제 말을 듣기는 하셨습니까? 아무것도 하지 말라고 했는데요? #line:db01_019
+<<at start motion maru_a g11_lift>>
+<<at start face_swap maru_a 25 0.17s>>
+<<at start emoji dain think>>
+마루: 들었지! #line:db01_020
+<<at start shot_track 0u 0u 1.1s OutExpo>>
+<<at start fade_out maru_a 0.3s>>
+<<at start fade_in maru_b 0.3s>>
+<<at start right dain 4u 1.1s OutExpo>>
+<<at start dim bg_main 0.8 0.4s>>
+<<at start face dain 06>>
+마루: 그러니까 이 몸은 아무것도 안 팔고, 환영 잔치를 열겠다! 대장이 오면 깜짝 놀라게! #line:db01_021
+<<at in fade_out maru_b 0.4s>>
+<<at in dim bg_main 0 0.4s>>
+<<at in face dain 04>>
+<<at in pause 1.2s>>
+<<at in shot_dolly 5 0.95s OutQuint>>
+<<at in shot_track 0u -1u 0.95s OutQuint>>
+<<at in left dain 9.75u 0.95s OutQuint>>
+<<gap in 1.3s>>
+<<at end emoji dain angry flip>>
+다인: [beat=in/]…잔칫값은 누구 장부에서 나가는 걸까. #line:db01_022
+===

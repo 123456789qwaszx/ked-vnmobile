@@ -1,0 +1,196 @@
+{
+  "formatVersion": 5,
+  "title": "모래 시장",
+  "startNode": "nd_a7gimpql",
+  "files": [
+    {
+      "id": "sf_8fy667hj",
+      "name": "dune_bazaar_01",
+      "path": "story/sf_8fy667hj.vnstory.json"
+    }
+  ],
+  "chapters": [
+    {
+      "chapterId": "dune_bazaar_01",
+      "displayName": "모래 시장 1편",
+      "episodes": [
+        {
+          "episodeId": "dune_bazaar_01_bazaar_01",
+          "x": 0,
+          "y": 0,
+          "title": "흥정꾼 납시오",
+          "sceneId": "bazaar"
+        },
+        {
+          "episodeId": "dune_bazaar_01_bazaar_02",
+          "x": 760,
+          "y": 0,
+          "title": "아무것도 하지 않기",
+          "sceneId": "bazaar"
+        },
+        {
+          "episodeId": "dune_bazaar_01_camp_01",
+          "x": 1520,
+          "y": 0,
+          "title": "돌아온 대장",
+          "sceneId": "camp"
+        },
+        {
+          "episodeId": "dune_bazaar_01_camp_02",
+          "x": 2280,
+          "y": 0,
+          "title": "즉흥 환영사",
+          "sceneId": "camp"
+        },
+        {
+          "episodeId": "dune_bazaar_01_camp_03",
+          "x": 3040,
+          "y": 0,
+          "title": "굴의 막대",
+          "sceneId": "camp"
+        },
+        {
+          "episodeId": "dune_bazaar_01_tunnel_01",
+          "x": 3800,
+          "y": 0,
+          "title": "하나 남은 길목",
+          "sceneId": "tunnel"
+        },
+        {
+          "episodeId": "dune_bazaar_01_camp_2_01",
+          "x": 4560,
+          "y": 0,
+          "title": "은화 스무 닢",
+          "sceneId": "camp_2"
+        },
+        {
+          "episodeId": "dune_bazaar_01_camp_2_02",
+          "x": 5320,
+          "y": 0,
+          "title": "넌 못 간다",
+          "sceneId": "camp_2"
+        }
+      ],
+      "edges": [
+        {
+          "from": "dune_bazaar_01_bazaar_01",
+          "to": "dune_bazaar_01_bazaar_02",
+          "auto": true
+        },
+        {
+          "from": "dune_bazaar_01_bazaar_02",
+          "to": "dune_bazaar_01_camp_01",
+          "auto": true
+        },
+        {
+          "from": "dune_bazaar_01_camp_01",
+          "to": "dune_bazaar_01_camp_02",
+          "auto": true
+        },
+        {
+          "from": "dune_bazaar_01_camp_02",
+          "to": "dune_bazaar_01_camp_03",
+          "optionLabel": "여행자의 말을 끝까지 듣는다",
+          "statChanges": [
+            {
+              "key": "trust",
+              "amount": 1
+            }
+          ]
+        },
+        {
+          "from": "dune_bazaar_01_camp_02",
+          "to": "dune_bazaar_01_camp_03",
+          "optionLabel": "대장에게 직접 묻는다"
+        },
+        {
+          "from": "dune_bazaar_01_camp_03",
+          "to": "dune_bazaar_01_tunnel_01",
+          "auto": true
+        },
+        {
+          "from": "dune_bazaar_01_tunnel_01",
+          "to": "dune_bazaar_01_camp_2_01",
+          "auto": true
+        },
+        {
+          "from": "dune_bazaar_01_camp_2_01",
+          "to": "dune_bazaar_01_camp_2_02",
+          "auto": true
+        }
+      ],
+      "conditions": [
+        {
+          "label": "trust 1 이상",
+          "expression": "trust >= 1"
+        }
+      ],
+      "stats": [
+        {
+          "key": "trust",
+          "initial": 0,
+          "minimum": 0,
+          "maximum": 3
+        }
+      ],
+      "choiceOptions": [
+        {
+          "text": "여행자의 말을 끝까지 듣는다",
+          "index": "10"
+        },
+        {
+          "text": "대장에게 직접 묻는다",
+          "index": "20"
+        }
+      ],
+      "sceneNotes": [
+        {
+          "sceneId": "bazaar",
+          "name": "모래 시장의 거리",
+          "text": "마루와 다인이 저녁 장에 낼 수레를 기다린다"
+        },
+        {
+          "sceneId": "camp",
+          "name": "상회의 천막 안",
+          "text": "서리 대장이 수레 없이 돌아온다"
+        },
+        {
+          "sceneId": "tunnel",
+          "name": "굴 지름길 — 서리의 이야기 속",
+          "text": "하나 남은 길목을 약탈자가 차지했다"
+        },
+        {
+          "sceneId": "camp_2",
+          "name": "상회의 천막 안",
+          "text": "통행세 이야기와 마루의 고집"
+        }
+      ]
+    }
+  ],
+  "speakers": [
+    {
+      "name": "???",
+      "characterId": ""
+    },
+    {
+      "name": "마루",
+      "characterId": "maru"
+    },
+    {
+      "name": "다인",
+      "characterId": "dain"
+    },
+    {
+      "name": "서리",
+      "characterId": "seori"
+    },
+    {
+      "name": "흰 경비",
+      "characterId": "guard_white"
+    },
+    {
+      "name": "여행자",
+      "characterId": "traveler"
+    }
+  ]
+}

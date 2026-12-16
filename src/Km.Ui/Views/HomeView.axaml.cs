@@ -5,9 +5,6 @@ namespace Km.Ui.Views;
 /// <summary>첫 화면. P1의 완료 기준(앱이 열리고 글자 한 줄이 보인다)이 여기서 끝난다.</summary>
 public partial class HomeView : UserControl
 {
-    /// <summary>P3의 화면을 여는 길. 도메인을 들인 쪽이 끼운다. 없으면 단추가 꺼져 있다.</summary>
-    public static Func<MainView, Control>? DomainTest { get; set; }
-
     public HomeView() : this(null) { }
 
     public HomeView(MainView? main)
@@ -26,8 +23,7 @@ public partial class HomeView : UserControl
         }
 
         GoP2.Click += (_, _) => main?.Go(new HangulTestView(main));
-        GoP3.IsEnabled = DomainTest is not null;
-        GoP3.Click += (_, _) => { if (main is not null && DomainTest is not null) main.Go(DomainTest(main)); };
+        GoP3.Click += (_, _) => main?.Go(new DomainTestView(main));
     }
 }
 
