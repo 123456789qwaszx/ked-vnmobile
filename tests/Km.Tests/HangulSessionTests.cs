@@ -63,6 +63,8 @@ public class HangulSessionTests
         Assert.Contains("키보드 위의 띠: 안 해 봄", report);
         Assert.Contains("Enter로 줄을 바꾼 횟수: 4", report);
         Assert.Contains("내려갔다 올라온 횟수: 2", report);
+        Assert.Contains("앞 줄의 글이 달라진 횟수: 0", report);
+        Assert.Contains("이 기기는 알려 주지 않는다", report);
         Assert.Contains("키보드 열림 · 높이 300", report);
         Assert.Contains("판:", report);
     }

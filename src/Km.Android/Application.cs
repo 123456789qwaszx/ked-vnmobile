@@ -16,10 +16,24 @@ public class Application : AvaloniaAndroidApplication<App>
 
     public override void OnCreate()
     {
-        AppInfo.Device = $"{Build.Manufacturer} {Build.Model} · Android {Build.VERSION.Release} (API {(int)Build.VERSION.SdkInt})";
+        AppInfo.Device = $"{Build.Manufacturer} {Build.Model} · Android {Build.VERSION.Release} (API {(int)Build.VERSION.SdkInt}) · 키보드 {Keyboard()}";
         // Java 쪽에서 난 예외도 다음에 열 때 첫 화면에 보이게 적어 둔다.
         AndroidEnvironment.UnhandledExceptionRaiser += (_, e) => CrashLog.Write("Android에서 처리되지 않은 예외", e.Exception);
         base.OnCreate();
+    }
+
+    /// <summary>지금 쓰는 화면 키보드의 이름. 한글 입력의 결과는 키보드마다 다를 수 있어 같이 적는다.</summary>
+    string Keyboard()
+    {
+        try
+        {
+            var id = global::Android.Provider.Settings.Secure.GetString(ContentResolver, global::Android.Provider.Settings.Secure.DefaultInputMethod);
+            return string.IsNullOrEmpty(id) ? "?" : id.Split('/')[0];
+        }
+        catch
+        {
+            return "?";
+        }
     }
 
     protected override AppBuilder CustomizeAppBuilder(AppBuilder builder) => base.CustomizeAppBuilder(builder).LogToTrace();

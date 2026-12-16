@@ -39,7 +39,7 @@ public partial class HangulTestView : UserControl, ILeave
     readonly bool _restored;
     IInputPane? _pane;
     IActivatableLifetime? _life;
-    bool _building, _paneOpen, _dipSeen, _watchDip;
+    bool _building, _paneOpen, _dipSeen, _watchDip, _barPending;
     DateTime _enterAt = DateTime.MinValue;
     string? _awayText;
 
@@ -187,7 +187,7 @@ public partial class HangulTestView : UserControl, ILeave
             {
                 if (pe.Property != TextPresenter.PreeditTextProperty) return;
                 var now = presenter.PreeditText ?? "";
-                if (now.Length > 0 && row.Preedit.Length == 0) _s.Log($"조합 시작: {Number(row)}번째 줄");
+                if (now.Length > 0 && row.Preedit.Length == 0) { _s.Data.PreeditSeen++; _s.Log($"조합 시작: {Number(row)}번째 줄"); }
                 if (now.Length == 0 && row.Preedit.Length > 0) _s.Log($"조합 끝: 「{row.Preedit}」");
                 row.Preedit = now;
             };
@@ -222,18 +222,25 @@ public partial class HangulTestView : UserControl, ILeave
         next.Box.Focus();
         Dispatcher.UIThread.Post(() => next.Root.BringIntoView(), DispatcherPriority.Background);
 
-        if (pre.Length > 0)
+        // 줄을 바꾼 뒤 앞 줄의 글이 달라졌는지 본다. 조합하던 글자가 끊기거나 사라지면 여기서 드러난다.
+        // 조합 중인 글자를 따로 알려 주지 않는 기기(Android)에서도 듣는다.
+        DispatcherTimer.RunOnce(() =>
         {
-            DispatcherTimer.RunOnce(() =>
+            var after = row.Box.Text ?? "";
+            if (after != before)
             {
-                var after = row.Box.Text ?? "";
+                d.EnterTextChanged++;
+                _s.Log($"줄 바꾼 뒤 앞 줄의 글이 달라졌다: 「{Tail(before)}」 → 「{Tail(after)}」");
+            }
+            if (pre.Length > 0)
+            {
                 var moved = next.Box.Text ?? "";
                 if (after.Length > before.Length) _s.Log($"조합하던 「{pre}」: 앞 줄에 남았다");
                 else if (moved.Length > 0) _s.Log($"조합하던 「{pre}」: 새 줄로 넘어갔다 「{moved}」");
                 else { d.PreeditLost++; _s.Log($"조합하던 「{pre}」: 사라졌다"); }
-                Dirty();
-            }, TimeSpan.FromMilliseconds(400));
-        }
+            }
+            Dirty();
+        }, TimeSpan.FromMilliseconds(400));
         Dirty();
     }
 
@@ -246,8 +253,12 @@ public partial class HangulTestView : UserControl, ILeave
             _s.Data.CaretStart = box.SelectionStart;
             _s.Data.CaretEnd = box.SelectionEnd;
         }
-        UpdateBar();
+        if (_barPending) return;
+        _barPending = true;
+        Dispatcher.UIThread.Post(() => { _barPending = false; UpdateBar(); }, DispatcherPriority.Background);
     }
+
+    static string Tail(string text) => text.Length <= 12 ? text : "…" + text[^12..];
 
     void UpdateBar()
     {

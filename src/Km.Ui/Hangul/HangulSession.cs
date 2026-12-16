@@ -49,6 +49,8 @@ public sealed class SessionData
     public int KeyboardDips { get; set; }
     public int PreeditAtEnter { get; set; }
     public int PreeditLost { get; set; }
+    public int PreeditSeen { get; set; }
+    public int EnterTextChanged { get; set; }
     public string LastReturn { get; set; } = "";
 }
 
@@ -186,8 +188,10 @@ public sealed class HangulSession
         sb.AppendLine("[앱이 센 것]");
         sb.AppendLine($"- Enter로 줄을 바꾼 횟수: {d.EnterCount}");
         sb.AppendLine($"- 그때 키보드가 내려갔다 올라온 횟수: {d.KeyboardDips}");
-        sb.AppendLine($"- 조합 중에 Enter를 누른 횟수: {d.PreeditAtEnter}");
-        sb.AppendLine($"- 그때 조합하던 글자가 앞 줄에 남지 않은 횟수: {d.PreeditLost}");
+        sb.AppendLine($"- 줄을 바꾼 뒤 앞 줄의 글이 달라진 횟수: {d.EnterTextChanged}");
+        sb.AppendLine(d.PreeditSeen == 0
+            ? "- 조합 중인 글자: 이 기기는 알려 주지 않는다 (0번). 조합이 끊기는지는 위의 횟수와 눈으로 본다."
+            : $"- 조합을 알아챈 횟수: {d.PreeditSeen} · 조합 중에 Enter: {d.PreeditAtEnter} · 그때 글자가 사라짐: {d.PreeditLost}");
         sb.AppendLine($"- 마지막으로 돌아왔을 때: {(d.LastReturn.Length > 0 ? d.LastReturn : "기록 없음")}");
         sb.AppendLine();
         sb.AppendLine($"[기록 끝의 {Math.Min(60, d.Log.Count)}줄]");
