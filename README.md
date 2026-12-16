@@ -9,7 +9,7 @@ KED 비주얼 노벨 제작 도구의 폰 · 태블릿 편집 앱이다. Android
 | [`docs/PLATFORM.md`](docs/PLATFORM.md) | 서버 · 계정 · 동기화 (S1~S14). 런처 저장소에 있는 정본의 사본이다. |
 | [`docs/PREP-PLAN.md`](docs/PREP-PLAN.md) | 제작 준비의 회차 (P0~P5) |
 | [`docs/DECISIONS.md`](docs/DECISIONS.md) | 이 저장소에서 정한 것과 까닭 |
-| [`docs/build/`](docs/build/) | 본 제작의 단계와 지금의 상태 |
+| [`docs/build/`](docs/build/) | 본 제작의 단계와 지금의 상태. 폰에서 볼 것은 [`CHECK.md`](docs/build/CHECK.md), 남은 결정은 [`NEXT.md`](docs/build/NEXT.md) |
 | [`docs/prep/`](docs/prep/) | 제작 준비의 회차 기록 (P0~P5) |
 | [`docs/screen-review/`](docs/screen-review/) | 화면 시안과 그 수정본, 통과 기준의 결과 |
 
