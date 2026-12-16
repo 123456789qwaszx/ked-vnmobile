@@ -30,6 +30,8 @@
 
   <!-- 견본 프로젝트를 한 덩이로 묶어 앱에 넣는다. 처음 열 때 앱의 저장 자리에 푼다. -->
   <Target Name="ZipSampleProject" BeforeTargets="PrepareForBuild">
+    <!-- 갓 받은 저장소에서는 이 폴더가 아직 없다. -->
+    <MakeDir Directories="$(MSBuildProjectDirectory)\$(IntermediateOutputPath)" />
     <ZipDirectory SourceDirectory="$(MSBuildThisFileDirectory)..\..\vendor\sample-project" DestinationFile="$(MSBuildProjectDirectory)\$(IntermediateOutputPath)sample-project.zip" Overwrite="true" />
     <ItemGroup>
       <EmbeddedResource Include="$(MSBuildProjectDirectory)\$(IntermediateOutputPath)sample-project.zip" LogicalName="sample-project.zip" />
