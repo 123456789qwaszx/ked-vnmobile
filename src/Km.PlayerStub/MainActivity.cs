@@ -84,20 +84,27 @@ public class MainActivity : Activity
             sb.AppendLine("[요청]");
             sb.AppendLine(Handoff.ToJson(request));
             var root = Path.Combine(FilesDir!.AbsolutePath, "projects", Safe(request.Project));
-            if (Directory.Exists(root)) Directory.Delete(root, recursive: true);
-            Directory.CreateDirectory(root);
-            using (var input = ContentResolver!.OpenInputStream(intent.Data) ?? throw new IOException("넘겨받은 주소를 열지 못했다"))
-            using (var zip = new ZipArchive(input, ZipArchiveMode.Read))
+            // 같은 지문의 묶음을 이미 풀어 두었으면 다시 풀지 않는다. 나눠 놓고 바늘을 따라올 때 빠르다.
+            var mark = Path.Combine(root, ".pack");
+            var same = request.Pack is { } pack && File.Exists(mark) && File.ReadAllText(mark) == pack;
+            if (!same)
             {
-                zip.ExtractToDirectory(root, overwriteFiles: true);
-                reply.Files = zip.Entries.Count;
+                if (Directory.Exists(root)) Directory.Delete(root, recursive: true);
+                Directory.CreateDirectory(root);
+                using (var input = ContentResolver!.OpenInputStream(intent.Data) ?? throw new IOException("넘겨받은 주소를 열지 못했다"))
+                using (var zip = new ZipArchive(input, ZipArchiveMode.Read))
+                {
+                    zip.ExtractToDirectory(root, overwriteFiles: true);
+                    reply.Files = zip.Entries.Count;
+                }
+                if (request.Pack is not null) File.WriteAllText(mark, request.Pack);
             }
             reply.Text = FindLine(root, request.Story, reply.Line);
             reply.Type = "applied";
             reply.Partial = reply.Text is null && reply.Line is not null;
             sb.AppendLine();
             sb.AppendLine("[한 일]");
-            sb.AppendLine($"푼 파일 {reply.Files}개 → {root}");
+            sb.AppendLine(same ? $"묶음이 앞의 것과 같다({request.Pack}). 다시 풀지 않았다." : $"푼 파일 {reply.Files}개 → {root}");
             sb.AppendLine(reply.Line is null ? "줄을 받지 않았다." : reply.Text is null ? $"줄 {reply.Line}을 게임 Yarn에서 찾지 못했다." : $"줄 {reply.Line}: 「{reply.Text}」");
             sb.AppendLine(request.AtUs is { } at ? $"이 시각에 멈춘 것으로 친다: {at / 1_000_000.0:0.00}s" : request.Line is not null ? "이 줄부터 일반 재생한 것으로 친다. 이어하기 저장이 바뀐다." : "");
         }

@@ -1,6 +1,8 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Platform;
+using Avalonia.Layout;
+using Avalonia.Media;
 using Km.Ui.Work;
 
 namespace Km.Ui.Views;
@@ -14,6 +16,10 @@ public enum ProjectTab { Home = -1, Script = 0, Staging = 1, Casting = 2, Assets
 /// </summary>
 public sealed class ProjectView : UserControl, IBackAware, ILeave
 {
+    readonly Border _shade = new() { IsVisible = false, Background = new SolidColorBrush(Colors.Black, 0.35) };
+    readonly Border _sheet = new() { IsVisible = false, VerticalAlignment = VerticalAlignment.Bottom, BorderThickness = new Thickness(0, 1, 0, 0), CornerRadius = new CornerRadius(12, 12, 0, 0) };
+    PlayerLink? _player;
+
     static readonly string[] Tabs = ["대본", "연출", "배정", "재료"];
     readonly ContentControl _top = new();
     readonly ContentControl _body = new();
@@ -42,6 +48,9 @@ public sealed class ProjectView : UserControl, IBackAware, ILeave
         grid.Children.Add(_top);
         Grid.SetRow(_body, 1); grid.Children.Add(_body);
         Grid.SetRow(_bar, 2); grid.Children.Add(_bar);
+        Grid.SetRowSpan(_shade, 3); grid.Children.Add(_shade);
+        Grid.SetRowSpan(_sheet, 3); grid.Children.Add(_sheet);
+        _shade.PointerPressed += (_, _) => CloseSheet();
         Content = new InputPaneAwareDecorator { Behavior = InputPaneAwareBehavior.Resize, Child = grid };
         Show(tab);
     }
@@ -133,9 +142,123 @@ public sealed class ProjectView : UserControl, IBackAware, ILeave
     /// <summary>한 줄에서 나간다. 대본에서 왔으면 대본의 그 자리로, 줄 목록에서 왔으면 줄 목록으로 (Q1-02 계획 5절).</summary>
     public void CloseStagingLine(bool toScript) => Show(toScript ? ProjectTab.Script : ProjectTab.Staging);
 
-    /// <summary>Player에 묻는다. <paramref name="at"/>이 있으면 「이 시각 확인」, 없으면 「이 줄부터」다.</summary>
-    public void AskPlayer(StagingLineView from, string lineId, SeekPoint? at) =>
-        from.ShowNotice("Player로 넘기는 것은 4단계에서 잇는다.");
+    // ── Player ──
+    public PlayerLink Player => _player ??= new PlayerLink(Project);
+    /// <summary>돌고 있는 넘기기. 시험이 기다린다.</summary>
+    internal Task Playing { get; private set; } = Task.CompletedTask;
+    internal string? SheetTitle => _sheet.IsVisible ? _sheet.Tag as string : null;
+
+    /// <summary>
+    /// 재생을 고르는 시트 (PLAN M9, Q1-02 계획 5절). 줄부터 재생은 Player의 이어하기 저장을 바꾸므로 그렇다고 적어 둔다.
+    /// 미리 보기와 「이 시각 확인」은 저장을 건드리지 않는다.
+    /// </summary>
+    public void OpenPlaySheet(string lineId, int number, string? firstLineId)
+    {
+        var list = new StackPanel();
+        void Item(string name, string title, string sub, PlayerAsk ask)
+        {
+            var row = Ui.Row(Ui.Bold(title), Ui.Small(sub));
+            row.Name = name;
+            row.Click += (_, _) => { CloseSheet(); SendToPlayer(ask); };
+            list.Children.Add(row);
+        }
+        Item("PlayFromLine", $"▶ {number}번째 줄부터 재생", "Player의 이어하기 저장이 이 자리로 바뀐다.", new PlayerAsk(PlayKind.FromLine, lineId));
+        if (firstLineId is not null && firstLineId != lineId)
+            Item("PlayFromFirst", "▶ 이 에피소드의 첫 줄부터 재생", "Player의 이어하기 저장이 이 자리로 바뀐다.", new PlayerAsk(PlayKind.FromLine, firstLineId));
+        Item("PlayPreview", $"◎ {number}번째 줄만 미리 보기", "저장을 건드리지 않는다.", new PlayerAsk(PlayKind.Preview, lineId));
+        Item("PlayOpen", "Player만 열기", "작품을 넘기고 연다. 이어하기는 그대로다.", new PlayerAsk(PlayKind.Open, null));
+
+        var target = Ui.Row(Ui.Small($"받는 앱: {PlayerLink.Target}" + (PlayerLink.SplitScreen ? " · 화면을 나눠 놓았다. 옆에 띄운다." : "")), Ui.Small("누르면 바꾼다."));
+        target.Name = "PlayTarget";
+        target.Click += (_, _) => OpenTargetSheet();
+        list.Children.Add(target);
+        OpenSheet("Player에서 보기", list);
+    }
+
+    void OpenTargetSheet()
+    {
+        var box = new TextBox { Text = PlayerLink.Target, FontSize = 15, Name = "TargetBox" };
+        var ok = Ui.Tap("바꾸기");
+        ok.Name = "TargetOk";
+        ok.Click += (_, _) => { PlayerLink.SetTarget(box.Text); CloseSheet(); (Body as IPlayerHost)?.PlayerStatus("받는 앱: " + PlayerLink.Target); };
+        var panel = new StackPanel { Margin = new Thickness(14, 6, 14, 14), Spacing = 8 };
+        panel.Children.Add(Ui.Small("Player 앱의 이름(앱 ID)을 적는다. 비우면 받는 쪽 흉내 앱으로 돌아간다."));
+        panel.Children.Add(box);
+        panel.Children.Add(ok);
+        OpenSheet("받는 앱", panel);
+    }
+
+    /// <summary>Player에 넘긴다. 쓰던 것을 먼저 저장하고 합친다. 결과는 지금의 화면이 알린다.</summary>
+    public void SendToPlayer(PlayerAsk ask, bool quiet = false) => Playing = SendToPlayerAsync(ask, quiet);
+
+    async Task SendToPlayerAsync(PlayerAsk ask, bool quiet)
+    {
+        if (EnsureSession() is not { } session) return;
+        var host = Body as IPlayerHost;
+        try
+        {
+            if (host is not null && !await host.FlushAsync())
+            {
+                host.PlayerNotice("고친 것을 저장하지 못해 넘기지 않았다.", null, null);
+                return;
+            }
+            if (!quiet) host?.PlayerStatus("Player로 넘기는 중…");
+            var result = await Player.SendAsync(session, ask, PlayerLink.SplitScreen);
+            host = Body as IPlayerHost;   // 돌아왔을 때의 화면
+            if (host is null) return;
+            switch (result.State)
+            {
+                case PlayerState.Applied or PlayerState.Shown:
+                    host.PlayerStatus(result.Text);
+                    host.PlayerDone(ask, result);
+                    break;
+                case PlayerState.Stale or PlayerState.Busy:
+                    if (!quiet) host.PlayerStatus(result.Text);
+                    break;
+                case PlayerState.NoApp:
+                    host.PlayerStatus("넘기지 못했다");
+                    host.PlayerNotice(result.Text, "받는 앱 바꾸기", OpenTargetSheet);
+                    break;
+                default:
+                    host.PlayerStatus("넘기지 못했다");
+                    // 실패를 일반 재생으로 바꿔 보내지 않는다. 같은 요청을 다시 보낼 수 있을 뿐이다.
+                    host.PlayerNotice(result.Text, result.CanRetry ? "다시 보내기" : null, result.CanRetry ? () => SendToPlayer(ask) : null);
+                    break;
+            }
+        }
+        catch (Exception e)
+        {
+            CrashLog.Write("Player로 넘기기", e);
+            (Body as IPlayerHost)?.PlayerNotice("넘기다 멈췄다. " + e.Message, null, null);
+        }
+    }
+
+    // ── 시트 ──
+    void OpenSheet(string title, Control content)
+    {
+        var close = Ui.Tap("✕", "닫기");
+        close.Name = "PlaySheetClose";
+        close.Click += (_, _) => CloseSheet();
+        var head = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Margin = new Thickness(14, 6, 6, 0) };
+        head.Children.Add(new TextBlock { Text = title, FontWeight = FontWeight.Bold, VerticalAlignment = VerticalAlignment.Center });
+        Grid.SetColumn(close, 1); head.Children.Add(close);
+        var grid = new Grid { RowDefinitions = new RowDefinitions("Auto,*") };
+        grid.Children.Add(head);
+        var scroll = new ScrollViewer { Content = content };
+        Grid.SetRow(scroll, 1); grid.Children.Add(scroll);
+        _sheet.Background = (TopLevel.GetTopLevel(this) as Window)?.Background ?? Application.Current?.FindResource("SystemControlBackgroundAltHighBrush") as IBrush ?? Brushes.White;
+        _sheet.BorderBrush = Ui.Line;
+        _sheet.MaxHeight = Math.Max(240, Bounds.Height * 0.8);
+        _sheet.Child = grid;
+        _sheet.Tag = title;
+        _shade.IsVisible = _sheet.IsVisible = true;
+    }
+
+    void CloseSheet()
+    {
+        _shade.IsVisible = _sheet.IsVisible = false;
+        _sheet.Child = null;
+    }
 
     Control Home()
     {
@@ -172,6 +295,7 @@ public sealed class ProjectView : UserControl, IBackAware, ILeave
     /// <summary>메뉴의 화면에서는 홈으로 한 단계. 홈에서는 틀이 목록으로 데려간다.</summary>
     public bool HandleBack()
     {
+        if (_sheet.IsVisible) { CloseSheet(); return true; }
         if (_body.Content is IBackAware inner && inner.HandleBack()) { RefreshTop(); return true; }
         if (Tab == ProjectTab.Home) return false;
         Show(ProjectTab.Home);

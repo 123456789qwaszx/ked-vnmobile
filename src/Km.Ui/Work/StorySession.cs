@@ -249,6 +249,13 @@ public sealed class StorySession
         return notice ?? StagingProblem;
     }
 
+    /// <summary>돌고 있는 내보내기가 끝나기를 기다린다.</summary>
+    public async Task SettleAsync()
+    {
+        await _exportGate.WaitAsync();
+        _exportGate.Release();
+    }
+
     /// <summary>연출 쪽이 대사 층의 바뀐 것을 읽고 합친다. 딱지를 다시 읽는다.</summary>
     public void RefreshStaging()
     {

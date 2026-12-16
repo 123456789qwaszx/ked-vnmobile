@@ -43,6 +43,8 @@ public sealed class AppStateData
     public Dictionary<string, ProjectPlace> Places { get; set; } = [];
     /// <summary>Player 앱의 이름. 준비되기 전에는 받는 쪽 흉내다.</summary>
     public string? PlayerPackage { get; set; }
+    /// <summary>Player에 넘길 때마다 커지는 수. 앱을 껐다 켜도 이어진다 — 늦게 온 옛 답을 가려내는 데 쓴다.</summary>
+    public int PlayerRevision { get; set; }
 }
 
 [JsonSourceGenerationOptions(WriteIndented = true)]

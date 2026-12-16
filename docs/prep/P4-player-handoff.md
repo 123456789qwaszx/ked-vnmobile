@@ -55,7 +55,8 @@ PC에서는 편집 툴과 Player가 같은 프로젝트 폴더를 보고, 요청
 | `v` | 약속의 판. 지금 1. |
 | `project` | 작품을 가리는 이름. Player는 이 이름의 폴더에 푼다. |
 | `revision` | 넘길 때마다 커지는 수. 답에 그대로 돌아온다. |
-| `story` · `line` · `previewLine` · `atUs` | PC의 `player-request.json`과 같다. `line`은 그 줄부터 일반 재생(이어하기 저장이 바뀐다), `previewLine`과 `atUs`는 저장 없이 그 줄의 그 시각에 멈춘다. |
+| `story` · `line` · `previewLine` · `atUs` | PC의 `player-request.json`과 같다. `line`은 그 줄부터 일반 재생(이어하기 저장이 바뀐다), `previewLine`과 `atUs`는 저장 없이 그 줄의 그 시각에 멈춘다. `previewLine`만 오면 그 줄을 처음부터 미리 본다. 셋 다 없으면 작품만 받고 연다. |
+| `pack` | 묶음의 지문(16자). 2026-12-17에 더했다. Player가 이 작품에 같은 지문의 묶음을 이미 풀어 두었으면 다시 풀지 않아도 된다. 몰라도 되는 칸이다 — 모르면 늘 푼다. |
 
 **답** — 결과 Intent의 덧붙임 `ked.reply`에 JSON.
 
@@ -90,6 +91,10 @@ PC에서는 편집 툴과 Player가 같은 프로젝트 폴더를 보고, 요청
 
 이번에 지은 것은 옆에 띄워 넘기는 것까지다. 소켓은 짓지 않았다.
 
+**2026-12-17 덧붙임 (본 제작 4단계, 결정 D17).** 소켓을 짓기 전에, 나눠 놓았을 때는 바늘이 멈출 때마다 같은 요청을 옆의 Player에
+다시 넘긴다. Player 쪽에서는 켜져 있던 화면이 새 요청을 받는 것(Android의 `onNewIntent`)이고 답은 돌려주지 않는다.
+묶음이 같으면 `pack`이 같으므로 풀지 않고 요청만 처리하면 된다.
+
 ## 2. 지은 것
 
 | | 자리 | 내용 |
@@ -115,10 +120,16 @@ PC에서는 편집 툴과 Player가 같은 프로젝트 폴더를 보고, 요청
 
 ## 4. 원래 저장소에서 할 일 (런타임)
 
+2026-12-17부터 편집 앱의 진짜 화면(대본의 ▶, 연출의 「이 줄부터」 · 「이 시각 확인」)이 이 약속으로 넘긴다.
+받는 앱의 이름은 재생 시트의 맨 아래에서 바꾼다. 지금은 받는 쪽 흉내(`app.ked.playerstub.dev`)가 적혀 있다.
+
 - Player의 Android 빌드. 소유자가 Unity에서 짓는다.
 - 넘겨받기: 위의 액션과 자료의 형을 받는 Activity 선언, 묶음을 `Application.persistentDataPath` 아래에 풀기,
   푼 폴더를 프로젝트 폴더로 읽기(지금의 `--project`와 같은 길), `ked.request`를 지금의 요청 처리
   (`SampleBootstrap.Request.cs`)에 넘기기, 닫힐 때 `ked.reply` 돌려주기.
+- 켜져 있는 채로 새 요청 받기(`onNewIntent`). 화면을 나눠 놓았을 때 편집 앱이 바늘을 옮길 때마다 온다. `pack`이 앞의 것과 같으면 풀지 않는다.
+- 답의 `revision` · `line` · `atUs`는 받은 요청의 것을 그대로 돌려준다. 편집 앱은 셋이 보낸 것과 같을 때만 「받았다」로 적는다.
+  못 했으면 `type`을 `error`로, 까닭을 `error`에 적는다. 그 줄을 찾지 못했으면 `partial`을 참으로 한다.
 - Unity에서는 Android 쪽 부품(Java나 Kotlin의 작은 Activity 코드)이 든다. 받는 쪽 흉내의 `MainActivity.cs`가 같은 일을
   C#으로 한 것이라 차례를 볼 수 있다.
 

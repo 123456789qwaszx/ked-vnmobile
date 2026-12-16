@@ -10,6 +10,16 @@ using St.Authoring.Editing;
 
 namespace Km.Ui.Views;
 
+/// <summary>Player로 넘기는 화면. 넘기기 전에 쓰던 것을 내려놓고, 결과를 제 자리에 알린다.</summary>
+public interface IPlayerHost
+{
+    /// <summary>쓰던 것을 저장하고 합치기가 끝나기를 기다린다. 저장하지 못했으면 false.</summary>
+    Task<bool> FlushAsync();
+    void PlayerStatus(string text);
+    void PlayerNotice(string text, string? action, Action? run);
+    void PlayerDone(PlayerAsk ask, PlayerResult result);
+}
+
 /// <summary>화면이 아래 메뉴 자리에 제 것을 올린다. 연출의 한 줄은 거기에 재생과 확인을 둔다 (결정 D12).</summary>
 public interface IBottomBar
 {
@@ -23,7 +33,7 @@ public interface IBottomBar
 /// 낱말을 누르면 자리만 고른다. 연출은 「＋ 연출」을 눌러야 생긴다. 바늘은 보는 것일 뿐 아무것도 고치지 않는다.
 /// 고칠 때마다 도메인이 연출 원고와 게임 폴더를 다시 쓴다 — 따로 저장하지 않는다.
 /// </summary>
-public sealed class StagingLineView : UserControl, IBackAware, ILeave, IChrome, IBottomBar
+public sealed class StagingLineView : UserControl, IBackAware, ILeave, IChrome, IBottomBar, IPlayerHost
 {
     sealed record Pick(string Prompt, bool WordsOnly, Action<Spot> Done);
 
@@ -48,6 +58,9 @@ public sealed class StagingLineView : UserControl, IBackAware, ILeave, IChrome, 
     readonly Border _bottom = new() { BorderThickness = new Thickness(0, 1, 0, 0), Padding = new Thickness(8, 6) };
     readonly TextBlock _status = new() { Classes = { "small" }, VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.Wrap, Text = "기기에 저장됨" };
 
+    readonly Avalonia.Threading.DispatcherTimer _followTimer = new() { Interval = TimeSpan.FromMilliseconds(250) };
+    (int Needle, int Revision, string Line)? _sent;   // 옆의 Player에 마지막으로 보낸 것
+    bool _follow;
     string _lineId;
     LineView? _view;
     HashSet<CommandKind> _shown = [];   // 비어 있으면 전부
@@ -108,8 +121,9 @@ public sealed class StagingLineView : UserControl, IBackAware, ILeave, IChrome, 
         var fromLine = Ui.Tap("▶ 이 줄부터", "이 줄부터 재생");
         var atTime = Ui.Tap("◎ 이 시각 확인", "바늘의 시각을 Player에서 확인");
         (fromLine.Name, atTime.Name) = ("StageFromLine", "StageAtTime");
-        fromLine.Click += (_, _) => _owner.AskPlayer(this, _lineId, null);
-        atTime.Click += (_, _) => { if (_view is { } view) _owner.AskPlayer(this, _lineId, _desk.Seek(view, _needle)); };
+        fromLine.Click += (_, _) => { if (_view is { } view) _owner.OpenPlaySheet(_lineId, view.Number, _desk.Rows(view.EpisodeId).FirstOrDefault()?.LineId); };
+        atTime.Click += (_, _) => SendSeek(quiet: false);
+        _followTimer.Tick += (_, _) => FollowTick();
         var bar = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto"), ColumnSpacing = 6 };
         bar.Children.Add(_status);
         Grid.SetColumn(fromLine, 1); bar.Children.Add(fromLine);
@@ -227,6 +241,7 @@ public sealed class StagingLineView : UserControl, IBackAware, ILeave, IChrome, 
 
     void Remember()
     {
+        Follow();
         _state.LineId = _lineId;
         _state.EpisodeId = _view?.EpisodeId ?? _state.EpisodeId;
         _state.Needle = _needle;
@@ -785,7 +800,55 @@ public sealed class StagingLineView : UserControl, IBackAware, ILeave, IChrome, 
 
     void HideNotice() => _notice.IsVisible = false;
 
-    internal void SetStatus(string text) => _status.Text = text;
+    // ── Player ──
+    /// <summary>바늘의 시각을 Player에 묻는다. 이어하기 저장은 바뀌지 않는다.</summary>
+    void SendSeek(bool quiet)
+    {
+        if (_view is not { } view) return;
+        _sent = (_needle, _desk.Revision, _lineId);
+        var seek = _desk.Seek(view, _needle);
+        _owner.SendToPlayer(new PlayerAsk(PlayKind.AtTime, seek.Line, seek.AtUs), quiet);
+    }
+
+    /// <summary>
+    /// 화면을 나눠 옆에 Player를 띄워 놓았으면, 바늘을 옮기거나 연출을 고칠 때마다 조금 뒤에 다시 보낸다.
+    /// 잇따라 옮기는 동안에는 보내지 않고 멈춘 뒤에 한 번 보낸다.
+    /// </summary>
+    void Follow()
+    {
+        if (!_follow || _sent is not { } sent) return;
+        if (sent == (_needle, _desk.Revision, _lineId)) return;
+        _followTimer.Stop();
+        _followTimer.Start();
+    }
+
+    internal void FollowTick()
+    {
+        _followTimer.Stop();
+        if (_follow && PlayerLink.SplitScreen) SendSeek(quiet: true);
+        else _follow = false;
+    }
+
+    internal bool FollowPending => _followTimer.IsEnabled;
+    internal bool Following => _follow;
+    internal string StatusText => _status.Text ?? "";
+
+    public async Task<bool> FlushAsync()
+    {
+        await _story.SettleAsync();
+        return true;
+    }
+
+    public void PlayerStatus(string text) => _status.Text = text;
+    public void PlayerNotice(string text, string? action, Action? run) => ShowNotice(text, action, run);
+
+    public void PlayerDone(PlayerAsk ask, PlayerResult result)
+    {
+        HideNotice();
+        // 옆에 띄워 「이 시각」을 보냈으면 그때부터 바늘을 따라오게 한다.
+        _follow = result.State == PlayerState.Shown && ask.Kind == PlayKind.AtTime;
+        if (_follow) _status.Text = result.Text + " · 바늘을 따라온다";
+    }
 
     // ── 뒤로 ──
     /// <summary>열린 시트 → 옮길 곳 묻기 → 이 화면의 차례로 한 단계씩 닫는다.</summary>
@@ -800,6 +863,8 @@ public sealed class StagingLineView : UserControl, IBackAware, ILeave, IChrome, 
     public void OnLeave()
     {
         _story.Merged -= OnMerged;
+        _followTimer.Stop();
+        _follow = false;
         Remember();
         AppState.Save();
     }

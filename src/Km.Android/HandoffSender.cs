@@ -34,7 +34,7 @@ public sealed class HandoffSender(MainActivity activity) : IHandoffSender
         intent.PutExtra(Handoff.RequestExtra, Handoff.ToJson(request));
 
         if (intent.ResolveActivity(activity.PackageManager!) is null)
-            return new HandoffOutcome(false, $"받는 앱이 없다: {targetPackage}", null, 0, file.Length());
+            return new HandoffOutcome(false, $"받는 앱이 없다: {targetPackage}", null, 0, file.Length(), NoTarget: true);
 
         try
         {
@@ -55,6 +55,8 @@ public sealed class HandoffSender(MainActivity activity) : IHandoffSender
             return new HandoffOutcome(false, "넘기지 못했다: " + e.Message, null, 0, file.Length());
         }
     }
+
+    public bool SplitScreen => activity.IsInMultiWindowMode;
 
     public void OnResult(int requestCode, Intent? data)
     {

@@ -28,7 +28,7 @@ public interface IChrome
 /// - 목차로 다른 에피소드에 가 있는 동안에는 뒤로 가기가 쓰던 곳으로 데려간다 (결정 D8).
 /// 글 서식은 아직 그리지 않는다. 글만 고쳐도 서식은 도메인이 지킨다.
 /// </summary>
-public sealed class ScriptView : UserControl, IBackAware, ILeave, IChrome
+public sealed class ScriptView : UserControl, IBackAware, ILeave, IChrome, IPlayerHost
 {
     sealed class RowUi
     {
@@ -115,7 +115,8 @@ public sealed class ScriptView : UserControl, IBackAware, ILeave, IChrome
         _titleButton.Click += (_, _) => OpenToc();
         _undo.Name = "ScriptUndo";
         _undo.Click += (_, _) => Undo();
-        _play.Click += (_, _) => ShowNotice("Player로 넘기는 것은 4단계에서 잇는다.", null, null);
+        _play.Name = "ScriptPlay";
+        _play.Click += (_, _) => OpenPlay();
         _pause.Tick += (_, _) => { _pause.Stop(); SaveNow(); };
         SizeChanged += (_, e) => FitBar(e.NewSize.Width);
         _session.Merged += RefreshMarks;
@@ -475,6 +476,38 @@ public sealed class ScriptView : UserControl, IBackAware, ILeave, IChrome
         _place.Where = spot.Label;
         _place.At = DateTime.UtcNow;
     }
+
+    // ── Player ──
+    /// <summary>고른 줄(없으면 마지막으로 쓰던 줄, 그것도 없으면 첫 줄)에서 재생을 고른다.</summary>
+    void OpenPlay()
+    {
+        var row = Focused() ?? _rows.FirstOrDefault(r => r.LineId == (_lastFocus?.LineId ?? _place.LineId)) ?? _rows.FirstOrDefault();
+        if (row is null) { ShowNotice("이 에피소드에는 줄이 없다.", null, null); return; }
+        _owner.OpenPlaySheet(row.LineId, _rows.IndexOf(row) + 1, _rows[0].LineId);
+    }
+
+    public async Task<bool> FlushAsync()
+    {
+        if (!SaveNow()) return false;
+        Merge();
+        await _merging;
+        return !_session.Dirty;
+    }
+
+    public void PlayerStatus(string text)
+    {
+        // 대본에는 상태를 적을 자리가 저장 표시뿐이다. 넘기는 동안에만 잠깐 쓴다.
+        if (text.EndsWith('…')) _saveText.Text = text;
+        else { _saveText.Text = "기기에 저장됨"; ShowNotice(text, null, null, "player"); }
+    }
+
+    public void PlayerNotice(string text, string? action, Action? run)
+    {
+        _saveText.Text = "기기에 저장됨";
+        ShowNotice(text, action, run, "player");
+    }
+
+    public void PlayerDone(PlayerAsk ask, PlayerResult result) { }
 
     // ── 알림 ──
     void ShowNotice(string text, string? action, Action? run, string? tag = null)

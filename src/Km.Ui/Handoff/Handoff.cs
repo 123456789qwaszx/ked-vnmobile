@@ -22,6 +22,8 @@ public sealed class HandoffRequest
     [JsonPropertyName("previewLine")] public string? PreviewLine { get; set; }
     /// <summary>previewLine과 함께 주면 그 줄의 이 시각(마이크로초)에 멈춘다.</summary>
     [JsonPropertyName("atUs")] public long? AtUs { get; set; }
+    /// <summary>묶음의 지문. 받는 쪽이 같은 지문의 묶음을 이미 풀어 두었으면 다시 풀지 않아도 된다. 몰라도 되는 칸이다.</summary>
+    [JsonPropertyName("pack")] public string? Pack { get; set; }
 }
 
 public sealed class HandoffReply
@@ -45,13 +47,17 @@ public sealed class HandoffReply
 [JsonSourceGenerationOptions(DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
 public partial class HandoffJson : JsonSerializerContext;
 
-public sealed record HandoffOutcome(bool Sent, string? Problem, HandoffReply? Reply, long PackMs, long PackBytes);
+/// <param name="NoTarget">받는 앱이 이 기기에 없어서 보내지 못했다.</param>
+public sealed record HandoffOutcome(bool Sent, string? Problem, HandoffReply? Reply, long PackMs, long PackBytes, bool NoTarget = false);
 
 /// <summary>기기마다 다른 부분. Android용 껍데기가 끼운다. PC 창에서는 없다.</summary>
 public interface IHandoffSender
 {
     /// <summary>받는 앱을 열고, 돌아오면 답을 준다. <paramref name="adjacent"/>면 화면을 나눠 옆에 띄우고 답을 기다리지 않는다.</summary>
     Task<HandoffOutcome> SendAsync(string targetPackage, string packedProject, HandoffRequest request, bool adjacent);
+
+    /// <summary>지금 화면을 나눠 쓰고 있는가. 그렇다면 옆에 띄우고 답을 기다리지 않는다.</summary>
+    bool SplitScreen { get; }
 }
 
 public static class Handoff
@@ -86,6 +92,28 @@ public static class Handoff
             }
         }
         return (new FileInfo(zipPath).Length, files);
+    }
+
+    /// <summary>
+    /// 묶음에 들어갈 것들의 지문. 파일의 이름 · 크기 · 고친 때로 짓는다. 묶음을 다시 지을지, 받는 쪽이 다시 풀지를 가른다.
+    /// </summary>
+    public static string Signature(string projectRoot)
+    {
+        var sb = new System.Text.StringBuilder();
+        void Add(string path)
+        {
+            var info = new FileInfo(path);
+            sb.Append(Path.GetRelativePath(projectRoot, path).Replace('\\', '/')).Append('|').Append(info.Length).Append('|').Append(info.LastWriteTimeUtc.Ticks).Append('\n');
+        }
+        var manifest = Path.Combine(projectRoot, "ked-project.json");
+        if (File.Exists(manifest)) Add(manifest);
+        foreach (var folder in new[] { "game", "assets" })
+        {
+            var dir = Path.Combine(projectRoot, folder);
+            if (!Directory.Exists(dir)) continue;
+            foreach (var path in Directory.EnumerateFiles(dir, "*", SearchOption.AllDirectories).Order(StringComparer.Ordinal)) Add(path);
+        }
+        return Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(sb.ToString())))[..16].ToLowerInvariant();
     }
 
     public static string ToJson(HandoffRequest request) => JsonSerializer.Serialize(request, HandoffJson.Default.HandoffRequest);
