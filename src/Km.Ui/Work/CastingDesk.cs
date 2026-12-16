@@ -19,15 +19,7 @@ public sealed class CastingDesk
 {
     static readonly MethodInfo? WriteCasting = typeof(LauncherSession).GetMethod("WriteCasting", BindingFlags.Instance | BindingFlags.NonPublic);
 
-    readonly LauncherSession _launcher;
-
-    public CastingDesk()
-    {
-        // 런처의 폴더는 보관함 · 상태를 두는 자리다. 폰에서는 앱의 저장 자리 아래에 둔다. 도구를 받고 켜는 일은 하지 않는다.
-        var root = Path.Combine(AppInfo.DataDir, "launcher");
-        Directory.CreateDirectory(root);
-        _launcher = new LauncherSession(new LauncherPaths(root), new ToolsFile("ked", []), new NoReleases(), new NoProcesses(), new ToolVersion(0, 0, 0));
-    }
+    readonly LauncherSession _launcher = PhoneLauncher.Session;
 
     /// <summary>끼울 자리를 찾았는가. 들여온 사본의 판이 바뀌어 이름이 달라지면 false다 — 시험이 본다.</summary>
     public static bool CanCompose => WriteCasting is not null;
@@ -90,19 +82,4 @@ public sealed class CastingDesk
     };
 
     public static string KindText(CastingKind kind) => kind switch { CastingKind.Portrait => "인물", CastingKind.Background => "배경", _ => "음악" };
-
-    sealed class NoReleases : IReleaseSource
-    {
-        public Task<ListingResult> ListAsync(string tool, string? etag, CancellationToken cancellation) =>
-            Task.FromResult(new ListingResult(ListingStatus.Offline, [], Detail: "폰에서는 도구를 받지 않는다"));
-        public Task<string> ReadTextAsync(string location, CancellationToken cancellation) => throw new ReleaseSourceException("폰에서는 도구를 받지 않는다");
-        public Task DownloadAsync(string location, string destinationPath, IProgress<DownloadProgress>? progress, CancellationToken cancellation) =>
-            throw new ReleaseSourceException("폰에서는 도구를 받지 않는다");
-    }
-
-    sealed class NoProcesses : IProcessStarter
-    {
-        public StartResult Start(string fileName, string workingDirectory, IReadOnlyList<string> arguments) => new(null, "폰에서는 다른 프로그램을 켜지 않는다");
-        public string? Open(string url) => "폰에서는 여기서 주소를 열지 않는다";
-    }
 }

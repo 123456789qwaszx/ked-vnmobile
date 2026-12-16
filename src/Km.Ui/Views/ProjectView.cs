@@ -354,6 +354,10 @@ public sealed class ProjectView : UserControl, IBackAware, ILeave
             review.Click += (_, _) => { place.Staging.Filter = "review"; Show(ProjectTab.Staging); };
             list.Children.Add(review);
         }
+        var store = Ui.Row(Ui.Bold("보관함에 담기"), Ui.Small("이 작품의 원고와 재료를 담아 둔다. 새 작품을 만들 때 고른다."));
+        store.Name = "HomeStore";
+        store.Click += (_, _) => Main?.Go(new StoreView(Main, Project));
+        list.Children.Add(store);
         if (Project.Stories.Count > 1)
         {
             list.Children.Add(new TextBlock { Text = "이야기", Classes = { "small" }, Margin = new Thickness(14, 12, 14, 4) });

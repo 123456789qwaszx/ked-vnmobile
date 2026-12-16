@@ -28,7 +28,10 @@ public sealed class ProjectListView : UserControl
         var add = Ui.Tap("＋ 견본", "견본 작품을 받아 새 프로젝트로 연다");
         add.Name = "AddSample";
         add.Click += (_, _) => { Workspace.AddSample(); Show(0); };
-        grid.Children.Add(Ui.TopBar(null, Ui.Title("KED 모바일"), add));
+        var create = Ui.Tap("＋ 새 작품", "보관함의 원고와 재료로 새 작품을 만든다");
+        create.Name = "NewProject";
+        create.Click += (_, _) => _main?.Go(new NewProjectView(_main));
+        grid.Children.Add(Ui.TopBar(null, Ui.Title("KED 모바일"), create, add));
         Grid.SetRow(_body, 1); grid.Children.Add(_body);
         Grid.SetRow(_bar, 2); grid.Children.Add(_bar);
         Content = grid;
@@ -49,7 +52,7 @@ public sealed class ProjectListView : UserControl
         {
             0 => ProjectList(),
             1 => Ui.Placeholder("마켓", "둘러보고 담기와 등록하기는 서버가 선 뒤에 짓는다."),
-            2 => Ui.Placeholder("보관함", "담아 둔 원고와 재료, 새 작품 만들기는 서버가 선 뒤에 짓는다."),
+            2 => new LibraryView(_main),
             _ => Ui.Placeholder("계정", "초대 코드와 로그인은 서버가 선 뒤에 짓는다. 지금은 작품이 이 기기에만 있다."),
         };
     }
@@ -77,7 +80,7 @@ public sealed class ProjectListView : UserControl
             }
         }
         if (Projects.Count == 0)
-            list.Children.Add(Ui.Placeholder("작품이 없다", "위의 「＋ 견본」을 누르면 견본 작품 「모래 시장」을 받아 연다. PC의 작품을 가져오는 것은 서버가 선 뒤다."));
+            list.Children.Add(Ui.Placeholder("작품이 없다", "위의 「＋ 견본」을 누르면 견본 작품 「모래 시장」을 받아 연다. 「＋ 새 작품」은 보관함에 담아 둔 원고와 재료로 만든다. PC와 작품을 맞추는 것은 서버가 선 뒤다."));
         var tests = Ui.Row(Ui.Small("시험 화면 (제작 준비 P1~P4)"));
         tests.Name = "Tests";
         tests.Click += (_, _) => _main?.Go(new HomeView(_main));
