@@ -168,7 +168,7 @@ public sealed class ProjectView : UserControl, IBackAware, ILeave
         Item("PlayPreview", $"◎ {number}번째 줄만 미리 보기", "저장을 건드리지 않는다.", new PlayerAsk(PlayKind.Preview, lineId));
         Item("PlayOpen", "Player만 열기", "작품을 넘기고 연다. 이어하기는 그대로다.", new PlayerAsk(PlayKind.Open, null));
 
-        var target = Ui.Row(Ui.Small($"받는 앱: {PlayerLink.Target}" + (PlayerLink.SplitScreen ? " · 화면을 나눠 놓았다. 옆에 띄운다." : "")), Ui.Small("누르면 바꾼다."));
+        var target = Ui.Row(Ui.Small($"받는 앱: {PlayerLink.TargetText}" + (PlayerLink.SplitScreen ? " · 화면을 나눠 놓았다. 옆에 띄운다." : "")), Ui.Small("누르면 바꾼다."));
         target.Name = "PlayTarget";
         target.Click += (_, _) => OpenTargetSheet();
         list.Children.Add(target);
@@ -177,12 +177,12 @@ public sealed class ProjectView : UserControl, IBackAware, ILeave
 
     void OpenTargetSheet()
     {
-        var box = new TextBox { Text = PlayerLink.Target, FontSize = 15, Name = "TargetBox" };
+        var box = new TextBox { Text = PlayerLink.ChosenTarget ?? "", PlaceholderText = Handoff.Handoff.PlayerTarget, FontSize = 15, Name = "TargetBox" };
         var ok = Ui.Tap("바꾸기");
         ok.Name = "TargetOk";
-        ok.Click += (_, _) => { PlayerLink.SetTarget(box.Text); CloseSheet(); (Body as IPlayerHost)?.PlayerStatus("받는 앱: " + PlayerLink.Target); };
+        ok.Click += (_, _) => { PlayerLink.SetTarget(box.Text); CloseSheet(); (Body as IPlayerHost)?.PlayerStatus("받는 앱: " + PlayerLink.TargetText); };
         var panel = new StackPanel { Margin = new Thickness(14, 6, 14, 14), Spacing = 8 };
-        panel.Children.Add(Ui.Small("Player 앱의 이름(앱 ID)을 적는다. 비우면 받는 쪽 흉내 앱으로 돌아간다."));
+        panel.Children.Add(Ui.Small($"받는 앱의 이름(앱 ID)을 적는다. 비우면 Player({Handoff.Handoff.PlayerTarget})에 먼저 넘기고, 깔려 있지 않으면 받는 쪽 흉내({Handoff.Handoff.StubTarget})에 넘긴다."));
         panel.Children.Add(box);
         panel.Children.Add(ok);
         OpenSheet("받는 앱", panel);

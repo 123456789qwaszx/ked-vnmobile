@@ -61,7 +61,14 @@ public sealed class PlayerLink(ProjectEntry project)
     bool _waiting;
     string? _packed;
 
-    public static string Target => string.IsNullOrWhiteSpace(AppState.Data.PlayerPackage) ? Handoff.Handoff.DefaultTarget : AppState.Data.PlayerPackage!.Trim();
+    /// <summary>받는 앱을 따로 적어 두었으면 그 이름. 아니면 null — Player에 먼저 넘기고, 깔려 있지 않으면 받는 쪽 흉내에 넘긴다.</summary>
+    public static string? ChosenTarget => string.IsNullOrWhiteSpace(AppState.Data.PlayerPackage) ? null : AppState.Data.PlayerPackage!.Trim();
+
+    public static IReadOnlyList<string> Targets => ChosenTarget is { } chosen ? [chosen] : [Handoff.Handoff.PlayerTarget, Handoff.Handoff.StubTarget];
+
+    public static string TargetText => ChosenTarget ?? $"{Handoff.Handoff.PlayerTarget} (없으면 받는 쪽 흉내)";
+
+    static string Who(string target) => target == Handoff.Handoff.StubTarget ? "받는 쪽 흉내" : "Player";
 
     public static void SetTarget(string? package)
     {
@@ -127,17 +134,24 @@ public sealed class PlayerLink(ProjectEntry project)
                 return new PlayerResult(PlayerState.NoSender, "이 기기에서는 Player로 넘길 수 없다. 폰이나 태블릿에서 한다.", request, null, packMs);
 
             watch.Restart();
-            var target = Target;
-            var outcome = await sender.SendAsync(target, Zip, request, adjacent);
+            var target = "";
+            HandoffOutcome? outcome = null;
+            foreach (var candidate in Targets)
+            {
+                target = candidate;
+                outcome = await sender.SendAsync(candidate, Zip, request, adjacent);
+                if (!outcome.NoTarget) break;
+            }
             var round = watch.ElapsedMilliseconds;
-            if (!outcome.Sent)
-                return outcome.NoTarget
-                    ? new PlayerResult(PlayerState.NoApp, $"받는 앱이 없다: {target}. Player를 깔거나 받는 앱의 이름을 바꾼다.", request, null, packMs, round)
+            if (outcome is null || !outcome.Sent)
+                return outcome is null or { NoTarget: true }
+                    ? new PlayerResult(PlayerState.NoApp, $"받는 앱이 없다: {string.Join(" · ", Targets)}. Player를 깔거나 받는 앱의 이름을 바꾼다.", request, null, packMs, round)
                     : new PlayerResult(PlayerState.Failed, outcome.Problem ?? "넘기지 못했다.", request, null, packMs, round);
-            if (adjacent) return new PlayerResult(PlayerState.Shown, "옆의 Player에 보냈다 · " + What(request), request, null, packMs, round);
+            var who = Who(target);
+            if (adjacent) return new PlayerResult(PlayerState.Shown, $"옆의 {who}에 보냈다 · " + What(request), request, null, packMs, round);
             if (outcome.Reply is not { } reply)
-                return new PlayerResult(PlayerState.NoReply, "Player가 답 없이 닫혔다. 반영됐는지 알 수 없다.", request, null, packMs, round);
-            return Judge(request, reply, _latest) with { PackMs = packMs, RoundMs = round };
+                return new PlayerResult(PlayerState.NoReply, $"{who}가 답 없이 닫혔다. 반영됐는지 알 수 없다.", request, null, packMs, round);
+            return Judge(request, reply, _latest, who) with { PackMs = packMs, RoundMs = round };
         }
         finally
         {
@@ -146,7 +160,7 @@ public sealed class PlayerLink(ProjectEntry project)
     }
 
     /// <summary>답을 요청과 견준다. 늦게 온 옛 답, 판이 다른 답, 못 한다는 답, 일부만 한 답을 가른다.</summary>
-    public static PlayerResult Judge(HandoffRequest request, HandoffReply reply, int latest)
+    public static PlayerResult Judge(HandoffRequest request, HandoffReply reply, int latest, string who = "Player")
     {
         if (request.Revision != latest || !Handoff.Handoff.Matches(request, reply))
             return new PlayerResult(PlayerState.Stale, "앞서 보낸 요청의 답이 늦게 왔다. 버렸다.", request, reply);
@@ -157,8 +171,8 @@ public sealed class PlayerLink(ProjectEntry project)
         if (reply.Type != "applied")
             return new PlayerResult(PlayerState.Refused, $"Player의 답을 읽지 못했다(「{reply.Type}」).", request, reply);
         return reply.Partial
-            ? new PlayerResult(PlayerState.Partial, "Player가 일부만 반영했다. " + (reply.Error ?? "그 줄을 찾지 못했을 수 있다."), request, reply)
-            : new PlayerResult(PlayerState.Applied, "Player가 받았다 · " + What(request), request, reply);
+            ? new PlayerResult(PlayerState.Partial, $"{who}가 일부만 반영했다. " + (reply.Error ?? "그 줄을 찾지 못했을 수 있다."), request, reply)
+            : new PlayerResult(PlayerState.Applied, $"{who}가 받았다 · " + What(request), request, reply);
     }
 
     static string What(HandoffRequest request) =>

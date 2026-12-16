@@ -65,7 +65,10 @@ public static class Handoff
     public const string Action = "app.ked.player.action.OPEN";
     public const string RequestExtra = "ked.request";
     public const string ReplyExtra = "ked.reply";
-    public const string DefaultTarget = "app.ked.playerstub.dev";
+    /// <summary>진짜 Player의 앱 ID. 런타임 저장소의 Player Settings에 적힌 것과 같아야 한다.</summary>
+    public const string PlayerTarget = "app.ked.player";
+    /// <summary>받는 쪽 흉내(Km.PlayerStub)의 앱 ID. Player가 깔려 있지 않을 때 넘긴다.</summary>
+    public const string StubTarget = "app.ked.playerstub.dev";
 
     public static IHandoffSender? Sender { get; set; }
 

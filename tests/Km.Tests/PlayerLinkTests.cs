@@ -20,6 +20,8 @@ sealed class FakeSender : IHandoffSender, IDisposable
     public bool SplitScreen { get; set; }
     /// <summary>답을 짓는다. 없으면 「받았다」고 답한다.</summary>
     public Func<HandoffRequest, HandoffOutcome>? Answer { get; set; }
+    /// <summary>이 기기에 깔려 있는 받는 앱. null이면 무엇이든 깔려 있다.</summary>
+    public HashSet<string>? Installed { get; set; }
     /// <summary>있으면 이것이 끝날 때까지 답하지 않는다.</summary>
     public TaskCompletionSource? Hold { get; set; }
 
@@ -30,6 +32,7 @@ sealed class FakeSender : IHandoffSender, IDisposable
 
     public async Task<HandoffOutcome> SendAsync(string targetPackage, string packedProject, HandoffRequest request, bool adjacent)
     {
+        if (Installed is not null && !Installed.Contains(targetPackage)) return new HandoffOutcome(false, "받는 앱이 없다", null, 0, 0, NoTarget: true);
         Sent.Add(new Call(targetPackage, packedProject, request, adjacent));
         if (Hold is { } hold) await hold.Task;
         if (Answer is { } answer) return answer(request);
@@ -76,7 +79,7 @@ public class PlayerLinkTests
         Assert.Contains("0.40초", result.Text);
         Assert.False(story.Dirty);
         var call = Assert.Single(sender.Sent);
-        Assert.Equal(Handoff.DefaultTarget, call.Target);
+        Assert.Equal(Handoff.PlayerTarget, call.Target);
         Assert.Equal(("sample-project", "dune_bazaar", "line:db01_005", 400_000L), (call.Request.Project, call.Request.Story, call.Request.PreviewLine, call.Request.AtUs));
         Assert.Null(call.Request.Line);
         Assert.Equal(16, call.Request.Pack!.Length);
@@ -134,17 +137,48 @@ public class PlayerLinkTests
     }
 
     [Fact]
+    public void Player가_돌려주는_답의_꼴을_읽는다()
+    {
+        // 런타임 저장소 docs/PLAN_player.md §5.6에 적힌 꼴 그대로다(PlayerHandoff.Applied · Failed).
+        var request = new HandoffRequest { Project = "sample-project", Revision = 3, Story = "dune_bazaar", PreviewLine = "line:db01_024", AtUs = 400_000, Pack = "0f3c9a1b2c3d4e5f" };
+        Assert.Equal("{\"v\":1,\"project\":\"sample-project\",\"revision\":3,\"story\":\"dune_bazaar\",\"previewLine\":\"line:db01_024\",\"atUs\":400000,\"pack\":\"0f3c9a1b2c3d4e5f\"}", Handoff.ToJson(request));
+
+        var applied = Handoff.ParseReply("{\"v\":1,\"type\":\"applied\",\"revision\":3,\"line\":\"line:db01_024\",\"atUs\":400000,\"partial\":false}")!;
+        Assert.Equal(PlayerState.Applied, PlayerLink.Judge(request, applied, 3).State);
+
+        var partial = Handoff.ParseReply("{\"v\":1,\"type\":\"applied\",\"revision\":3,\"line\":\"line:db01_024\",\"atUs\":400000,\"partial\":true,\"error\":\"그 줄이 없다\"}")!;
+        var judged = PlayerLink.Judge(request, partial, 3);
+        Assert.Equal(PlayerState.Partial, judged.State);
+        Assert.Contains("그 줄이 없다", judged.Text);
+
+        // 작품만 넘겼을 때(줄이 없다)의 답에는 line도 atUs도 없다.
+        var open = new HandoffRequest { Project = "sample-project", Revision = 4, Story = "dune_bazaar" };
+        Assert.Equal(PlayerState.Applied, PlayerLink.Judge(open, Handoff.ParseReply("{\"v\":1,\"type\":\"applied\",\"revision\":4,\"partial\":false}")!, 4).State);
+
+        var failed = Handoff.ParseReply("{\"v\":1,\"type\":\"error\",\"revision\":3,\"line\":\"line:db01_024\",\"atUs\":400000,\"partial\":false,\"error\":\"묶음을 풀지 못했다\"}")!;
+        Assert.Equal(PlayerState.Refused, PlayerLink.Judge(request, failed, 3).State);
+    }
+
+    [Fact]
     public async Task 못_넘긴_까닭을_가른다()
     {
         var (_, story, link) = Open();
         Handoff.Sender = null;
         Assert.Equal(PlayerState.NoSender, (await link.SendAsync(story, new PlayerAsk(PlayKind.Preview, Line), false)).State);
 
-        using var sender = new FakeSender();
-        sender.Answer = _ => new HandoffOutcome(false, "받는 앱이 없다", null, 0, 0, NoTarget: true);
+        using var sender = new FakeSender { Installed = [] };
         var none = await link.SendAsync(story, new PlayerAsk(PlayKind.Preview, Line), false);
         Assert.Equal(PlayerState.NoApp, none.State);
         Assert.False(none.CanRetry);
+        Assert.Contains(Handoff.PlayerTarget, none.Text);
+
+        // Player가 없으면 받는 쪽 흉내에 넘긴다. 누가 받았는지 적는다.
+        sender.Installed = [Handoff.StubTarget];
+        var stub = await link.SendAsync(story, new PlayerAsk(PlayKind.Preview, Line), false);
+        Assert.Equal(PlayerState.Applied, stub.State);
+        Assert.StartsWith("받는 쪽 흉내가 받았다", stub.Text);
+        Assert.Equal(Handoff.StubTarget, sender.Sent[^1].Target);
+        sender.Installed = null;
 
         sender.Answer = _ => new HandoffOutcome(true, "답 없이 닫혔다", null, 0, 0);
         Assert.Equal(PlayerState.NoReply, (await link.SendAsync(story, new PlayerAsk(PlayKind.Preview, Line), false)).State);
@@ -175,7 +209,7 @@ public class PlayerLinkTests
         Assert.Equal(sender.Sent[0].Request.Revision + 1, sender.Sent[1].Request.Revision);
         Assert.Equal("app.example.player", sender.Sent[1].Target);
         PlayerLink.SetTarget("");
-        Assert.Equal(Handoff.DefaultTarget, PlayerLink.Target);
+        Assert.Equal([Handoff.PlayerTarget, Handoff.StubTarget], PlayerLink.Targets);
     }
 }
 
@@ -303,7 +337,7 @@ public class PlayerViewTests
         Assert.Equal("받는 앱", project.SheetTitle);
         project.GetVisualDescendants().OfType<TextBox>().First(b => b.Name == "TargetBox").Text = "app.example.player";
         Click(ByName(project, "TargetOk"));
-        Assert.Equal("app.example.player", PlayerLink.Target);
+        Assert.Equal("app.example.player", PlayerLink.ChosenTarget);
 
         // 「이 줄부터」는 시트를 거친다.
         sender.Answer = null;

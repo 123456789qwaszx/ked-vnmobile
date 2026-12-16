@@ -16,7 +16,7 @@ namespace Km.Ui.Views;
 public sealed class HandoffTestView : UserControl
 {
     const string LineId = "line:db01_024";
-    readonly TextBox _target = new() { Text = Handoff.Handoff.DefaultTarget, FontSize = 14 };
+    readonly TextBox _target = new() { Text = Handoff.Handoff.StubTarget, FontSize = 14 };
     readonly TextBlock _status = new() { TextWrapping = TextWrapping.Wrap, FontSize = 13 };
     readonly List<string> _log = [];
     int _revision;

@@ -121,7 +121,14 @@ PC에서는 편집 툴과 Player가 같은 프로젝트 폴더를 보고, 요청
 ## 4. 원래 저장소에서 할 일 (런타임)
 
 2026-12-17부터 편집 앱의 진짜 화면(대본의 ▶, 연출의 「이 줄부터」 · 「이 시각 확인」)이 이 약속으로 넘긴다.
-받는 앱의 이름은 재생 시트의 맨 아래에서 바꾼다. 지금은 받는 쪽 흉내(`app.ked.playerstub.dev`)가 적혀 있다.
+Player(`app.ked.player`)에 먼저 넘기고, 깔려 있지 않으면 받는 쪽 흉내(`app.ked.playerstub.dev`)에 넘긴다.
+
+**받는 쪽은 런타임 저장소의 브랜치 `claude/android-handoff`에 지어 올렸다**(2026-12-17, 그 저장소 `docs/PLAN_player.md` §5.6).
+유니티에서 컴파일하지도 폰에서 돌리지도 않았다. 아래 목록은 그 브랜치가 한 것이다.
+
+- 넘겨받기에서는 `story`만으로 재생을 시작하지 않는다(PC의 요청 파일과 다르다). `line` · `previewLine` · `atUs`가 다 없으면 작품만 받는다.
+- 그 줄로 가지 못했으면 `applied`에 `partial`을 참으로 하고 까닭을 `error`에 싣는다. 요청을 읽지 못했거나 묶음을 풀지 못했으면 `error`다.
+- `applied`는 "그리로 가기 시작했다"는 뜻이다. 화면이 다 선 때가 아니다.
 
 - Player의 Android 빌드. 소유자가 Unity에서 짓는다.
 - 넘겨받기: 위의 액션과 자료의 형을 받는 Activity 선언, 묶음을 `Application.persistentDataPath` 아래에 풀기,
