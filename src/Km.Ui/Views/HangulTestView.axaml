@@ -1,0 +1,51 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Km.Ui.Views.HangulTestView">
+  <!-- 키보드가 올라오면 내용의 높이를 줄여 띠가 키보드 바로 위에 서게 한다. 실제로 그렇게 되는지가 P2의 과제 하나다. -->
+  <InputPaneAwareDecorator x:Name="Pane" Behavior="Resize">
+    <Grid RowDefinitions="Auto,Auto,*,Auto,Auto">
+      <Border Grid.Row="0" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}">
+        <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="4" Margin="4,2">
+          <Button x:Name="BackBtn" Classes="tap" Content="←" Focusable="False" AutomationProperties.Name="첫 화면으로" />
+          <StackPanel Grid.Column="1" VerticalAlignment="Center">
+            <TextBlock Text="P2 한글 입력" FontWeight="Bold" TextTrimming="CharacterEllipsis" />
+            <TextBlock x:Name="SaveText" Classes="small" TextTrimming="CharacterEllipsis" />
+          </StackPanel>
+          <Button Grid.Column="2" x:Name="ModeBtn" Classes="tap" Focusable="False" AutomationProperties.Name="줄 편집 방식 바꾸기" />
+          <Button Grid.Column="3" x:Name="EnterBtn" Classes="tap" Focusable="False" AutomationProperties.Name="Enter 방식 바꾸기" />
+          <Button Grid.Column="4" x:Name="TasksBtn" Classes="tap" Content="과제" />
+        </Grid>
+      </Border>
+      <Border Grid.Row="1" x:Name="Notice" IsVisible="False" Padding="10,6"
+              Background="{DynamicResource SystemControlBackgroundBaseLowBrush}">
+        <TextBlock x:Name="NoticeText" TextWrapping="Wrap" FontSize="13" />
+      </Border>
+      <ScrollViewer Grid.Row="2" x:Name="Scroll">
+        <StackPanel x:Name="Rows" />
+      </ScrollViewer>
+      <TextBox Grid.Row="2" x:Name="Area" IsVisible="False" AcceptsReturn="True" TextWrapping="Wrap"
+               Margin="10" FontSize="16" VerticalContentAlignment="Top" AutomationProperties.Name="에피소드의 글" />
+      <TextBlock Grid.Row="3" x:Name="Status" Classes="small" Margin="10,2" TextTrimming="CharacterEllipsis" />
+      <Border Grid.Row="4" BorderThickness="0,1,0,0" Padding="8,6"
+              BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}">
+        <Grid>
+          <Grid x:Name="SpeakerBar" ColumnDefinitions="Auto,Auto,Auto,*,Auto,Auto" ColumnSpacing="6">
+            <Button x:Name="Q1" Classes="tap" Focusable="False" />
+            <Button Grid.Column="1" x:Name="Q2" Classes="tap" Focusable="False" />
+            <Button Grid.Column="2" x:Name="AllBtn" Classes="tap" Focusable="False" Content="화자 ▾" AutomationProperties.Name="전체 화자에서 고르기" />
+            <Button Grid.Column="4" x:Name="NextBtn" Classes="tap" Focusable="False" Content="↵ 다음 줄" AutomationProperties.Name="아래에 다음 줄 만들기" />
+            <Button Grid.Column="5" x:Name="StageBtn" Classes="tap" Focusable="False" Content="연출 →" AutomationProperties.Name="이 줄의 연출로" />
+          </Grid>
+          <Grid x:Name="FormatBar" IsVisible="False" ColumnDefinitions="Auto,Auto,Auto,Auto,Auto,*,Auto" ColumnSpacing="6">
+            <Button x:Name="F1" Classes="tap" Focusable="False" Content="가" FontWeight="Bold" AutomationProperties.Name="굵게" />
+            <Button Grid.Column="1" x:Name="F2" Classes="tap" Focusable="False" Content="가" FontStyle="Italic" AutomationProperties.Name="기울임" />
+            <Button Grid.Column="2" x:Name="F3" Classes="tap" Focusable="False" AutomationProperties.Name="취소선" />
+            <Button Grid.Column="3" x:Name="F4" Classes="tap" Focusable="False" Content="가" Foreground="#C2410C" AutomationProperties.Name="글자색" />
+            <Button Grid.Column="4" x:Name="F5" Classes="tap" Focusable="False" Content="가" Background="#66FFC800" AutomationProperties.Name="바탕색" />
+            <Button Grid.Column="6" x:Name="F6" Classes="tap" Focusable="False" Content="⋯" AutomationProperties.Name="글꼴, 크기, 정렬, 줄 간격" />
+          </Grid>
+        </Grid>
+      </Border>
+    </Grid>
+  </InputPaneAwareDecorator>
+</UserControl>

@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- 폰과 태블릿의 화면. Android용 껍데기(Km.Android)와 PC용 껍데기(Km.Desktop)가 같이 쓴다. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Km.Ui</RootNamespace>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <!-- 판 번호는 CI가 넣는다 (-p:InformationalVersion=...). 손으로 지으면 개발판이다. -->
+    <Version>0.0.0</Version>
+    <InformationalVersion>개발판</InformationalVersion>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <AvaloniaResource Include="Assets\**" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia" />
+    <PackageReference Include="Avalonia.Themes.Fluent2" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Km.Tests" />
+  </ItemGroup>
+</Project>

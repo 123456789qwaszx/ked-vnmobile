@@ -1,0 +1,48 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Android용 껍데기. 화면은 Km.Ui에 있다. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-android</TargetFramework>
+    <SupportedOSPlatformVersion>24</SupportedOSPlatformVersion>
+    <RootNamespace>Km.Android</RootNamespace>
+    <!-- 시험판의 앱 ID. 스토어에 올리기 전에 다시 본다 (docs/DECISIONS.md D5). -->
+    <ApplicationId>app.ked.vnmobile.dev</ApplicationId>
+    <!-- 판 번호는 CI가 넣는다. 번호가 커져야 폰에서 덮어 깔린다. -->
+    <ApplicationVersion>1</ApplicationVersion>
+    <ApplicationDisplayVersion>0.0.0</ApplicationDisplayVersion>
+    <AndroidPackageFormat>apk</AndroidPackageFormat>
+    <!-- 폰과 태블릿의 칩만 넣는다. 에뮬레이터용(x86 · x64)은 뺐다. -->
+    <RuntimeIdentifiers>android-arm64;android-arm</RuntimeIdentifiers>
+    <AndroidEnableProfiledAot>false</AndroidEnableProfiledAot>
+    <!-- 폰에 그냥 깔아도 돌게 어셈블리를 설치 파일 안에 넣는다. Debug의 기본값은 넣지 않는 것이다. -->
+    <EmbedAssembliesIntoApk>true</EmbedAssembliesIntoApk>
+    <!-- 안 쓰는 코드를 잘라내지 않는다. 들여온 도메인이 잘려서 폰에서만 멈추는 일을 시험 단계에서는 피한다. -->
+    <AndroidLinkMode>None</AndroidLinkMode>
+    <PublishTrimmed>false</PublishTrimmed>
+    <RunAOTCompilation>false</RunAOTCompilation>
+  </PropertyGroup>
+
+  <!-- 시험용 키로 서명한다. 판을 넘겨 덮어 깔리게 하려는 것이다. 공개된 키라 배포용이 아니다 (docs/DECISIONS.md D3). -->
+  <PropertyGroup>
+    <AndroidKeyStore>true</AndroidKeyStore>
+    <AndroidSigningKeyStore>$(MSBuildThisFileDirectory)..\..\signing\ked-test.keystore</AndroidSigningKeyStore>
+    <AndroidSigningKeyAlias>kedtest</AndroidSigningKeyAlias>
+    <AndroidSigningKeyPass>ked-test-only</AndroidSigningKeyPass>
+    <AndroidSigningStorePass>ked-test-only</AndroidSigningStorePass>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <AndroidResource Include="Icon.png">
+      <Link>Resources\drawable\Icon.png</Link>
+    </AndroidResource>
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Android" />
+    <PackageReference Include="Xamarin.AndroidX.Core.SplashScreen" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Km.Ui\Km.Ui.csproj" />
+  </ItemGroup>
+</Project>

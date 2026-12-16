@@ -1,0 +1,87 @@
+# dev에 푸시하면 시험을 돌리고 Android 설치 파일을 지어 릴리스에 올린다.
+# 소유자는 릴리스의 .apk를 폰에서 받아 깐다 (docs/PREP-PLAN.md §2).
+name: android
+
+on:
+  push:
+    branches: [dev]
+    paths-ignore:
+      - 'docs/**'
+      - '**.md'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+  DOTNET_NOLOGO: 1
+  AVALONIA_TELEMETRY_OPTOUT: 1
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.1xx'
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Android 워크로드
+        run: |
+          dotnet workload install android
+          dotnet workload install android
+          dotnet workload list
+
+      - name: Android SDK (플랫폼 36 · 빌드 도구 36.0.0)
+        run: |
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" "platform-tools" "platforms;android-36" "build-tools;36.0.0" > /dev/null
+          ls "$ANDROID_HOME/platforms" "$ANDROID_HOME/build-tools"
+
+      - name: 시험
+        run: dotnet test tests/Km.Tests -c Release
+
+      - name: 설치 파일
+        run: |
+          VERSION="0.1.${{ github.run_number }}"
+          dotnet build src/Km.Android -c Release \
+            -p:AndroidSdkDirectory="$ANDROID_HOME" \
+            -p:ApplicationVersion=${{ github.run_number }} \
+            -p:ApplicationDisplayVersion="$VERSION" \
+            -p:InformationalVersion="$VERSION (${GITHUB_SHA::7})"
+          mkdir -p out
+          cp src/Km.Android/bin/Release/net10.0-android/app.ked.vnmobile.dev-Signed.apk "out/ked-mobile-dev-${{ github.run_number }}.apk"
+          ls -la out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ked-mobile-dev-${{ github.run_number }}
+          path: out/*.apk
+
+      - name: 릴리스
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="dev-${{ github.run_number }}"
+          {
+            echo "시험판 0.1.${{ github.run_number }} · ${GITHUB_SHA::7}"
+            echo
+            echo "폰에서 아래의 .apk를 받아 깐다. 앞의 시험판 위에 덮어 깔린다."
+            echo "시험용 키로 서명한 것이라 다른 사람에게 주는 용도가 아니다."
+            echo
+            echo "이 판에 들어간 것:"
+            git log -1 --pretty=%B
+          } > notes.md
+          gh release create "$TAG" out/*.apk --target "$GITHUB_SHA" --prerelease --title "시험판 $TAG" --notes-file notes.md

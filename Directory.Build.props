@@ -1,0 +1,9 @@
+<Project>
+  <!-- PC 툴과 같은 규칙이다 (ked-story-director의 Directory.Build.props). 들여온 도메인 사본도 이 규칙으로 지어진다. -->
+  <PropertyGroup>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+</Project>

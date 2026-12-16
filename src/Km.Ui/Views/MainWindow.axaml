@@ -1,0 +1,8 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="using:Km.Ui.Views"
+        x:Class="Km.Ui.Views.MainWindow"
+        Width="360" Height="800"
+        Title="KED 모바일 (시험) — PC 창">
+  <views:MainView />
+</Window>
