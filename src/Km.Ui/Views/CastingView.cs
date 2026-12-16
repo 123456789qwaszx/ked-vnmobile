@@ -2,7 +2,6 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
-using Avalonia.Media.Imaging;
 using Kl.Core;
 using Km.Ui.Work;
 using VnHangul = Vn.Authoring.Text.Hangul;
@@ -189,19 +188,7 @@ public sealed class CastingView : UserControl, IChrome, ILeave
     Control? Thumb(CastingOption option)
     {
         if (option.Kind == CastingKind.Music || option.Package is not null) return null;
-        try
-        {
-            using var stream = File.OpenRead(Path.Combine(_project.Folder, option.Path.Replace('/', Path.DirectorySeparatorChar)));
-            if (option.Kind == CastingKind.Background)
-                return new Image { Source = Bitmap.DecodeToHeight(stream, 96), Width = 72, Height = 48, Stretch = Stretch.UniformToFill };
-            // 인물의 그림은 길다. 위쪽(얼굴)만 보인다.
-            var image = new Image { Source = Bitmap.DecodeToWidth(stream, 144), Width = 72, Stretch = Stretch.Uniform, VerticalAlignment = VerticalAlignment.Top };
-            return new Border { Width = 48, Height = 48, ClipToBounds = true, Child = new Panel { Width = 72, Margin = new Thickness(-12, 0, 0, 0), Children = { image } } };
-        }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException or ArgumentException or NotSupportedException)
-        {
-            return null;
-        }
+        return Ui.Thumb(Path.Combine(_project.Folder, option.Path.Replace('/', Path.DirectorySeparatorChar)), portrait: option.Kind == CastingKind.Portrait);
     }
 
     void Choose(string key, CastingOption? option)

@@ -77,6 +77,27 @@ static class Ui
     public static TextBlock Small(string text) => new() { Text = text, Classes = { "small" }, TextWrapping = TextWrapping.Wrap };
     public static TextBlock Bold(string text) => new() { Text = text, FontWeight = FontWeight.Bold, FontSize = 15, TextWrapping = TextWrapping.Wrap };
 
+    /// <summary>
+    /// 그림의 작은 보기. 인물의 그림은 길어서 위쪽(얼굴)만 보인다. 읽지 못하면 null — 없이 간다.
+    /// 그림을 통째로 읽지 않고 작게 줄여 읽는다.
+    /// </summary>
+    public static Control? Thumb(string file, bool portrait, double size = 48)
+    {
+        try
+        {
+            using var stream = System.IO.File.OpenRead(file);
+            if (!portrait)
+                return new Image { Source = Avalonia.Media.Imaging.Bitmap.DecodeToHeight(stream, (int)(size * 2)), Width = size * 1.5, Height = size, Stretch = Stretch.UniformToFill };
+            var wide = size * 1.5;
+            var image = new Image { Source = Avalonia.Media.Imaging.Bitmap.DecodeToWidth(stream, (int)(wide * 2)), Width = wide, Stretch = Stretch.Uniform, VerticalAlignment = VerticalAlignment.Top };
+            return new Border { Width = size, Height = size, ClipToBounds = true, Child = new Panel { Width = wide, Margin = new Thickness(-(wide - size) / 2, 0, 0, 0), Children = { image } } };
+        }
+        catch (Exception e) when (e is System.IO.IOException or UnauthorizedAccessException or InvalidOperationException or ArgumentException or NotSupportedException)
+        {
+            return null;
+        }
+    }
+
     public static Control Placeholder(string title, string body)
     {
         var panel = new StackPanel { Margin = new Thickness(16), Spacing = 8 };

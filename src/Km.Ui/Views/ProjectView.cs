@@ -87,7 +87,7 @@ public sealed class ProjectView : UserControl, IBackAware, ILeave
                 : new StagingListView(this, session, desk, place.Staging, place.Staging.LineId ?? place.LineId),
             ProjectTab.Staging => Problem(),
             ProjectTab.Casting => Story is { } story ? new CastingView(this, Project, story) : Problem(),
-            _ => Ui.Placeholder("재료", "인물 · 그림 · 소리. 화면 검토가 끝난 뒤 짓는다."),
+            _ => new AssetsView(this, Project),
         };
         RefreshTop();
     }
