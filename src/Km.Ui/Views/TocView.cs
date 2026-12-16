@@ -17,20 +17,22 @@ public sealed class TocView : UserControl
     readonly ProjectPlace _place;
     readonly string? _hereLabel;
     readonly (string Chapter, string Episode)? _here;
-    readonly (string Chapter, string Episode) _now;
+    readonly bool _embedded;
+    (string Chapter, string Episode) _now;
     readonly Action<string, string> _pick;
     readonly TextBox _query = new() { PlaceholderText = "이름 찾기 — 자음만 쳐도 된다", FontSize = 16, Margin = new Thickness(12, 10) };
     readonly StackPanel _list = new();
 
     public TocView(MainView? main, StorySession session, ProjectPlace place, (string Chapter, string Episode) now,
-        (string Chapter, string Episode)? here, string? hereLabel, Action<string, string> pick)
+        (string Chapter, string Episode)? here, string? hereLabel, Action<string, string> pick, bool embedded = false)
     {
-        _main = main; _session = session; _place = place; _now = now; _here = here; _hereLabel = hereLabel; _pick = pick;
+        _main = main; _session = session; _place = place; _now = now; _here = here; _hereLabel = hereLabel; _pick = pick; _embedded = embedded;
         var close = Ui.Tap("✕", "목차 닫기");
         close.Name = "TocClose";
         close.Click += (_, _) => _main?.Back();
         var grid = new Grid { RowDefinitions = new RowDefinitions("Auto,Auto,*") };
-        grid.Children.Add(Ui.TopBar(close, Ui.Title("목차", session.Title)));
+        // 넓은 화면에서는 대본 옆에 늘 서 있다 — 닫는 단추가 없다.
+        grid.Children.Add(embedded ? new Border { Padding = new Thickness(12, 10, 12, 0), Child = Ui.Bold("목차") } : Ui.TopBar(close, Ui.Title("목차", session.Title)));
         Grid.SetRow(_query, 1); grid.Children.Add(_query);
         var scroll = new ScrollViewer { Content = _list };
         Grid.SetRow(scroll, 2); grid.Children.Add(scroll);
@@ -44,8 +46,15 @@ public sealed class TocView : UserControl
 
     void Pick(string chapter, string episode)
     {
-        _main?.Back();
+        if (!_embedded) _main?.Back();
         _pick(chapter, episode);
+    }
+
+    /// <summary>옆의 대본이 다른 에피소드로 갔다. 「지금」 표시를 옮긴다.</summary>
+    public void SetNow((string Chapter, string Episode) now)
+    {
+        _now = now;
+        Build();
     }
 
     void Build()

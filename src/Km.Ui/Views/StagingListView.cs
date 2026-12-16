@@ -31,6 +31,13 @@ public sealed class StagingListView : UserControl, IChrome, IBackAware, ILeave
     public string BackName => _episodes ? "줄 목록으로" : "프로젝트 홈으로";
 
     internal string? Episode => _episode;
+
+    /// <summary>옆에서 다른 줄을 열었다. 그 줄이 든 에피소드로 맞추고 표시를 옮긴다.</summary>
+    public void Refresh()
+    {
+        if (_state.LineId is { } line && _desk.EpisodeOf(line) is { } episode) _episode = episode;
+        Build();
+    }
     internal IReadOnlyList<string> ShownLines => [.. _list.Children.OfType<Button>().Select(b => b.Name ?? "").Where(n => n.StartsWith("Line-")).Select(n => n[5..])];
     internal void Search(string text) => _query.Text = text;
 

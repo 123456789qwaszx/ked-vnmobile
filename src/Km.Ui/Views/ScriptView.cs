@@ -137,9 +137,16 @@ public sealed class ScriptView : UserControl, IBackAware, ILeave, IChrome, IPlay
     }
 
     // ── 에피소드를 싣는다 ──
+    /// <summary>지금 보는 에피소드.</summary>
+    public (string Chapter, string Episode) Now => (_chapter, _episode);
+    /// <summary>다른 에피소드로 갔다. 옆에 선 목차가 듣는다.</summary>
+    public event Action? EpisodeChanged;
+
     void Load(string chapter, string episode)
     {
+        var moved = chapter != _chapter || episode != _episode;
         _chapter = chapter; _episode = episode;
+        if (moved) Dispatcher.UIThread.Post(() => EpisodeChanged?.Invoke(), DispatcherPriority.Background);
         _lastFocus = null;
         _building = true;
         _panel.Children.Clear();

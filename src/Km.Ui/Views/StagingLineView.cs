@@ -79,6 +79,7 @@ public sealed class StagingLineView : UserControl, IBackAware, ILeave, IChrome, 
 
     internal LineView? View => _view;
     internal string LineId => _lineId;
+    internal bool FromScript => _fromScript;
     internal CommandAddress? Selected => _selected;
     internal Spot? Spot => _spot;
     internal int Needle => _needle;

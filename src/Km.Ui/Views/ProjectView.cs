@@ -36,7 +36,16 @@ public sealed class ProjectView : UserControl, IBackAware, ILeave
     public string? SessionProblem { get; private set; }
     /// <summary>대본에서 「연출 →」이나 점, 딱지로 넘어올 때의 줄. 연출 화면이 받아 간다.</summary>
     public (string LineId, bool Lost)? StagingTarget { get; set; }
-    internal Control? Body => _body.Content as Control;
+    /// <summary>이 폭부터 두 기둥으로 선다. 그보다 좁으면(폰 · Player와 나눈 태블릿) 화면 하나다.</summary>
+    public const double WideAt = 840;
+    bool _wide;
+    (string LineId, bool FromScript)? _keepLine;
+
+    /// <summary>지금 고치는 화면. 두 기둥이면 오른쪽 것이다.</summary>
+    Control? Active => _body.Content is SplitView split ? split.Primary : _body.Content as Control;
+    internal Control? Body => Active;
+    internal Control? Side => (_body.Content as SplitView)?.Secondary;
+    internal bool Wide => _wide;
 
     public ProjectView(MainView? main, ProjectEntry project, ProjectTab tab)
     {
@@ -73,7 +82,7 @@ public sealed class ProjectView : UserControl, IBackAware, ILeave
 
     public void Show(ProjectTab tab)
     {
-        (_body.Content as ILeave)?.OnLeave();
+        LeaveBody();
         Tab = tab;
         var place = AppState.Place(Project.Id);
         var target = StagingTarget;
@@ -81,10 +90,8 @@ public sealed class ProjectView : UserControl, IBackAware, ILeave
         _body.Content = tab switch
         {
             ProjectTab.Home => Home(),
-            ProjectTab.Script => EnsureSession() is { } session ? new ScriptView(this, session, place) : Problem(),
-            ProjectTab.Staging when EnsureSession() is { } session && Desk is { } desk => target is { } t
-                ? new StagingLineView(this, session, desk, place.Staging, t.LineId, fromScript: true)
-                : new StagingListView(this, session, desk, place.Staging, place.Staging.LineId ?? place.LineId),
+            ProjectTab.Script => EnsureSession() is { } session ? ScriptBody(session, place) : Problem(),
+            ProjectTab.Staging when EnsureSession() is { } session && Desk is { } desk => StagingBody(session, desk, place, target),
             ProjectTab.Staging => Problem(),
             ProjectTab.Casting => Story is { } story ? new CastingView(this, Project, story) : Problem(),
             _ => new AssetsView(this, Project),
@@ -97,10 +104,10 @@ public sealed class ProjectView : UserControl, IBackAware, ILeave
     /// <summary>위 막대와 아래 막대를 다시 짓는다. 화면이 제 제목과 단추를 올린다. 아래 메뉴 자리를 제 것으로 쓰는 화면도 있다.</summary>
     public void RefreshTop()
     {
-        var bottom = (_body.Content as IBottomBar)?.BottomBar;
+        var bottom = (Active as IBottomBar)?.BottomBar;
         if (bottom is null) _bar.Content = Ui.TabBar(Tabs, (int)Tab, i => Show((ProjectTab)i));
         else if (!ReferenceEquals(_bar.Content, bottom)) { _bar.Content = null; Detach(bottom); _bar.Content = bottom; }
-        var chrome = _body.Content as IChrome;
+        var chrome = Active as IChrome;
         var back = Ui.Tap("←", chrome?.BackName ?? (Tab == ProjectTab.Home ? "프로젝트 목록으로" : "프로젝트 홈으로"));
         back.Name = "Back";
         back.Click += (_, _) => Main?.Back();
@@ -133,14 +140,79 @@ public sealed class ProjectView : UserControl, IBackAware, ILeave
     public void OpenStagingLine(string lineId, bool fromScript)
     {
         if (EnsureSession() is not { } session || Desk is not { } desk) return;
-        (_body.Content as ILeave)?.OnLeave();
-        Tab = ProjectTab.Staging;
-        _body.Content = new StagingLineView(this, session, desk, AppState.Place(Project.Id).Staging, lineId, fromScript);
+        var line = new StagingLineView(this, session, desk, AppState.Place(Project.Id).Staging, lineId, fromScript);
+        if (Tab == ProjectTab.Staging && _body.Content is SplitView split)
+        {
+            // 두 기둥이면 오른쪽만 바꾼다. 줄 목록은 그대로 서 있다.
+            (split.Primary as ILeave)?.OnLeave();
+            split.SetPrimary(line);
+            (split.Secondary as StagingListView)?.Refresh();
+        }
+        else
+        {
+            LeaveBody();
+            Tab = ProjectTab.Staging;
+            _body.Content = line;
+        }
         RefreshTop();
     }
 
     /// <summary>한 줄에서 나간다. 대본에서 왔으면 대본의 그 자리로, 줄 목록에서 왔으면 줄 목록으로 (Q1-02 계획 5절).</summary>
-    public void CloseStagingLine(bool toScript) => Show(toScript ? ProjectTab.Script : ProjectTab.Staging);
+    public void CloseStagingLine(bool toScript) =>
+        Show(toScript ? ProjectTab.Script : _body.Content is SplitView ? ProjectTab.Home : ProjectTab.Staging);
+
+    // ── 넓은 화면 ──
+    void LeaveBody()
+    {
+        if (_body.Content is SplitView split)
+        {
+            (split.Primary as ILeave)?.OnLeave();
+            (split.Secondary as ILeave)?.OnLeave();
+        }
+        else (_body.Content as ILeave)?.OnLeave();
+    }
+
+    /// <summary>대본 — 넓으면 왼쪽에 목차를 세운다 (화면 시안 Q1-01 3절).</summary>
+    Control ScriptBody(StorySession session, ProjectPlace place)
+    {
+        var script = new ScriptView(this, session, place);
+        if (!_wide) return script;
+        var toc = new TocView(null, session, place, script.Now, null, null, script.GoEpisode, embedded: true);
+        script.EpisodeChanged += () => toc.SetNow(script.Now);
+        return new SplitView(toc, script);
+    }
+
+    /// <summary>연출 — 넓으면 왼쪽에 줄 목록, 오른쪽에 한 줄을 나란히 둔다 (화면 시안 Q1-00 4절). 좁으면 하나씩이다.</summary>
+    Control StagingBody(StorySession session, StagingDesk desk, ProjectPlace place, (string LineId, bool Lost)? target)
+    {
+        // 폭이 바뀌어 다시 서는 것이면 고치던 줄을 그대로 연다.
+        var keep = _keepLine;
+        _keepLine = null;
+        var fromScript = target is not null || keep?.FromScript == true;
+        if (!_wide)
+            return (target?.LineId ?? keep?.LineId) is { } open
+                ? new StagingLineView(this, session, desk, place.Staging, open, fromScript)
+                : new StagingListView(this, session, desk, place.Staging, place.Staging.LineId ?? place.LineId);
+        var list = new StagingListView(this, session, desk, place.Staging, target?.LineId ?? keep?.LineId ?? place.Staging.LineId ?? place.LineId);
+        var lineId = target?.LineId ?? keep?.LineId ?? place.Staging.LineId ?? (list.Episode is { } episode ? desk.Rows(episode).FirstOrDefault()?.LineId : null);
+        if (lineId is null || desk.Read(lineId) is null) return list;
+        place.Staging.LineId = lineId;
+        return new SplitView(list, new StagingLineView(this, session, desk, place.Staging, lineId, fromScript));
+    }
+
+    protected override void OnSizeChanged(SizeChangedEventArgs e)
+    {
+        base.OnSizeChanged(e);
+        var wide = e.NewSize.Width >= WideAt;
+        if (wide == _wide) return;
+        _wide = wide;
+        // 폭이 바뀌어 기둥의 수가 달라진다. 자리(줄 · 커서 · 바늘 · 고른 것)는 적어 둔 것으로 다시 선다.
+        if (Tab is ProjectTab.Script or ProjectTab.Staging)
+        {
+            if (Tab == ProjectTab.Staging && Active is StagingLineView line) _keepLine = (line.LineId, line.FromScript);
+            Show(Tab);
+        }
+    }
 
     // ── Player ──
     public PlayerLink Player => _player ??= new PlayerLink(Project);
@@ -304,13 +376,14 @@ public sealed class ProjectView : UserControl, IBackAware, ILeave
     public bool HandleBack()
     {
         if (_sheet.IsVisible) { CloseSheet(); return true; }
-        if (_body.Content is IBackAware inner && inner.HandleBack()) { RefreshTop(); return true; }
+        if (Active is IBackAware inner && inner.HandleBack()) { RefreshTop(); return true; }
+        if (Side is IBackAware side && side.HandleBack()) { RefreshTop(); return true; }
         if (Tab == ProjectTab.Home) return false;
         Show(ProjectTab.Home);
         return true;
     }
 
-    public void OnLeave() => (_body.Content as ILeave)?.OnLeave();
+    public void OnLeave() => LeaveBody();
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
