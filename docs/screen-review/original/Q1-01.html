@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KED 모바일 Q1-01 대본 시안</title>
+<meta name="claude:search" content="KED 비주얼 노벨 제작 도구의 모바일 화면 검토 Q1-01 자료다. 폰 세로 화면에서 긴 한글 대사를 쓰고, 화자를 바꾸고, 목차로 다른 장면에 다녀와 쓰던 줄로 돌아오는 과제를 직접 눌러 보는 저충실도 시안이 들어 있다. 줄 편집의 두 방식(글 칸 하나, 줄마다 칸), 목차를 여는 자리, 글 서식 띠, 저장 표시를 비교한다. 와이어프레임, 프로토타입, 화면 설계 검토.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<style>
+/* 설계: Q1-00과 같은 도면 같은 저충실도 시안. 회청색 중성색 위에 뜻이 있는 색 셋(PC 확인 · 모바일 제안 · 모의)만 쓴다. 한 단으로 흐른다. */
+:root{--bg:#f1f3f0;--paper:#fbfcfa;--ink:#1c2326;--muted:#5d696d;--line:#c6cdc9;--chip:#e6eae6;--prop:#2456d6;--pc:#0c7556;--mock:#946200;--warn:#b5431c;--sel:#cfdcff;--sans:"IBM Plex Sans KR",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#131719;--paper:#1b2123;--ink:#e6ebe9;--muted:#98a5a4;--line:#3a454a;--chip:#252d30;--prop:#86aaff;--pc:#5fcfa9;--mock:#e0b354;--warn:#ff9270;--sel:#2c3f73;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#131719;--paper:#1b2123;--ink:#e6ebe9;--muted:#98a5a4;--line:#3a454a;--chip:#252d30;--prop:#86aaff;--pc:#5fcfa9;--mock:#e0b354;--warn:#ff9270;--sel:#2c3f73;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 var(--sans)}
+main{max-width:1080px;margin:0 auto;padding:0 16px 80px;display:flex;flex-direction:column;gap:56px}
+h1,h2,h3{text-wrap:balance;line-height:1.3;margin:0}
+h2{font-size:22px}h3{font-size:16px}
+p{margin:0;max-width:66ch}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--prop);outline-offset:2px}
+.tag{font:500 11px/1 var(--mono);padding:4px 6px;border:1px solid currentColor;border-radius:3px;white-space:nowrap;display:inline-block}
+.tag.pc{color:var(--pc)}.tag.prop{color:var(--prop)}.tag.mock{color:var(--mock)}
+.scroll{overflow-x:auto}
+section{scroll-margin-top:56px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.top nav{max-width:1080px;margin:0 auto;padding:8px 16px;display:flex;gap:4px 14px;flex-wrap:wrap;font:500 13px/1.4 var(--mono)}
+.top a{color:var(--ink);text-decoration:none;padding:4px 0;border-bottom:2px solid transparent}
+.top a:hover{border-color:var(--prop)}
+.head{padding-top:40px;display:flex;flex-direction:column;gap:14px}
+.head h1{font-size:30px;font-weight:700}
+.head .meta{font:13px/1.5 var(--mono);color:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;align-items:center}
+.legend span{display:flex;gap:6px;align-items:center}
+.card{border:1px solid var(--line);background:var(--paper);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.task{border-left:3px solid var(--prop);padding-left:12px}
+</style>
+<div class="top"><nav aria-label="이 문서의 절">
+<a href="#try">1 눌러 보기</a><a href="#states">2 상태 모아 보기</a><a href="#tablet">3 태블릿</a><a href="#compare">4 비교와 추천</a><a href="#pc-check">5 PC 대조</a>
+</nav></div>
+
+<main>
+<header class="head">
+<div class="meta">2026-12-16 · KED 모바일 화면 검토 · 상태: 검토 제안</div>
+<h1>Q1-01 대본 시안</h1>
+<p>폰에서 긴 한글 대사를 쓰고, 화자를 바꾸고, 다른 장면에 다녀와 쓰던 줄로 돌아오는 길을 본다. Q1-00에서 정한 것(대본에 연출 정보 보이기, 아래 메뉴 넷, 「이 줄 연출」)은 그대로 썼다. 저충실도 시안이고 기기에서 돌려 본 결과는 없다.</p>
+<div class="legend">
+<span><b class="tag pc">PC 확인</b> 지금 Story Director에 있는 동작.</span>
+<span><b class="tag prop">제안</b> 모바일용으로 새로 제안하는 것.</span>
+<span><b class="tag mock">모의</b> 시안이 흉내만 내는 것. 저장과 업로드가 여기에 든다.</span>
+</div>
+<div class="card"><b>먼저 깔아 둔 전제 하나</b><span>PC의 [대본]은 카드가 놓인 넓은 판이다. 폰의 대본 화면은 판을 그리지 않고 에피소드 하나의 글만 보인다. 에피소드 사이는 목차로 다닌다. 카드를 잇는 일(선택지, 분기)은 Q1-03에서 본다. <b class="tag prop">제안</b></span></div>
+</header>
+
+<!-- ───────── 1 눌러 보기 ───────── -->
+<style>
+#try .wrap{display:flex;flex-wrap:wrap;gap:24px;margin-top:18px;align-items:flex-start}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.seg{display:inline-flex;border:1.5px solid var(--ink);border-radius:5px;overflow:hidden}
+.seg button{border:0;background:none;padding:8px 14px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper);font-weight:500}
+.btn{border:1.5px solid var(--ink);background:var(--paper);border-radius:5px;padding:8px 12px;cursor:pointer}
+.chk{display:flex;gap:6px;align-items:center;font-size:14px}
+.side{flex:1 1 260px;min-width:0;display:flex;flex-direction:column;gap:12px}
+.card dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px}
+.card dt{color:var(--muted)}.card dd{margin:0;font-variant-numeric:tabular-nums}
+#done{border-color:var(--pc)}
+/* 기기 */
+.dev{width:360px;height:800px;flex:none;border:1.5px solid var(--ink);border-radius:20px;overflow:hidden;background:var(--paper);display:flex;flex-direction:column;position:relative;font-size:14px;line-height:1.45}
+.dev.full{position:fixed;inset:0;width:100%;height:100%;z-index:50;border:0;border-radius:0}
+#exitfull{position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:60;display:none;padding:3px 16px;font-size:12px;border-radius:0 0 8px 8px}
+.sb{height:24px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 14px;font:11px var(--mono);color:var(--muted)}
+.ab{min-height:48px;flex:none;display:flex;align-items:center;gap:2px;padding:0 4px;border-bottom:1px solid var(--line)}
+.ab .ttl{flex:1;min-width:0;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;border:0;background:none;padding:4px 6px;border-radius:6px;cursor:pointer;min-height:44px}
+.ab .ttl.plain{cursor:default}
+.ab .sub{display:block;font-weight:400;font-size:11.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis}
+.ib{border:0;background:none;min-width:44px;height:44px;cursor:pointer;border-radius:6px;font-size:15px;flex:none}
+.ib:active,.trow:active,.ab .ttl:active{background:var(--chip)}
+.save{font:11px/1.3 var(--mono);color:var(--mock);padding:0 4px;text-align:right;flex:none;max-width:96px}
+.save.ok{color:var(--pc)}.save.bad{color:var(--warn);font-weight:500}
+.body{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column}
+.nav{flex:none;display:flex;border-top:1px solid var(--line)}
+.nav span{flex:1;text-align:center;padding:9px 0 11px;font-size:12px;color:var(--muted)}
+.nav .on{color:var(--ink);font-weight:700;box-shadow:inset 0 2px 0 var(--ink)}
+.strip{flex:none;display:flex;gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);font-size:13px}
+.strip.ret{background:var(--chip)}
+.strip.bad{border-left:3px solid var(--warn)}
+.strip button{margin-left:auto;flex:none;min-height:40px;border:1.5px solid var(--ink);border-radius:5px;background:var(--paper);padding:0 10px;cursor:pointer}
+.strip[hidden]{display:none}
+.fold{padding:8px 14px 8px 40px;font:11.5px var(--mono);color:var(--muted);border-bottom:1px solid var(--line)}
+.ln{display:grid;grid-template-columns:26px 1fr;gap:0 6px;padding:7px 8px 9px;border-bottom:1px solid var(--line)}
+.ln .n{font:11px/2.6 var(--mono);color:var(--muted);text-align:right}
+.ln.cur{background:var(--chip)}
+.lh{display:flex;align-items:center;gap:6px;min-height:30px}
+.spk{border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:2px 10px;min-height:28px;font-size:12.5px;cursor:pointer}
+.spk.none{color:var(--muted);border-style:dashed}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--muted)}
+.chipw{font:500 11px/1 var(--mono);padding:4px 6px;border-radius:3px;border:1px solid var(--warn);color:var(--warn)}
+.lh .more{margin-left:auto;min-width:40px;height:30px;visibility:hidden}.ln.cur .more{visibility:visible}
+.tx{font-size:16px;line-height:1.5;padding:4px 6px;border-radius:4px;min-height:32px;outline:none;white-space:pre-wrap;word-break:break-word;border:1.5px solid transparent}
+.ln.cur .tx,.tx:focus{border-color:var(--ink);background:var(--paper)}
+.tx:empty::before{content:"대사를 쓴다";color:var(--muted)}
+.ln.del .tx{text-decoration:line-through;color:var(--muted)}
+.lmenu{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.lmenu button,.delnote button{min-height:40px;border:1px solid var(--ink);border-radius:5px;background:var(--paper);padding:0 10px;cursor:pointer;font-size:13px}
+.delnote{font-size:12.5px;color:var(--muted);display:flex;gap:8px;align-items:center;margin-top:4px}
+.selmock{background:var(--sel)}
+.area{flex:none;margin:10px 12px 0;padding:10px;border:1.5px solid var(--ink);border-radius:4px;background:var(--paper);font-size:16px;line-height:1.6;min-height:240px;outline:none;white-space:pre-wrap;word-break:break-word}
+.hint{margin:8px 12px 12px;font-size:12.5px;color:var(--muted)}
+#bot,.bot{flex:none}
+.acc2{display:flex;gap:6px;padding:6px 8px;border-top:1px solid var(--line);background:var(--paper);overflow-x:auto}
+.acc2[hidden]{display:none}
+.barhere .acc2{border:1px solid var(--line);border-radius:6px;margin-top:8px;padding:6px}
+.acc2 button{flex:none;min-height:42px;min-width:42px;border:1.5px solid var(--ink);border-radius:5px;background:var(--paper);cursor:pointer;padding:0 10px;font-size:13px}
+.acc2 .q{border-radius:21px;border-width:1px}
+.acc2 .pri{background:var(--ink);color:var(--paper);font-weight:500}
+.acc2 .sp{flex:1;min-width:4px}
+.kb{height:216px;background:var(--chip);border-top:1px solid var(--line);padding:8px 4px;display:none;flex-direction:column;gap:6px}
+.kbon .kb{display:flex}.kbon .nav{display:none}
+.dev.coarse .kb{display:none!important}
+.kb div{display:flex;gap:4px;justify-content:center;flex:1}
+.kb i{flex:1;max-width:32px;border:1px solid var(--line);border-radius:4px;background:var(--paper);font-style:normal;display:flex;align-items:center;justify-content:center;font-size:14px}
+.kb .wide{max-width:none;flex:5}
+.find{flex:none;margin:10px 12px;display:flex}
+.find input{flex:1;min-width:0;min-height:44px;border:1.5px solid var(--ink);border-radius:5px;background:var(--paper);padding:0 12px;font-size:16px}
+.trow{display:flex;align-items:center;width:100%;min-height:46px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;cursor:pointer;padding:0 12px 0 0;gap:4px}
+.trow .fd{width:44px;height:44px;border:0;background:none;cursor:pointer;flex:none;font-size:12px;color:var(--muted)}
+.trow .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.trow.ch .nm{font-weight:700}
+.trow .mk{font:11px var(--mono);color:var(--muted);flex:none}
+.trow.here .nm{font-weight:700}
+.trow.pin{background:var(--chip)}
+.toast{position:absolute;left:12px;right:12px;bottom:66px;z-index:5;background:var(--ink);color:var(--paper);border-radius:6px;padding:10px 12px;font-size:13px;display:flex;gap:10px;align-items:center}
+.toast button{margin-left:auto;border:1px solid var(--paper);background:none;color:var(--paper);border-radius:4px;min-height:36px;padding:0 10px;cursor:pointer;flex:none}
+</style>
+<section id="try">
+<h2>1. 눌러 보기</h2>
+<p style="margin-top:8px">폰 세로 360×800 크기다. 폰으로 보고 있다면 「화면 가득 보기」를 누른다. 대사 칸은 진짜 입력 칸이라 한글 키보드가 뜨고, 글자를 길게 눌러 고르면 서식 띠가 나온다.</p>
+<div class="card task" style="margin-top:14px"><b>과제</b><span>「막차」의 끝에 유나의 긴 대사 한 줄을 새로 쓴다(스무 자 넘게). 다 쓴 뒤 그 줄의 화자를 도현으로 바꾼다. 목차로 「편의점 › 계산대」에 다녀와서 쓰던 줄로 돌아온다.</span></div>
+<div class="ctl">
+<div class="seg" role="group" aria-label="줄 편집 방식"><button id="vRow" aria-pressed="true">나 줄마다 칸</button><button id="vArea" aria-pressed="false">가 글 칸 하나</button></div>
+<label class="chk"><input type="checkbox" id="fail"> 기기 저장 실패를 한 번 재현</label>
+<label class="chk"><input type="checkbox" id="off"> 오프라인</label>
+</div>
+<div class="ctl">
+<button class="btn" id="sysback">◁ 기기의 뒤로</button>
+<button class="btn" id="reset">처음부터</button>
+<button class="btn" id="gofull">화면 가득 보기</button>
+</div>
+<div class="wrap">
+<div class="dev" id="dev" aria-label="폰 시안"></div>
+<div class="side">
+<div class="card"><h3>지금</h3><dl>
+<dt>화면</dt><dd id="s-state"></dd>
+<dt>누른 횟수</dt><dd id="s-taps"></dd>
+<dt>쓰던 줄</dt><dd id="s-focus"></dd>
+<dt>저장</dt><dd id="s-save"></dd>
+</dl></div>
+<div class="card" id="done" hidden><b>과제를 끝냈다</b><span id="done-t"></span></div>
+<div class="card"><h3>이 시안이 흉내 내는 것 <b class="tag mock">모의</b></h3>
+<span style="font-size:14px">저장과 업로드는 글자만 바뀐다. 멈춘 뒤 0.9초에 기기에 저장한 것으로 치고, 2초쯤 뒤에 올라간 것으로 친다. 서식 띠는 실제 앱에서 키보드 바로 위에 붙는다. 이 시안은 폰에서 그 자리를 잡지 못해 쓰는 줄 바로 아래에 붙였다. 되돌리기, 재생, 「이 줄 연출」은 자리만 있다.</span></div>
+</div>
+</div>
+<button class="btn" id="exitfull">닫기</button>
+</section>
+
+<!-- ───────── 2 상태 ───────── -->
+<style>
+#gal{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;padding:14px 2px 18px;margin-top:8px}
+#gal figure{margin:0;scroll-snap-align:start;display:flex;flex-direction:column;gap:8px;flex:none}
+#gal figcaption{width:360px;font-size:13px}
+#gal figcaption b{display:block;font-size:14px}
+#gal .dev{pointer-events:none}
+</style>
+<section id="states">
+<h2>2. 상태 모아 보기</h2>
+<p style="margin-top:8px">같은 에피소드를 실제 크기로 나란히 놓았다. 옆으로 넘겨 본다.</p>
+<div class="ctl"><button class="btn" id="g-prev">← 앞</button><button class="btn" id="g-next">다음 →</button></div>
+<div id="gal" tabindex="0" aria-label="상태별 시안"></div>
+</section>
+
+<!-- ───────── 3 태블릿 ───────── -->
+<style>
+#tabwrap{margin-top:14px;border:1.5px solid var(--ink);border-radius:14px;overflow:hidden;background:var(--paper)}
+#tab{width:1280px;height:800px;display:flex;transform-origin:0 0;font-size:14px;line-height:1.45}
+#tab .ed{display:flex;flex-direction:column;min-width:0;flex:none}
+#tab .cols{flex:1;min-height:0;display:flex}
+#tab .col{border-right:1px solid var(--line);overflow:hidden;flex:none;display:flex;flex-direction:column}
+#tab .main{flex:1;min-width:0;overflow:hidden;display:flex;flex-direction:column}
+#tab .pp{flex:1;min-width:0;border-left:3px solid var(--ink);display:flex;align-items:center;justify-content:center;text-align:center;font:12px/1.7 var(--mono);color:#aab3b0;background:repeating-linear-gradient(135deg,#191d20 0 12px,#14171a 12px 24px)}
+#tab h4{margin:0;padding:10px 12px;font:500 11px var(--mono);color:var(--muted);border-bottom:1px solid var(--line)}
+.rng{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:14px;font-size:14px}
+.rng label{display:flex;gap:8px;align-items:center}
+.rng input{width:220px}
+</style>
+<section id="tablet">
+<h2>3. 태블릿</h2>
+<p style="margin-top:8px">1280×800을 줄여 그렸다. 넓을 때는 PC처럼 왼쪽에 목차, 오른쪽에 화자와 서식을 세운다. Player와 나눠 폭이 줄면 오른쪽 기둥, 목차 순으로 접힌다. <b class="tag prop">제안</b></p>
+<div class="rng"><label>편집 앱의 폭 <input type="range" id="t-w" min="420" max="1280" step="10" value="1280"> <output id="t-wo"></output></label></div>
+<div id="tabwrap"><div id="tab"></div></div>
+</section>
+
+<!-- ───────── 4 비교 ───────── -->
+<style>
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:14px;background:var(--paper)}
+th,td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top}
+th{font-weight:700;background:var(--chip)}
+td:first-child{white-space:nowrap;color:var(--muted)}
+.num{font-variant-numeric:tabular-nums;font-weight:700}
+.rec{margin-top:20px;border:1.5px solid var(--ink);border-radius:6px;background:var(--paper);padding:16px;display:flex;flex-direction:column;gap:10px}
+.qs{margin:8px 0 0;padding-left:22px;display:flex;flex-direction:column;gap:10px;max-width:70ch}
+#compare h3{margin-top:28px}
+</style>
+<section id="compare">
+<h2>4. 비교와 추천</h2>
+
+<h3 style="margin-top:14px">4.1 줄 편집 — 가와 나</h3>
+<p style="margin-top:6px">PC에는 둘 다 있다. 카드의 글 칸이 「가」이고 인스펙터의 줄 표가 「나」다. 폰에서 어느 쪽을 기본으로 둘지가 물음이다.</p>
+<div class="scroll" style="margin-top:12px"><table>
+<thead><tr><th></th><th>가 글 칸 하나</th><th>나 줄마다 칸</th></tr></thead>
+<tbody>
+<tr><td>쓰는 법</td><td>칸 하나에 <code>화자: 대사</code>를 한 줄씩 쓴다. Enter가 줄바꿈이다. PC의 카드 글 칸과 같다.</td><td>줄마다 화자 칩과 대사 칸이 있다. Enter를 누르면 아래에 새 줄이 선다. PC 인스펙터의 줄 표와 같다.</td></tr>
+<tr><td>과제의 누른 횟수</td><td><span class="num">6</span> — 글 칸 · 「유나:」 · (입력) · 이름을 두 번 눌러 고르기 · (도현 입력) · 자리 · 계산대 · 돌아가기. 이름 고르기는 시안의 계수기가 세지 않는다.</td><td><span class="num">7</span> — 마지막 줄 · 다음 줄 · 유나 · (입력) · 도현 · 자리 · 계산대 · 돌아가기</td></tr>
+<tr><td>화자 바꾸기</td><td>이름 글자를 골라 다시 친다. 오타가 나면 다른 화자가 된다.</td><td>띠에서 한 번, 또는 칩을 눌러 목록에서 고른다. 오타가 없다.</td></tr>
+<tr><td>줄에 붙는 표시</td><td>연출 점, 「다시 볼 것」 딱지, 「이 줄 연출」을 붙일 자리가 없다. 넣으려면 글 옆 여백에 줄 높이를 맞춰 그려야 한다.</td><td>줄마다 제자리가 있다. Q1-00에서 정한 것이 그대로 선다.</td></tr>
+<tr><td>줄 지우기</td><td>글자를 지우면 줄이 사라진다. 그 줄의 연출이 보관소로 가는 일이 조용히 일어난다.</td><td>「삭제」를 누르면 취소선으로 남고 되살릴 수 있다. PC 인스펙터의 「칸을 나오면 지워짐」과 같다.</td></tr>
+<tr><td>긴 글과 붙여넣기</td><td>가장 빠르다. 여러 줄을 한 번에 붙인다. 줄을 넘나들며 글자를 고른다.</td><td>Enter마다 칸이 바뀐다. 여러 줄을 붙이면 줄바꿈마다 나눠 넣어야 한다. 서식 범위는 한 줄 안이다.</td></tr>
+<tr><td>한글 입력의 위험</td><td>입력 칸이 하나다. PC에서 이미 쓰는 방식이다.</td><td>Enter 때 입력 칸이 바뀐다. 키보드가 깜빡이거나 조합 중인 글자가 끊길 수 있다. 실기에서 봐야 한다.</td></tr>
+</tbody></table></div>
+<div class="rec">
+<h3 style="margin:0">추천: 나 줄마다 칸. 조건은 한글 입력 실기 하나</h3>
+<p>누른 횟수는 비슷하다. 가르는 것은 줄에 붙는 표시다. Q1-00에서 대본에 연출 정보를 보이고 고른 줄에서 연출로 가기로 정했다. 그 결정은 줄마다 자리가 있어야 선다.</p>
+<p>줄 지우기도 같은 쪽을 가리킨다. 폰에서는 연출이 붙은 줄을 글자 몇 개 지우다 없애기 쉽다. 「나」는 지운 줄이 눈에 보이고 되살릴 수 있다.</p>
+<p>조건은 실기다. Avalonia의 Android에서 Enter로 다음 줄에 넘어갈 때 키보드가 내려갔다 올라오거나 조합 중인 글자가 끊기면 「나」는 쓸 수 없다. 그때는 「가」에 줄 옆 여백 표시를 그리는 쪽으로 간다.</p>
+<p>「가」의 빠른 붙여넣기는 「나」에 가져온다. 여러 줄을 붙이면 줄바꿈마다 줄로 나눠 넣는다.</p>
+</div>
+
+<h3>4.2 목차를 여는 자리</h3>
+<div class="scroll" style="margin-top:12px"><table>
+<thead><tr><th></th><th>위 막대의 자리를 누른다</th><th>왼쪽에서 밀어 연다</th><th>아래 메뉴에 둔다</th></tr></thead>
+<tbody>
+<tr><td>꼴</td><td>「막차 ▾」를 누르면 목차가 화면 가득 열린다.</td><td>PC처럼 왼쪽 서랍이다.</td><td>다섯째 탭.</td></tr>
+<tr><td>좋은 점</td><td>지금 어디인지 적힌 자리가 곧 옮기는 자리다. 폭 360을 다 쓴다.</td><td>PC와 자리가 같다.</td><td>늘 보인다.</td></tr>
+<tr><td>걸리는 점</td><td>목차를 보는 동안 대본이 안 보인다.</td><td>Android는 화면 왼쪽 끝을 미는 동작이 뒤로 가기다. 서랍과 겹친다.</td><td>Q1-00에서 아래 메뉴를 넷으로 정했다.</td></tr>
+</tbody></table></div>
+<div class="rec">
+<h3 style="margin:0">추천: 위 막대의 자리를 누르면 화면 가득 목차</h3>
+<p>맨 위에 「쓰던 곳」을 한 줄 고정한다. 다른 에피소드로 가면 그 화면 위에 「쓰던 곳으로」 띠가 서고, 기기의 뒤로 가기도 같은 줄로 데려간다. 돌아오면 커서가 있던 줄이 그대로 골라져 있다.</p>
+<p>찾기 칸은 PC와 같이 자음만 쳐도 찾는다. 접어 둔 것은 그대로 남는다. 펴고 접는 단추와 이름을 따로 누르게 한 것도 PC와 같다.</p>
+<p>에피소드를 더하고, 이름을 고치고, 다른 장면으로 옮기는 일은 이 시안에 없다. PC에서는 우클릭과 끌기다. 폰에서 길게 누르기로 옮길지는 Q1-03에서 구성과 함께 본다.</p>
+</div>
+
+<h3>4.3 글 서식 띠</h3>
+<p style="margin-top:6px">글자를 고르면 화자 띠가 서식 띠로 바뀐다. 굵게 · 기울임 · 취소선 · 글자색 · 바탕색이 띠에 있고, 글꼴 · 크기 · 정렬 · 줄 간격은 「⋯」 안에 둔다. 정렬과 줄 간격은 PC에서 카드 하나에 하나라 글자 고르기와 상관이 없다. 서식은 작가끼리 보는 표시이고 게임에는 나가지 않는다는 점은 PC 그대로다. <b class="tag prop">제안</b></p>
+<p style="margin-top:8px">폰에서 글자를 고르면 기기의 복사 · 붙여넣기 풍선도 같이 뜬다. 띠와 풍선이 서로 가리는지는 시안을 폰에서 눌러 보면 보인다.</p>
+
+<h3>4.4 저장 표시</h3>
+<div class="scroll" style="margin-top:12px"><table>
+<thead><tr><th>표시</th><th>뜻</th><th>쓰는 사람이 할 일</th></tr></thead>
+<tbody>
+<tr><td>쓰는 중</td><td>아직 기기에 쓰지 않았다.</td><td>없다.</td></tr>
+<tr><td>기기에 저장됨 · 대기 n</td><td>기기에는 있다. 서버에는 아직이다.</td><td>없다. 연결되면 올라간다.</td></tr>
+<tr><td>오프라인 · 대기 n</td><td>기기에는 있다. 연결이 없다.</td><td>없다.</td></tr>
+<tr><td>서버와 같다</td><td>다 올라갔다.</td><td>없다.</td></tr>
+<tr><td>저장 못 함</td><td>기기에 쓰지 못했다. 쓴 글은 화면에만 있다.</td><td>띠의 까닭을 읽고 「다시 시도」.</td></tr>
+</tbody></table></div>
+<p style="margin-top:10px">PC는 Ctrl+S와 10분 자동 저장이다. 폰에는 저장 단추를 두지 않고, 쓰다가 멈추거나 칸을 떠나거나 앱이 뒤로 갈 때 기기에 저장하는 것으로 그렸다. 연출이 붙은 이야기는 저장할 때마다 대사와 연출을 합치는 것까지 PC와 같다. <b class="tag prop">제안</b></p>
+
+<h3>결정해 주실 것</h3>
+<ol class="qs">
+<li><b>줄 편집을 「나」(줄마다 칸)로 둘까요?</b> 한글 입력 실기에서 줄 사이 이동이 깨지면 「가」로 돌아간다는 조건을 답니다.</li>
+<li><b>목차를 위 막대의 자리 표시에서 화면 가득 여는 것으로 둘까요?</b></li>
+<li><b>폰에는 저장 단추를 두지 않고 멈추면 기기에 저장하는 것으로 둘까요?</b> PC와 다른 점입니다.</li>
+</ol>
+</section>
+
+<!-- ───────── 5 PC 대조 ───────── -->
+<section id="pc-check">
+<h2>5. PC에서 확인한 것과 모바일 제안</h2>
+<p style="margin-top:8px">읽은 판은 Story Director 4988917의 작가 가이드(docs/writer-guide.md)와 README다.</p>
+<div class="scroll" style="margin-top:14px"><table>
+<thead><tr><th>일</th><th>PC 확인</th><th>모바일 제안</th></tr></thead>
+<tbody>
+<tr><td>쓸 자리 찾기</td><td>왼쪽 하이어아키에서 챕터 → 장면 → 에피소드. 이름 왼쪽의 ▶ ▼로 펴고 접는다. 접어 둔 것은 껐다 켜도 남는다. 찾기 칸은 자음만 쳐도 찾는다. ⌂는 장면이 시작하는 에피소드다. <small>(§2-1)</small></td><td>위 막대의 자리를 눌러 화면 가득 연다. 나머지는 같다. 「쓰던 곳」 한 줄을 더했다.</td></tr>
+<tr><td>글 쓰기</td><td>카드 글 칸에 <code>화자: 대사</code>를 한 줄씩. 화자를 빼면 지문이다. 누를 단추가 없고, 멈추거나 칸을 떠나면 들어간다. 맨 아래에 늘 빈 줄 하나가 있다. <small>(§2-2)</small></td><td>줄마다 화자 칩과 대사 칸. 화자가 없으면 「지문」으로 적는다.</td></tr>
+<tr><td>줄 표</td><td>인스펙터에 # · 화자 · 대사 표. 대사 칸에서 Enter면 바로 아래에 새 줄이 서고 화자 칸에서 쓴다. 줄 우클릭으로 「아래에 줄 추가」 · 「삭제」. <small>(§2-2, §3)</small></td><td>Enter 또는 띠의 「다음 줄」. 줄의 「⋯」에 같은 둘.</td></tr>
+<tr><td>화자 고르기</td><td>화자 칸에 첫 글자나 자음만 쳐도 등록한 이름에서 후보가 뜬다. 목록에 없는 이름을 써도 되고, 「대본에만 있는 이름」으로 모인다. <small>(§2-2, 「화자 · 조건 이름」)</small></td><td>띠에 최근 화자 둘과 지문. 칩을 누르면 목록과 찾기 칸. 없는 이름은 「그대로 쓰기」.</td></tr>
+<tr><td>지운 줄</td><td>칸을 떠날 때 지워진다. 그때까지 인스펙터에 취소선과 「칸을 나오면 지워짐」으로 보인다. <small>(§2-2)</small></td><td>같다. 「되살리기」 단추를 붙였다.</td></tr>
+<tr><td>글 서식</td><td>글자를 고르고 위쪽 도구로 글꼴 · 크기 · 굵게 · 기울임 · 취소선 · 글자색 · 바탕색 · 정렬 · 줄 간격. 게임에는 나가지 않는다. 화자 이름에는 입히지 않는다. 정렬과 줄 간격은 카드 하나에 하나다. <small>(§2-2 「글 서식」)</small></td><td>고르면 띠가 바뀐다. 다섯은 띠에, 넷은 「⋯」에.</td></tr>
+<tr><td>저장</td><td>Ctrl+S. 조합 중인 글자까지 확정해 저장한다. 바뀐 것이 있으면 10분마다 자동 저장. 다른 곳이 바꾼 파일은 자동 저장이 덮지 않는다. <small>(§2-5, MainWindow.axaml.cs)</small></td><td>단추 없이 멈추면 저장. 상태를 위 막대에 늘 보인다.</td></tr>
+<tr><td>되돌리기</td><td>Ctrl+Z · Ctrl+Y가 프로젝트 전체에 듣는다. 글 칸 안에서도 같다. <small>(§2-5)</small></td><td>위 막대의 ↶. 시안에서는 자리만 있다.</td></tr>
+<tr><td>재생</td><td>F6이 저장하고 고른 줄을 Player에서 튼다. <small>(§2-6)</small></td><td>위 막대의 ▶. Q1-00의 「이 줄부터」와 같은 일이다.</td></tr>
+</tbody></table></div>
+<p style="margin-top:14px">이 회차에서 다루지 않은 것: 카드가 놓인 판과 선택지 잇기, 분기 카드, 장면 메모와 그룹, 에피소드 더하기와 옮기기, 화자 등록과 이름 색, 조건. Q1-03에서 구성과 함께 본다.</p>
+</section>
+</main>
+
+<script>
+(function(){
+"use strict";
+var CHO="ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
+function cho(s){var o="";for(var i=0;i<s.length;i++){var c=s.charCodeAt(i)-0xAC00;o+=(c>=0&&c<11172)?CHO[Math.floor(c/588)]:s[i];}return o;}
+function hit(name,q){q=q.trim();return !q||name.indexOf(q)>=0||cho(name).indexOf(q)>=0;}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function plain(h){var d=document.createElement("div");d.innerHTML=h;return d.textContent;}
+var SPEAKERS=["유나","도현","버스 기사"];
+function seed(){return{
+ makcha:{title:"막차",path:"1장 › 정류장",first:9,before:8,lines:[
+  {id:"m9",sp:"",h:"막차 전광판이 3분을 가리킨다."},{id:"m10",sp:"도현",h:"이번 거 놓치면 첫차까지 기다려야 해.",st:1},
+  {id:"m11",sp:"유나",h:"…알아."},{id:"m12",sp:"유나",h:"잠깐, 내 말 좀 들어 봐.",st:1,mark:"다시 볼 것 · 박자"},
+  {id:"m13",sp:"도현",h:"유나야, 버스 온다."},{id:"m14",sp:"유나",h:"한 번만. 한 번만 들어 줘.",st:1}]},
+ counter:{title:"계산대",path:"1장 › 편의점",first:1,before:0,lines:[
+  {id:"c1",sp:"",h:"편의점의 형광등이 한 번 깜빡인다."},{id:"c2",sp:"도현",h:"우산 하나요."},{id:"c3",sp:"",h:"계산대 너머로 빗소리가 커진다."}]},
+ bench:{title:"벤치",path:"1장 › 정류장",first:1,before:0,lines:[{id:"b1",sp:"",h:"정류장 벤치는 아직 따뜻하다."}]},
+ umbrella:{title:"우산",path:"1장 › 편의점",first:1,before:0,lines:[{id:"u1",sp:"유나",h:"같이 쓰자."}]},
+ roof:{title:"우산 하나",path:"2장 › 옥상",first:1,before:0,lines:[{id:"r1",sp:"",h:"비가 그치지 않는다."}]}};}
+function tree(){return[
+ {t:"ch",k:"ch1",name:"1장 여름방학의 끝",open:true,kids:[
+  {t:"sc",k:"sc1",name:"정류장",open:true,kids:[{t:"ep",id:"bench",name:"벤치",home:1},{t:"ep",id:"makcha",name:"막차"}]},
+  {t:"sc",k:"sc2",name:"편의점",open:true,kids:[{t:"ep",id:"counter",name:"계산대",home:1},{t:"ep",id:"umbrella",name:"우산"}]}]},
+ {t:"ch",k:"ch2",name:"2장 비 오는 옥상",open:false,kids:[{t:"sc",k:"sc3",name:"옥상",open:true,kids:[{t:"ep",id:"roof",name:"우산 하나",home:1}]}]}];}
+function fresh(v){return{eps:seed(),tree:tree(),ep:"makcha",focus:null,variant:v||"row",screen:"script",kb:false,menu:null,spFor:null,
+ save:{mode:"synced",n:0},ret:null,visited:{},taps:0,toast:null,q:"",area:{},seq:0,bar:"spk"};}
+var S=fresh(),dev=document.getElementById("dev"),coarse=window.matchMedia&&matchMedia("(pointer:coarse)").matches;
+if(coarse)dev.classList.add("coarse");
+var failBox=document.getElementById("fail"),offBox=document.getElementById("off"),t1,t2;
+function ep(s){return s.eps[s.ep];}
+function line(s,id){for(var k in s.eps){var L=s.eps[k].lines;for(var i=0;i<L.length;i++)if(L[i].id===id)return L[i];}return null;}
+function num(s,id){var e=ep(s);for(var i=0;i<e.lines.length;i++)if(e.lines[i].id===id)return e.first+i;return 0;}
+function where(s,r){r=r||{ep:s.ep,focus:s.focus};var e=s.eps[r.ep],n=0;for(var i=0;i<e.lines.length;i++)if(e.lines[i].id===r.focus)n=e.first+i;return e.title+(n?" · "+n+"번째 줄":"");}
+
+function saveText(s){var m=s.save.mode;return m==="typing"?"쓰는 중":m==="failed"?"저장 못 함":m==="synced"?"서버와 같다":(offBox&&offBox.checked?"오프라인":"기기에 저장됨")+" · 대기 "+s.save.n;}
+function saveCls(s){return "save"+(s.save.mode==="synced"?" ok":s.save.mode==="failed"?" bad":"");}
+function kbHtml(){var r=["ㅂㅈㄷㄱㅅㅛㅕㅑㅐㅔ","ㅁㄴㅇㄹㅎㅗㅓㅏㅣ","ㅋㅌㅊㅍㅠㅜㅡ"],h='<div class="kb" aria-hidden="true">';r.forEach(function(x){h+="<div>"+x.split("").map(function(c){return"<i>"+c+"</i>";}).join("")+"</div>";});return h+'<div><i>한/영</i><i class="wide">모의 키보드</i><i>⏎</i></div></div>';}
+function barHtml(s,mode){
+ if(mode==="fmt")return '<button class="keep" data-act="fmt" data-cmd="bold" aria-label="굵게"><b>가</b></button><button class="keep" data-act="fmt" data-cmd="italic" aria-label="기울임"><i>가</i></button><button class="keep" data-act="fmt" data-cmd="strikeThrough" aria-label="취소선"><s>가</s></button><button class="keep" data-act="fmt" data-cmd="foreColor" data-val="#c2410c" aria-label="글자색" style="color:#c2410c">가</button><button class="keep" data-act="fmt" data-cmd="hiliteColor" data-val="rgba(255,200,0,.4)" aria-label="바탕색"><span style="background:rgba(255,200,0,.4);padding:0 3px">가</span></button><span class="sp"></span><button class="keep" data-act="fmtmore" aria-label="글꼴, 크기, 정렬, 줄 간격">⋯</button>';
+ var h="";
+ if(s.variant==="row")h+=["유나","도현"].map(function(n){return '<button class="keep q" data-act="quick" data-sp="'+n+'">'+n+'</button>';}).join("")+'<button class="keep q" data-act="quick" data-sp="">지문</button><span class="sp"></span><button class="keep" data-act="newline">↵ 다음 줄</button>';
+ else h+=["유나","도현"].map(function(n){return '<button class="keep q" data-act="ins" data-sp="'+n+'">'+n+':</button>';}).join("")+'<span class="sp"></span>';
+ return h+'<button class="keep pri" data-act="tostaging">이 줄 연출 →</button>';}
+
+function rowHtml(s,L,i,o){var e=ep(s),cur=s.focus===L.id,h='<div class="ln'+(cur?" cur":"")+(L.del?" del":"")+'" data-id="'+L.id+'"><span class="n">'+(e.first+i)+'</span><div>'+
+ '<div class="lh"><button class="spk'+(L.sp?"":" none")+'" data-act="speaker" data-id="'+L.id+'">'+(L.sp?esc(L.sp):"지문")+' ▾</button>'+(L.st?'<span class="dot" title="연출이 붙은 줄"></span>':"")+(L.mark?'<span class="chipw">'+L.mark+'</span>':"")+
+ '<button class="ib more" data-act="more" data-id="'+L.id+'" aria-label="이 줄의 메뉴">⋯</button></div>'+
+ '<div class="tx" contenteditable="'+(o.still?"false":"true")+'" spellcheck="false" data-id="'+L.id+'">'+L.h+'</div>';
+ if(s.menu===L.id)h+='<div class="lmenu"><button data-act="addbelow" data-id="'+L.id+'">아래에 줄 추가</button><button data-act="del" data-id="'+L.id+'">삭제</button></div>';
+ if(L.del)h+='<div class="delnote">이 화면을 나가면 지워진다<button data-act="undel" data-id="'+L.id+'">되살리기</button></div>';
+ return h+'<div class="barhere"></div></div></div>';}
+function areaInit(s){return ep(s).lines.map(function(L){return "<div>"+(L.sp?esc(L.sp)+": ":"")+L.h+"</div>";}).join("");}
+
+function scriptScreen(s,o){o=o||{};var e=ep(s),kb=o.kb!=null?o.kb:s.kb,h='<div class="sb"><span>9:41</span><span>모의 기기</span></div>'+
+ '<div class="ab"><button class="ib" data-act="home" aria-label="프로젝트 홈으로">←</button><button class="ttl" data-act="toc">'+esc(e.title)+' ▾<span class="sub">여름의 끝 · '+e.path+'</span></button>'+
+ '<span class="'+saveCls(s)+'" id="savechip">'+saveText(s)+'</span><button class="ib" data-act="undo" aria-label="되돌리기">↶</button><button class="ib" data-act="playline" aria-label="이 줄부터 재생">▶</button></div>';
+ if(s.ret&&s.ret.ep!==s.ep)h+='<div class="strip ret"><span>쓰던 곳 — '+esc(where(s,s.ret))+'</span><button data-act="ret">↩ 돌아가기</button></div>';
+ h+='<div class="strip bad" id="failstrip"'+(s.save.mode==="failed"?"":" hidden")+'><span>기기에 저장하지 못했다. 저장 공간이 모자란다. 쓴 글은 화면에 그대로 있다.</span><button data-act="retry">다시 시도</button></div>';
+ h+='<div class="body">';
+ if(s.variant==="row"){if(e.before)h+='<div class="fold">⋯ 앞의 '+e.before+'줄</div>';h+=e.lines.map(function(L,i){return rowHtml(s,L,i,o);}).join("");}
+ else h+='<div class="area" contenteditable="'+(o.still?"false":"true")+'" spellcheck="false">'+(s.area[s.ep]||areaInit(s))+'</div><div class="barhere" style="margin:0 12px"></div><div class="hint">칸 하나에 <b>화자: 대사</b>를 한 줄씩 쓴다. 연출 점과 「다시 볼 것」 딱지를 줄 옆에 붙일 자리가 없다.</div>';
+ h+='</div><div id="bot" class="bot'+(kb?" kbon":"")+'"><div class="acc2" id="bar"'+(kb?"":" hidden")+'>'+barHtml(s,o.bar||s.bar)+'</div>'+kbHtml()+'<div class="nav"><span class="on">대본</span><span>연출</span><span>배정</span><span>재료</span></div></div>';
+ return h;}
+
+function tocScreen(s){var q=s.q,h='<div class="sb"><span>9:41</span><span>모의 기기</span></div><div class="ab"><button class="ib" data-act="closetoc" aria-label="목차 닫기">✕</button><span class="ttl plain">목차<span class="sub">여름의 끝</span></span></div>'+
+ '<div class="find"><input id="q" type="search" placeholder="이름 찾기 — 자음만 쳐도 된다" value="'+esc(q)+'" aria-label="목차에서 찾기"></div><div class="body" id="toclist">'+tocList(s)+'</div>';return h;}
+function tocList(s){var q=s.q,h="",here=s.ret||{ep:s.ep,focus:s.focus};
+ if(!q)h+='<button class="trow pin" data-act="goep" data-id="'+here.ep+'"><span class="fd">↩</span><span class="nm">쓰던 곳 — '+esc(where(s,here))+'</span></button>';
+ s.tree.forEach(function(ch){var scs=ch.kids.map(function(sc){var eps=sc.kids.filter(function(e){return hit(e.name,q);});return{sc:sc,eps:eps,show:q?(eps.length||hit(sc.name,q)):true};}).filter(function(x){return x.show;});
+  if(q&&!scs.length&&!hit(ch.name,q))return;var open=q?true:ch.open;
+  h+='<div class="trow ch"><button class="fd" data-act="fold" data-k="'+ch.k+'" aria-label="'+(open?"접기":"펴기")+'">'+(open?"▼":"▶")+'</button><span class="nm">'+esc(ch.name)+'</span></div>';
+  if(!open)return;
+  scs.forEach(function(x){var so=q?true:x.sc.open;
+   h+='<div class="trow" style="padding-left:18px"><button class="fd" data-act="fold" data-k="'+x.sc.k+'" aria-label="'+(so?"접기":"펴기")+'">'+(so?"▼":"▶")+'</button><span class="nm">'+esc(x.sc.name)+'</span><span class="mk">장면</span></div>';
+   if(!so)return;
+   (q?x.eps:x.sc.kids).forEach(function(e){h+='<button class="trow'+(e.id===s.ep?" here":"")+'" data-act="goep" data-id="'+e.id+'" style="padding-left:62px"><span class="nm">'+(e.home?"⌂ ":"")+esc(e.name)+'</span><span class="mk">'+(e.id===s.ep?"지금":"")+'</span></button>';});});});
+ return h||'<div class="hint">맞는 이름이 없다.</div>';}
+function spScreen(s){return '<div class="sb"><span>9:41</span><span>모의 기기</span></div><div class="ab"><button class="ib" data-act="closesp" aria-label="닫기">✕</button><span class="ttl plain">화자 고르기<span class="sub">'+esc(ep(s).title)+' · '+num(s,s.spFor)+'번째 줄</span></span></div>'+
+ '<div class="find"><input id="q" type="search" placeholder="이름 — 자음만 쳐도 된다" value="'+esc(s.q)+'" aria-label="화자 찾기"></div><div class="body" id="splist">'+spList(s)+'</div>';}
+function spList(s){var q=s.q.trim(),L=line(s,s.spFor),h="";
+ if(!q)h+='<button class="trow" data-act="pick" data-sp="" style="padding-left:14px"><span class="nm" style="color:var(--muted)">지문 — 화자 없음</span><span class="mk">'+(L&&!L.sp?"지금":"")+'</span></button>';
+ var any=false;SPEAKERS.forEach(function(n){if(!hit(n,q))return;any=true;h+='<button class="trow" data-act="pick" data-sp="'+esc(n)+'" style="padding-left:14px"><span class="nm">'+esc(n)+'</span><span class="mk">'+(L&&L.sp===n?"지금":"")+'</span></button>';});
+ if(q&&!any)h+='<button class="trow" data-act="pick" data-sp="'+esc(q)+'" style="padding-left:14px"><span class="nm">「'+esc(q)+'」 그대로 쓰기</span><span class="mk">대본에만 있는 이름</span></button>';
+ return h;}
+function render(s,o){var h=s.screen==="toc"?tocScreen(s):s.screen==="speaker"?spScreen(s):scriptScreen(s,o);
+ if(s.toast)h+='<div class="toast"><span>'+s.toast+'</span><button data-act="untoast">닫기</button></div>';return h;}
+
+/* ── 살아 있는 시안 ── */
+function tx(id){return dev.querySelector('.tx[data-id="'+id+'"]');}
+function caretEnd(el){el.focus();var r=document.createRange();r.selectNodeContents(el);r.collapse(false);var g=getSelection();g.removeAllRanges();g.addRange(r);}
+function placeBar(){var bar=document.getElementById("bar");if(!bar)return;bar.innerHTML=barHtml(S,S.bar);
+ if(coarse){var slot=S.variant==="row"?dev.querySelector(".ln.cur .barhere"):dev.querySelector(".body > .barhere");if(slot&&S.kb){slot.appendChild(bar);bar.hidden=false;}else bar.hidden=true;}
+ else bar.hidden=!S.kb;}
+function chrome(){var bot=document.getElementById("bot");if(bot)bot.classList.toggle("kbon",S.kb);
+ dev.querySelectorAll(".ln").forEach(function(r){r.classList.toggle("cur",r.dataset.id===S.focus);});placeBar();side();}
+function saveChip(){var c=document.getElementById("savechip");if(c){c.textContent=saveText(S);c.className=saveCls(S);}var f=document.getElementById("failstrip");if(f)f.hidden=S.save.mode!=="failed";side();}
+function settle(){if(failBox.checked){failBox.checked=false;S.save.mode="failed";saveChip();return;}
+ S.save.mode="pending";S.save.n++;clearTimeout(t2);if(!offBox.checked)t2=setTimeout(function(){S.save.mode="synced";S.save.n=0;saveChip();},2200);saveChip();}
+function dirty(){S.save.mode="typing";clearTimeout(t1);clearTimeout(t2);t1=setTimeout(settle,900);saveChip();}
+function pull(){dev.querySelectorAll(".tx").forEach(function(el){var L=line(S,el.dataset.id);if(L)L.h=el.innerHTML;});var a=dev.querySelector(".area");if(a)S.area[S.ep]=a.innerHTML;}
+function paint(focusId){dev.innerHTML=render(S);var q=document.getElementById("q");
+ if(S.screen==="script"){if(focusId&&S.variant==="row"){var el=tx(focusId);if(el){S.focus=focusId;S.kb=true;caretEnd(el);}}chrome();}
+ else if(q&&!coarse)q.focus();side();}
+function purge(){for(var k in S.eps)S.eps[k].lines=S.eps[k].lines.filter(function(L){return !L.del;});}
+function addAfter(id){pull();var e=ep(S),i=e.lines.findIndex(function(L){return L.id===id;}),n={id:"n"+(++S.seq),sp:"",h:"",isNew:1};e.lines.splice(i+1,0,n);S.menu=null;dirty();paint(n.id);}
+function go(id){pull();if(id===S.ep){S.screen="script";paint(S.focus);return;}
+ var back=S.ret&&S.ret.ep===id;if(!S.ret)S.ret={ep:S.ep,focus:S.focus};purge();S.ep=id;S.visited[id]=1;S.screen="script";S.menu=null;S.kb=false;
+ if(back){S.focus=S.ret.focus;S.ret=null;paint(S.focus);}else{S.focus=null;paint();}}
+function names(){return S.screen==="toc"?"목차":S.screen==="speaker"?"화자 고르기":"대본 · "+ep(S).title+(S.kb?" · 쓰는 중":"");}
+function isDone(){if(S.ep!=="makcha"||S.ret||!S.visited.counter||S.screen!=="script")return false;
+ if(S.variant==="row"){var L=line(S,S.focus);return !!(L&&L.isNew&&L.sp==="도현"&&plain(L.h).trim().length>=20);}
+ var old=seed().makcha.lines.map(function(L){return (L.sp?L.sp+": ":"")+L.h;});
+ return plain((S.area.makcha||"").replace(/<\/div>/g,"\n")).split("\n").some(function(t){t=t.trim();return /^도현\s*:/.test(t)&&t.replace(/^도현\s*:\s*/,"").length>=20&&old.indexOf(t)<0;});}
+function side(){document.getElementById("s-state").textContent=names()+" · "+(S.variant==="row"?"나":"가");
+ document.getElementById("s-taps").textContent=S.taps+"번";
+ document.getElementById("s-focus").textContent=S.ret?where(S,S.ret)+" (떠나 있다)":(S.focus?where(S):S.variant==="area"?ep(S).title:"고른 줄이 없다");
+ document.getElementById("s-save").textContent=saveText(S);
+ var d=document.getElementById("done"),ok=isDone();d.hidden=!ok;if(ok)document.getElementById("done-t").textContent=S.taps+"번 눌렀다. 글자 입력은 세지 않았다.";}
+var acts={
+ untoast:function(){S.toast=null;paint(S.focus);},
+ home:function(){S.toast="프로젝트 홈으로 나간다. 이 회차의 밖이다.";paint();},
+ undo:function(){S.toast="되돌리기는 PC처럼 프로젝트 전체에 듣는다. 시안에서는 자리만 있다.";paint();},
+ playline:function(){S.toast="고른 줄부터 Player에서 튼다. Q1-00의 「이 줄부터」와 같다.";paint();},
+ tostaging:function(){S.toast="고른 줄의 연출 화면으로 간다. Q1-00 시안에서 본다.";pull();paint();},
+ fmtmore:function(){S.toast="글꼴 · 크기 · 정렬 · 줄 간격이 여기 선다. 정렬과 줄 간격은 에피소드 하나에 하나다.";pull();paint();},
+ toc:function(){pull();S.screen="toc";S.q="";S.kb=false;paint();},
+ closetoc:function(){S.screen="script";paint(S.focus);},
+ fold:function(el){var k=el.dataset.k;S.tree.forEach(function(ch){if(ch.k===k)ch.open=!ch.open;ch.kids.forEach(function(sc){if(sc.k===k)sc.open=!sc.open;});});document.getElementById("toclist").innerHTML=tocList(S);side();},
+ goep:function(el){go(el.dataset.id);},
+ ret:function(){go(S.ret.ep);},
+ speaker:function(el){pull();S.spFor=el.dataset.id;S.focus=el.dataset.id;S.screen="speaker";S.q="";S.kb=false;paint();},
+ closesp:function(){S.screen="script";paint(S.focus);},
+ pick:function(el){var L=line(S,S.spFor);if(L&&L.sp!==el.dataset.sp){L.sp=el.dataset.sp;dirty();}S.screen="script";paint(S.spFor);},
+ quick:function(el){pull();var L=line(S,S.focus);if(L&&L.sp!==el.dataset.sp){L.sp=el.dataset.sp;dirty();}paint(S.focus);},
+ ins:function(el){document.execCommand("insertText",false,el.dataset.sp+": ");pull();dirty();},
+ newline:function(){if(S.focus)addAfter(S.focus);},
+ more:function(el){pull();S.menu=S.menu===el.dataset.id?null:el.dataset.id;paint();chrome();},
+ addbelow:function(el){addAfter(el.dataset.id);},
+ del:function(el){pull();var L=line(S,el.dataset.id);L.del=1;S.menu=null;dirty();paint();},
+ undel:function(el){pull();var L=line(S,el.dataset.id);delete L.del;dirty();paint(el.dataset.id);},
+ fmt:function(el){try{document.execCommand("styleWithCSS",false,true);if(!document.execCommand(el.dataset.cmd,false,el.dataset.val||null)&&el.dataset.cmd==="hiliteColor")document.execCommand("backColor",false,el.dataset.val);}catch(e){}pull();dirty();},
+ retry:function(){S.save.mode="typing";settle();}
+};
+dev.addEventListener("pointerdown",function(e){if(e.target.closest(".keep"))e.preventDefault();});
+dev.addEventListener("mousedown",function(e){if(e.target.closest(".keep"))e.preventDefault();});
+dev.addEventListener("click",function(e){var el=e.target.closest("[data-act]");if(!el)return;S.taps++;if(S.toast&&el.dataset.act!=="untoast")S.toast=null;acts[el.dataset.act](el);side();});
+dev.addEventListener("focusin",function(e){var t=e.target.closest(".tx,.area");if(!t)return;if(t.dataset.id&&S.focus!==t.dataset.id){S.taps++;S.focus=t.dataset.id;if(S.menu){S.menu=null;}}else if(!t.dataset.id&&!S.kb)S.taps++;S.kb=true;chrome();});
+dev.addEventListener("focusout",function(){setTimeout(function(){var a=document.activeElement;if(!(a&&dev.contains(a)&&a.closest(".tx,.area"))&&S.kb){S.kb=false;chrome();}},0);});
+dev.addEventListener("input",function(e){var t=e.target;if(t.id==="q"){S.q=t.value;var l=document.getElementById("toclist"),p=document.getElementById("splist");if(l)l.innerHTML=tocList(S);if(p)p.innerHTML=spList(S);return;}
+ if(t.closest(".tx")){var L=line(S,t.dataset.id);if(L)L.h=t.innerHTML;dirty();}else if(t.closest(".area")){S.area[S.ep]=t.innerHTML;dirty();}});
+dev.addEventListener("beforeinput",function(e){var t=e.target.closest&&e.target.closest(".tx");if(t&&(e.inputType==="insertParagraph"||e.inputType==="insertLineBreak")){e.preventDefault();addAfter(t.dataset.id);}});
+document.addEventListener("selectionchange",function(){var g=getSelection(),n=g.rangeCount?g.anchorNode:null;if(n&&n.nodeType!==1)n=n.parentElement;
+ var m=(n&&dev.contains(n)&&n.closest(".tx,.area")&&!g.isCollapsed)?"fmt":"spk";if(m!==S.bar){S.bar=m;placeBar();}});
+function setV(v){S=fresh(v);document.getElementById("vRow").setAttribute("aria-pressed",v==="row");document.getElementById("vArea").setAttribute("aria-pressed",v==="area");clearTimeout(t1);clearTimeout(t2);paint();}
+document.getElementById("vRow").onclick=function(){setV("row");};document.getElementById("vArea").onclick=function(){setV("area");};
+document.getElementById("reset").onclick=function(){setV(S.variant);};
+document.getElementById("sysback").onclick=function(){S.taps++;if(S.screen!=="script"){S.screen="script";paint(S.focus);}else if(S.ret)go(S.ret.ep);else{S.toast="프로젝트 홈으로 나간다. 이 회차의 밖이다.";paint();}side();};
+offBox.onchange=function(){if(!offBox.checked&&S.save.mode==="pending"){clearTimeout(t2);t2=setTimeout(function(){S.save.mode="synced";S.save.n=0;saveChip();},1200);}saveChip();};
+var ex=document.getElementById("exitfull");
+document.getElementById("gofull").onclick=function(){dev.classList.add("full");ex.style.display="block";};
+ex.onclick=function(){dev.classList.remove("full");ex.style.display="none";};
+paint();
+
+/* ── 상태 모아 보기 ── */
+function mk(f){var s=fresh();s.eps.makcha.lines.push({id:"n1",sp:"도현",h:"미안. 다음 버스는 없어. 그러니까 지금 말해. 듣고 있을게.",isNew:1});s.focus="n1";s.kb=true;s.save={mode:"pending",n:2};if(f)f(s);return s;}
+var shots=[
+ ["① 쓰는 중 · 나","키보드를 띄워도 쓰는 줄, 화자, 저장 상태가 보이는가?",mk(),{kb:true,still:true}],
+ ["② 화자 고르기","자음만 쳐서 찾고, 없는 이름도 쓸 수 있는가?",mk(function(s){s.screen="speaker";s.spFor="n1";s.q="ㄷ";})],
+ ["③ 글자를 골랐을 때","서식 띠가 화자 띠 자리에 서는가? 무엇이 띠 밖에 있는지 아는가?",mk(function(s){line(s,"n1").h='미안. 다음 버스는 없어. 그러니까 <span class="selmock">지금 말해.</span> 듣고 있을게.';}),{kb:true,still:true,bar:"fmt"}],
+ ["④ 목차","지금 어디인지, 쓰던 곳이 어디인지 아는가? 펴고 접는 단추와 이름이 따로 눌리는가?",mk(function(s){s.screen="toc";})],
+ ["⑤ 다른 장면에서","쓰던 곳으로 돌아가는 길이 보이는가?",mk(function(s){s.ret={ep:"makcha",focus:"n1"};s.ep="counter";s.focus=null;s.kb=false;}),{still:true}],
+ ["⑥ 지운 줄","지운 줄이 보이고 되살릴 수 있는가?",mk(function(s){line(s,"m13").del=1;s.focus="m13";s.kb=false;}),{still:true}],
+ ["실패 한 건","기기에 저장하지 못했을 때 쓴 글이 남고 다시 시도할 수 있는가?",mk(function(s){s.save={mode:"failed",n:2};}),{kb:true,still:true}],
+ ["가 글 칸 하나","같은 글을 칸 하나에 쓸 때 줄의 표시가 어디로 가는가?",mk(function(s){s.variant="area";s.focus=null;s.area.makcha=areaInit(s);}),{kb:true,still:true}]];
+var gal=document.getElementById("gal");
+gal.innerHTML=shots.map(function(x){return '<figure><div class="dev" inert>'+render(x[2],x[3]).replace(/ id="[^"]*"/g,"")+'</div><figcaption><b>'+x[0]+'</b>'+x[1]+'</figcaption></figure>';}).join("");
+gal.querySelectorAll("figure").forEach(function(f,i){var o=shots[i][3],b=f.querySelector(".body");if(o&&o.kb&&b)b.scrollTop=b.scrollHeight;});
+function step(d){gal.scrollBy({left:d*380,behavior:"smooth"});}
+document.getElementById("g-prev").onclick=function(){step(-1);};document.getElementById("g-next").onclick=function(){step(1);};
+gal.addEventListener("keydown",function(e){if(e.key==="ArrowRight")step(1);if(e.key==="ArrowLeft")step(-1);});
+
+/* ── 태블릿 ── */
+var tab=document.getElementById("tab"),tw=document.getElementById("t-w"),wrap=document.getElementById("tabwrap");
+function tablet(){var s=mk(function(s){s.kb=false;}),w=+tw.value,right=w>=1000,left=w>=680,e=ep(s);
+ document.getElementById("t-wo").textContent=w+" / 1280 · "+(right?"목차 · 대본 · 화자와 서식":left?"목차 · 대본":"대본만, 목차는 위 막대에서");
+ tab.innerHTML='<div class="ed" style="width:'+w+'px"><div class="ab">'+(left?"":'<button class="ib">←</button>')+'<span class="ttl plain">'+esc(e.title)+(left?"":" ▾")+'<span class="sub">여름의 끝 · '+e.path+'</span></span><span class="save">기기에 저장됨 · 대기 2</span><button class="ib">↶</button><button class="ib">▶</button></div>'+
+  '<div class="cols">'+(left?'<div class="col" style="width:250px"><h4>목차</h4>'+tocList(s)+'</div>':"")+
+  '<div class="main"><div class="body"><div class="fold">⋯ 앞의 8줄</div>'+e.lines.map(function(L,i){return rowHtml(s,L,i,{still:true});}).join("")+'</div><div class="acc2">'+barHtml(s,"spk")+'</div></div>'+
+  (right?'<div class="col" style="width:260px;border-right:0;border-left:1px solid var(--line)"><h4>화자</h4>'+SPEAKERS.map(function(n){return '<div class="trow" style="padding-left:14px"><span class="nm">'+n+'</span></div>';}).join("")+'<h4>서식 · 고른 글자</h4><div class="acc2" style="border:0;flex-wrap:wrap">'+barHtml(s,"fmt")+'</div><h4>서식 · 이 에피소드</h4><div class="hint">정렬 · 줄 간격 · 글꼴 · 크기</div></div>':"")+
+  '</div><div class="nav"><span class="on">대본</span><span>연출</span><span>배정</span><span>재료</span></div></div>'+
+  (w<1270?'<div class="pp">Player 앱 · 모의<br>무대는 그리지 않았다</div>':"");
+ var k=wrap.clientWidth/1280;tab.style.transform="scale("+k+")";wrap.style.height=(800*k)+"px";}
+tab.setAttribute("inert","");tw.oninput=tablet;window.addEventListener("resize",tablet);tablet();
+})();
+</script>
+</body>
+</html>
