@@ -132,6 +132,14 @@ public sealed class StagingLineView : UserControl, IBackAware, ILeave, IChrome, 
         _bottom.BorderBrush = Ui.Line;
 
         _strip.BarTapped += b => Select(b.Address);
+        _strip.BarDragged += (bar, kind, frames) =>
+        {
+            // 끌어 놓은 것 한 번이 되돌리기 한 칸이다.
+            if (kind == TimelineStrip.DragKind.Move)
+                Do(() => _desk.SetDelay(bar.Address, (int)MathF.Round(bar.Delay * LineView.FramesPerSecond) + frames), toStart: true);
+            else
+                Do(() => _desk.SetLength(bar.Address, (int)MathF.Round((bar.Duration ?? 0f) * LineView.FramesPerSecond) + frames));
+        };
         _strip.AnchorTapped += name => TapSpot(Work.Spot.At(name));
         _strip.NeedleMoved += frame => { _needle = frame; Refresh(); };
         _stripScroll.SizeChanged += (_, _) => LayoutStrip();
@@ -563,7 +571,19 @@ public sealed class StagingLineView : UserControl, IBackAware, ILeave, IChrome, 
     }
 
     /// <summary>고친 결과를 받는다. 거절이면 까닭을 알리고, 됐으면 다시 그린다.</summary>
-    void Do(Func<StagingResult> act, bool toStart = false) => Done(Apply(act), toStart);
+    void Do(Func<StagingResult> act, bool toStart = false)
+    {
+        var before = _view;
+        var result = Apply(act);
+        Done(result, toStart);
+        // 같은 자리의 연출은 적힌 차례로 선다. 뒤의 것이 앞의 것보다 먼저 시작할 수 없어서, 늦추면 뒤의 것이 함께 밀릴 수 있다.
+        if (result is { Ok: true, Changed: true } && toStart && before is not null && _view is { } after && _selected is { } moved)
+        {
+            var pushed = after.Bars.Count(b => b.Address != moved && b.Anchor == moved.Anchor
+                && before.Bar(b.Address) is { } was && after.Frame(b.Start) > before.Frame(was.Start));
+            if (pushed > 0) ShowNotice($"같은 자리의 뒤 연출 {pushed}개가 함께 밀렸다. 뒤의 것은 앞의 것보다 먼저 시작하지 못한다.");
+        }
+    }
 
     void Done(StagingResult result, bool toStart = false)
     {

@@ -260,6 +260,78 @@ public class StagingViewTests
         Assert.Null(story.Mark(Line).Badge);
     }
 
+    [AvaloniaFact]
+    public void 고른_막대만_끌린다_몸통은_지연_오른쪽_끝은_길이()
+    {
+        var s = Open();
+        var line = OpenLine(s, "db01_009");   // 카메라 둘(돌리 · 트랙)이 「시작」에 나란히 있다
+        var strip = line.Strip;
+        var track = strip.Tracks.First(t => t.Kind == CommandKind.Camera);
+        var item = track.Items[0];
+        var body = new Point(item.X + 10, track.Top + item.Lane * TimelineStrip.Lane + 10);
+
+        // 고르지 않은 막대는 끌리지 않는다.
+        Assert.False(strip.BeginDrag(body));
+        strip.Tap(body);
+        Jobs();
+        var picked = line.Selected!.Value;
+        var before = line.View!.Bar(picked)!;
+        var revision = s.Project.Desk!.Revision;
+
+        // 몸통을 4프레임만큼 오른쪽으로. 끄는 동안에는 아무것도 적지 않는다.
+        track = strip.Tracks.First(t => t.Kind == CommandKind.Camera);
+        item = track.Items.First(i => i.Bars.Any(b => b.Address == picked));
+        body = new Point(item.X + 10, track.Top + item.Lane * TimelineStrip.Lane + 10);
+        Assert.True(strip.BeginDrag(body));
+        Assert.Equal(TimelineStrip.DragKind.Move, strip.Dragging);
+        strip.MoveDrag(body, body + new Vector(4 * strip.PxPerFrame + 1, 0));
+        Assert.Equal(4, strip.DragFrames);
+        Assert.Equal(revision, s.Project.Desk.Revision);
+        Assert.True(strip.EndDrag());
+        Jobs();
+        var pushedNotice = line.NoticeText ?? "";
+        var after = line.View!.Bar(picked)!;
+        Assert.Equal(4, (int)MathF.Round((after.Delay - before.Delay) * 30));
+        Assert.Equal(line.View.Frame(after.Start), line.Needle);
+        Assert.Equal(revision + 1, s.Project.Desk.Revision);
+
+        // 왼쪽으로는 앞선 기다림까지만 간다.
+        track = strip.Tracks.First(t => t.Kind == CommandKind.Camera);
+        item = track.Items.First(i => i.Bars.Any(b => b.Address == picked));
+        body = new Point(item.X + 10, track.Top + item.Lane * TimelineStrip.Lane + 10);
+        Assert.True(strip.BeginDrag(body));
+        strip.MoveDrag(body, body - new Vector(200 * strip.PxPerFrame, 0));
+        Assert.Equal(-4, strip.DragFrames);
+        Assert.True(strip.EndDrag());
+        Jobs();
+        Assert.Equal(before.Delay, line.View!.Bar(picked)!.Delay, 3);
+        // 같은 자리의 뒤 연출은 이것보다 앞설 수 없다 — 늦출 때 함께 밀렸고, 그렇게 밀렸다고 알렸다.
+        Assert.Contains("함께 밀렸다", pushedNotice);
+
+        // 오른쪽 끝을 끌면 길이다. 시작은 그대로다.
+        track = strip.Tracks.First(t => t.Kind == CommandKind.Camera);
+        item = track.Items.First(i => i.Bars.Any(b => b.Address == picked));
+        var edge = new Point(item.X + item.Width - 4, track.Top + item.Lane * TimelineStrip.Lane + 10);
+        Assert.True(strip.BeginDrag(edge));
+        Assert.Equal(TimelineStrip.DragKind.Resize, strip.Dragging);
+        strip.MoveDrag(edge, edge + new Vector(6 * strip.PxPerFrame, 0));
+        Assert.Equal(6, strip.DragFrames);
+        Shot(s.Window, "b3-drag");
+        Assert.True(strip.EndDrag());
+        Jobs();
+        var resized = line.View!.Bar(picked)!;
+        // 25.5프레임이던 막대다 — 끝이 프레임에 맞춰 26 + 6 = 32가 된다.
+        Assert.Equal(25.5f, before.Duration!.Value * 30, 2);
+        Assert.Equal(32f, resized.Duration!.Value * 30, 2);
+        Assert.Equal(before.Start, resized.Start, 3);
+
+        // 제자리에서 놓으면 누른 것이다 — 아무것도 바뀌지 않는다.
+        revision = s.Project.Desk.Revision;
+        Assert.True(strip.BeginDrag(body));
+        Assert.False(strip.EndDrag());
+        Assert.Equal(revision, s.Project.Desk.Revision);
+    }
+
     [AvaloniaTheory]
     [InlineData(320, 640)]
     [InlineData(360, 640)]
