@@ -43,14 +43,17 @@ public sealed class DomainProbe
     {
         var watch = Stopwatch.StartNew();
         if (fresh && Directory.Exists(SampleRoot)) Directory.Delete(SampleRoot, recursive: true);
-        if (!File.Exists(Path.Combine(SampleRoot, "ked-project.json")))
-        {
-            using var zip = typeof(DomainProbe).Assembly.GetManifestResourceStream("sample-project.zip")
-                ?? throw new FileNotFoundException("앱 안에 견본이 없다 (sample-project.zip)");
-            Directory.CreateDirectory(SampleRoot);
-            new ZipArchive(zip, ZipArchiveMode.Read).ExtractToDirectory(SampleRoot, overwriteFiles: true);
-        }
+        if (!File.Exists(Path.Combine(SampleRoot, "ked-project.json"))) ExtractSampleTo(SampleRoot);
         return watch.ElapsedMilliseconds;
+    }
+
+    /// <summary>앱에 넣어 둔 견본을 <paramref name="folder"/>에 푼다.</summary>
+    public static void ExtractSampleTo(string folder)
+    {
+        using var zip = typeof(DomainProbe).Assembly.GetManifestResourceStream("sample-project.zip")
+            ?? throw new FileNotFoundException("앱 안에 견본이 없다 (sample-project.zip)");
+        Directory.CreateDirectory(folder);
+        new ZipArchive(zip, ZipArchiveMode.Read).ExtractToDirectory(folder, overwriteFiles: true);
     }
 
     public DomainOpen Open()

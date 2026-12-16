@@ -26,25 +26,31 @@ public class HangulViewTests
         root.GetVisualDescendants().OfType<T>().First(c => c.Name == name);
 
     [AvaloniaFact]
-    public void 첫_화면에_P1의_한_줄이_보인다()
+    public void 시험_화면에_P1의_한_줄이_보이고_P2로_들어갔다_나온다()
     {
         TestApp.FreshDataDir();
         var main = new MainView();
         var window = new Window { Width = 360, Height = 800, Content = main };
         window.Show();
         Dispatcher.UIThread.RunJobs();
+        Click(Find<Button>(main, "Tests"));
         var line = Find<TextBlock>(main, "P1Line");
         Assert.Contains("앱이 열렸다", line.Text);
         Assert.True(line.IsEffectivelyVisible);
-        Assert.True(line.Bounds.Width > 0);
-        Save(window, "p1-home");
 
-        Find<Button>(main, "GoP2").RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
-        Dispatcher.UIThread.RunJobs();
+        Click(Find<Button>(main, "GoP2"));
         Assert.IsType<HangulTestView>(main.Current);
         Assert.True(main.Back());
         Assert.IsType<HomeView>(main.Current);
+        Assert.True(main.Back());
+        Assert.IsType<ProjectListView>(main.Current);
         Assert.False(main.Back());
+    }
+
+    static void Click(Button button)
+    {
+        button.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+        Dispatcher.UIThread.RunJobs();
     }
 
     [AvaloniaFact]

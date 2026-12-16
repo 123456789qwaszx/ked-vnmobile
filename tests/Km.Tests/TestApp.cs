@@ -21,6 +21,7 @@ public static class TestApp
         var dir = Path.Combine(Path.GetTempPath(), "km-tests-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(dir);
         AppInfo.DataDirOverride = dir;
+        Km.Ui.Work.AppState.Reset();
         return dir;
     }
 }

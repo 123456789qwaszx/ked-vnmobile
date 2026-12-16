@@ -2,7 +2,7 @@ using Avalonia.Controls;
 
 namespace Km.Ui.Views;
 
-/// <summary>첫 화면. P1의 완료 기준(앱이 열리고 글자 한 줄이 보인다)이 여기서 끝난다.</summary>
+/// <summary>제작 준비의 시험 화면들로 가는 곳. P1의 완료 기준(앱이 열리고 글자 한 줄이 보인다)이 여기 있었다.</summary>
 public partial class HomeView : UserControl
 {
     public HomeView() : this(null) { }
@@ -10,6 +10,8 @@ public partial class HomeView : UserControl
     public HomeView(MainView? main)
     {
         InitializeComponent();
+        BackToList.Click += (_, _) => main?.Back();
+        BackToList.IsVisible = main is not null;
         Info.Text = AppInfo.Summary;
         CopyInfo.Click += async (_, _) => await Clipboards.SetAsync(this, AppInfo.Summary);
 

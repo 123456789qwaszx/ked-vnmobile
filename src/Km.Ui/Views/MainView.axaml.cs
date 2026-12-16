@@ -13,7 +13,7 @@ public partial class MainView : UserControl
     public MainView()
     {
         InitializeComponent();
-        Host.Content = new HomeView(this);
+        Host.Content = new ProjectListView(this);
     }
 
     public Control? Current => Host.Content as Control;

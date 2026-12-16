@@ -3,7 +3,8 @@
              x:Class="Km.Ui.Views.HomeView">
   <ScrollViewer>
     <StackPanel Margin="16" Spacing="12">
-      <TextBlock Text="KED 모바일 시험판" FontSize="22" FontWeight="Bold" />
+      <Button x:Name="BackToList" Classes="tap" Content="← 프로젝트 목록" />
+      <TextBlock Text="KED 모바일 시험 화면" FontSize="22" FontWeight="Bold" />
       <!-- P1의 완료 기준: 이 줄이 폰에서 보인다. -->
       <TextBlock x:Name="P1Line" Text="앱이 열렸다. 이 줄이 보이면 P1은 통과다." TextWrapping="Wrap" />
       <Border BorderThickness="1" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" CornerRadius="6" Padding="10">
