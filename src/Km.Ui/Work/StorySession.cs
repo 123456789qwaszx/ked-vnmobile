@@ -265,6 +265,14 @@ public sealed class StorySession
         }
     }
 
+    /// <summary>연출 화면이 연출을 고쳤다. 대본의 점과 딱지를 다시 읽는다.</summary>
+    public void NoteStagingChanged()
+    {
+        StagingProblem = Staging?.ComposeProblem;
+        ReadMarks();
+        Merged?.Invoke();
+    }
+
     void ReadMarks()
     {
         var marks = new Dictionary<string, LineMark>(StringComparer.Ordinal);

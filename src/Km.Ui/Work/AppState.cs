@@ -21,6 +21,21 @@ public sealed class ProjectPlace
     /// <summary>목차에서 접어 둔 장과 장면. 「장ID」 또는 「장ID/장면ID」.</summary>
     public HashSet<string> Folded { get; set; } = [];
     public DateTime? At { get; set; }
+    /// <summary>연출 화면의 자리. 대본의 자리와 따로 기억한다 (Q1-02 계획 5절).</summary>
+    public StagingPlace Staging { get; set; } = new();
+}
+
+public sealed class StagingPlace
+{
+    public string? EpisodeId { get; set; }
+    public string? LineId { get; set; }
+    /// <summary>보이는 종류의 열쇠. 비어 있으면 전부다.</summary>
+    public List<string> Kinds { get; set; } = [];
+    public int Zoom { get; set; } = 1;
+    public int Needle { get; set; }
+    public string? Selected { get; set; }
+    /// <summary>줄 목록의 거르기 — all · review · none.</summary>
+    public string Filter { get; set; } = "all";
 }
 
 public sealed class AppStateData

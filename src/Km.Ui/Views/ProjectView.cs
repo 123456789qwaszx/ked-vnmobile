@@ -25,6 +25,8 @@ public sealed class ProjectView : UserControl, IBackAware, ILeave
     public ProjectTab Tab { get; private set; }
     public StoryEntry? Story { get; private set; }
     public StorySession? Session { get; private set; }
+    /// <summary>연출의 화면을 모르는 쪽. 이야기를 연 뒤에 있다.</summary>
+    public StagingDesk? Desk { get; private set; }
     public string? SessionProblem { get; private set; }
     /// <summary>대본에서 「연출 →」이나 점, 딱지로 넘어올 때의 줄. 연출 화면이 받아 간다.</summary>
     public (string LineId, bool Lost)? StagingTarget { get; set; }
@@ -50,6 +52,7 @@ public sealed class ProjectView : UserControl, IBackAware, ILeave
         try
         {
             Session = StorySession.Open(Project, Story);
+            Desk = new StagingDesk(Session);
             SessionProblem = null;
         }
         catch (Exception e) when (e is IOException or InvalidDataException or UnauthorizedAccessException)
@@ -63,12 +66,17 @@ public sealed class ProjectView : UserControl, IBackAware, ILeave
     {
         (_body.Content as ILeave)?.OnLeave();
         Tab = tab;
-        _bar.Content = Ui.TabBar(Tabs, (int)tab, i => Show((ProjectTab)i));
+        var place = AppState.Place(Project.Id);
+        var target = StagingTarget;
+        StagingTarget = null;
         _body.Content = tab switch
         {
             ProjectTab.Home => Home(),
-            ProjectTab.Script => EnsureSession() is { } session ? new ScriptView(this, session, AppState.Place(Project.Id)) : Problem(),
-            ProjectTab.Staging => Ui.Placeholder("연출", "3단계에서 짓는다." + (StagingTarget is { } t ? $" (넘어온 줄: {t.LineId})" : "")),
+            ProjectTab.Script => EnsureSession() is { } session ? new ScriptView(this, session, place) : Problem(),
+            ProjectTab.Staging when EnsureSession() is { } session && Desk is { } desk => target is { } t
+                ? new StagingLineView(this, session, desk, place.Staging, t.LineId, fromScript: true)
+                : new StagingListView(this, session, desk, place.Staging, place.Staging.LineId ?? place.LineId),
+            ProjectTab.Staging => Problem(),
             ProjectTab.Casting => Ui.Placeholder("배정", "인물과 장면 배정, 연출 초안 적용. 화면 검토가 끝난 뒤 짓는다."),
             _ => Ui.Placeholder("재료", "인물 · 그림 · 소리. 화면 검토가 끝난 뒤 짓는다."),
         };
@@ -77,9 +85,12 @@ public sealed class ProjectView : UserControl, IBackAware, ILeave
 
     Control Problem() => Ui.Placeholder("열지 못했다", SessionProblem ?? (Story is null ? "이 프로젝트에는 이야기가 없다." : "까닭을 알 수 없다."));
 
-    /// <summary>위 막대를 다시 짓는다. 화면이 제 제목과 단추를 올린다.</summary>
+    /// <summary>위 막대와 아래 막대를 다시 짓는다. 화면이 제 제목과 단추를 올린다. 아래 메뉴 자리를 제 것으로 쓰는 화면도 있다.</summary>
     public void RefreshTop()
     {
+        var bottom = (_body.Content as IBottomBar)?.BottomBar;
+        if (bottom is null) _bar.Content = Ui.TabBar(Tabs, (int)Tab, i => Show((ProjectTab)i));
+        else if (!ReferenceEquals(_bar.Content, bottom)) { _bar.Content = null; Detach(bottom); _bar.Content = bottom; }
         var chrome = _body.Content as IChrome;
         var back = Ui.Tap("←", chrome?.BackName ?? (Tab == ProjectTab.Home ? "프로젝트 목록으로" : "프로젝트 홈으로"));
         back.Name = "Back";
@@ -99,13 +110,32 @@ public sealed class ProjectView : UserControl, IBackAware, ILeave
     static void Detach(Control control)
     {
         if (control.Parent is Panel panel) panel.Children.Remove(control);
+        else if (control.Parent is ContentControl host) host.Content = null;
     }
 
+    /// <summary>대본에서 그 줄을 들고 연출로 간다. 돌아올 때는 대본의 그 자리다.</summary>
     public void OpenStaging(string lineId, bool lost)
     {
         StagingTarget = (lineId, lost);
         Show(ProjectTab.Staging);
     }
+
+    /// <summary>연출의 줄 목록에서 한 줄을 연다.</summary>
+    public void OpenStagingLine(string lineId, bool fromScript)
+    {
+        if (EnsureSession() is not { } session || Desk is not { } desk) return;
+        (_body.Content as ILeave)?.OnLeave();
+        Tab = ProjectTab.Staging;
+        _body.Content = new StagingLineView(this, session, desk, AppState.Place(Project.Id).Staging, lineId, fromScript);
+        RefreshTop();
+    }
+
+    /// <summary>한 줄에서 나간다. 대본에서 왔으면 대본의 그 자리로, 줄 목록에서 왔으면 줄 목록으로 (Q1-02 계획 5절).</summary>
+    public void CloseStagingLine(bool toScript) => Show(toScript ? ProjectTab.Script : ProjectTab.Staging);
+
+    /// <summary>Player에 묻는다. <paramref name="at"/>이 있으면 「이 시각 확인」, 없으면 「이 줄부터」다.</summary>
+    public void AskPlayer(StagingLineView from, string lineId, SeekPoint? at) =>
+        from.ShowNotice("Player로 넘기는 것은 4단계에서 잇는다.");
 
     Control Home()
     {
@@ -118,7 +148,7 @@ public sealed class ProjectView : UserControl, IBackAware, ILeave
         if (Session is { ReviewCount: > 0 } session)
         {
             var review = Ui.Row(Ui.Bold($"다시 볼 것 {session.ReviewCount}줄"), Ui.Small("연출의 줄 목록에서 본다"));
-            review.Click += (_, _) => Show(ProjectTab.Staging);
+            review.Click += (_, _) => { place.Staging.Filter = "review"; Show(ProjectTab.Staging); };
             list.Children.Add(review);
         }
         if (Project.Stories.Count > 1)
