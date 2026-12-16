@@ -1,7 +1,7 @@
 # 작업 규칙
 
 KED 모바일(폰 · 태블릿 편집 앱)의 저장소다. 새 세션은 먼저 `README.md`, `docs/DECISIONS.md`, `docs/PREP-PLAN.md`,
-`docs/prep/`의 가장 뒤 회차 기록을 읽는다.
+`docs/prep/README.md`를 읽는다.
 
 ## 지킬 것
 
@@ -30,4 +30,4 @@ KED 모바일(폰 · 태블릿 편집 앱)의 저장소다. 새 세션은 먼저
 ## 화면 시안
 
 `docs/screen-review/`에 있다. `original/`은 고치지 않는다. 수정본은 `rev1/`처럼 따로 두고 `README.md`에 결과를 적는다.
-`rev1/Q1-02.html`을 고치면 `tools/embed-q102.py`를 돌려 `rev1/Q1-01.html` 안의 사본을 맞춘다.
+지금 볼 대본 시안은 `rev2/Q1-01.html`이다. `rev1/Q1-02.html`을 고치면 `tools/embed-q102.py`를 돌려 대본 시안들 안의 사본을 맞춘다.
