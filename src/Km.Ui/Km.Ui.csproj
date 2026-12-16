@@ -26,6 +26,7 @@
     <ProjectReference Include="..\..\vendor\St.Authoring\St.Authoring.csproj" />
     <ProjectReference Include="..\..\vendor\Sa.Core\Sa.Core.csproj" />
     <ProjectReference Include="..\..\vendor\Kl.Core\Kl.Core.csproj" />
+    <ProjectReference Include="..\..\vendor\Ked.Server.Client\Ked.Server.Client.csproj" />
   </ItemGroup>
 
   <!-- 견본 프로젝트를 한 덩이로 묶어 앱에 넣는다. 처음 열 때 앱의 저장 자리에 푼다. -->

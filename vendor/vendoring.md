@@ -8,7 +8,7 @@
 
 ## 사본
 
-반입일은 모두 2026-12-16이다.
+반입일은 따로 적지 않은 것은 모두 2026-12-16이다.
 
 | 사본 | 원본 | 커밋 | 범위 |
 |---|---|---|---|
@@ -20,6 +20,7 @@
 | `Sa.Core/` | `ked-story-assets` `src/Sa.Core/` | `main` @ `67ad90cc` | 폴더 전부 |
 | `Kl.Core/` | `ked-launcher` `src/Kl.Core/` | `main` @ `7cea4a30` | 폴더 전부 |
 | `sample-project/` | `ked-presentation-runtime` `sample-project/` | `dev` @ `a8063598` | 폴더 전부. 견본 「모래 시장」. |
+| `Ked.Server.Client/` | `ked-vnserver` `src/Ked.Server.Client/` | `dev` @ `0a37400` | 폴더 전부. **반입일 2026-12-17.** 서버의 약속을 부르는 라이브러리다. 서버 저장소는 비공개이고, 이 폴더만 공개돼도 되게 지은 것이다(PLATFORM S12 · S13) — 서버의 안쪽 · 주소 · 비밀이 없다. |
 
 제외한 것: `bin/` · `obj/`. 견본에서는 `*.meta`도 뺐다.
 들이지 않은 것: 시험 프로젝트, 화면 프로젝트(`*.App`), `st` 명령줄, `Mt.Authoring` · `Mt.Graph`(PLAN M5).

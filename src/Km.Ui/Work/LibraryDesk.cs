@@ -38,6 +38,50 @@ public sealed class LibraryDesk
     /// <summary>보관함에 있는 그 꾸러미의 파일. 밖으로 내보낼 때 이것을 옮겨 적는다.</summary>
     public static string PackagePath(LibraryItem item) => Path.Combine(PhoneLauncher.Paths.LibraryDirectory, item.FileName);
 
+    // ── 서버에서 받은 것 ──
+    /// <summary>
+    /// 서버에서 내려받은 꾸러미를 보관함에 들인다. 등록 정보(창작자 · 이용 조건)가 출처로 붙는다.
+    /// 런처의 도메인이 「마켓 폴더의 것을 담기」로 하던 일 그대로다 — 내려받은 것을 그 폴더의 꼴로 놓고 도메인에게 담게 한다.
+    /// 도메인이 꾸러미를 열어 번호와 모든 파일의 지문을 맞춘다. 등록된 번호와 다르면 버린다(서버는 꾸러미를 열지 않는다).
+    /// </summary>
+    public LibraryResult Receive(string downloadedFile, string packageId, Listing listing)
+    {
+        if (packageId.Length != 64 || !packageId.All(char.IsAsciiHexDigitLower)) return new(null, "꾸러미의 번호가 꼴에 맞지 않는다.");
+        var folder = Path.Combine(PhoneLauncher.Root, "market", packageId);
+        try
+        {
+            if (Directory.Exists(folder)) Directory.Delete(folder, recursive: true);
+            Directory.CreateDirectory(folder);
+            File.Move(downloadedFile, Path.Combine(folder, "content.kedpack"));
+            using (var stream = File.Create(Path.Combine(folder, "listing.json")))
+            using (var json = new System.Text.Json.Utf8JsonWriter(stream))
+            {
+                json.WriteStartObject();
+                json.WriteString("format", "ked-listing/1");
+                json.WriteString("id", packageId);
+                json.WriteStartObject("info");
+                json.WriteString("title", listing.Title);
+                json.WriteString("creator", listing.Creator);
+                json.WriteString("terms", listing.Terms);
+                json.WriteEndObject();
+                json.WriteEndObject();
+            }
+            var offers = Launcher.MarketContents();
+            if (offers.Items.FirstOrDefault(o => o.Item.Id == packageId) is not { } offer)
+                return new(null, "받은 꾸러미가 등록된 것과 다르다. 버렸다. " + string.Join(" · ", offers.Problems.Where(p => p.StartsWith(packageId[..8], StringComparison.Ordinal))));
+            return Launcher.Collect(offer);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            return new(null, e.Message);
+        }
+        finally
+        {
+            try { if (Directory.Exists(folder)) Directory.Delete(folder, recursive: true); }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+        }
+    }
+
     // ── 새 작품 ──
     /// <summary>
     /// 보관함에서 고른 원고 한 편과 재료로 새 프로젝트를 짓는다. 이름이 폴더 이름이 된다.

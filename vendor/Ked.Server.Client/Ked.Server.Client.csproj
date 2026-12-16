@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- 런처와 폰 앱이 손 사본으로 들이는 라이브러리(PLATFORM S12). 화면도 ASP.NET도 모른다. 패키지를 쓰지 않는다. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Ked.Server.Client</RootNamespace>
+  </PropertyGroup>
+</Project>

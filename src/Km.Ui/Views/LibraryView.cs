@@ -11,7 +11,7 @@ namespace Km.Ui.Views;
 /// <summary>
 /// 보관함 — 담아 둔 원고와 재료 (PLAN M6). 꾸러미 하나가 한 줄이다. 누르면 그것으로 할 일이 아래에 펴진다:
 /// 작품에 꺼내기 · 파일로 내보내기. 꾸러미 파일을 들이면 PC의 런처가 낸 것도 여기 선다(꼴과 검사가 같다).
-/// 마켓에서 받은 것이면 창작자와 이용 조건이 붙는다. 둘러보고 담기와 등록하기는 서버가 선 뒤다.
+/// 마켓에서 받은 것이면 창작자와 이용 조건이 붙는다. 이 기기에서 담은 것은 마켓에 등록할 수 있다 (<see cref="RegisterView"/>).
 /// </summary>
 public sealed class LibraryView : UserControl
 {
@@ -58,7 +58,7 @@ public sealed class LibraryView : UserControl
         {
             _list.Children.Add(Ui.Placeholder("보관함이 비어 있다",
                 "프로젝트 홈의 「보관함에 담기」로 그 작품의 원고와 재료를 담는다. PC의 런처가 낸 꾸러미 파일(.kedpack)을 들여도 된다. " +
-                "남이 올린 것을 둘러보고 담는 것은 서버가 선 뒤다."));
+                "남이 올린 것은 아래 메뉴의 「마켓」에서 받는다."));
             return;
         }
 
@@ -110,6 +110,19 @@ public sealed class LibraryView : UserControl
         export.HorizontalAlignment = HorizontalAlignment.Stretch;
         export.Click += (_, _) => Working = ExportAsync(part.Item);
         panel.Children.Add(export);
+        // 마켓에서 받은 것은 다시 등록하지 않는다. 남의 것이다.
+        if (part.Source is null)
+        {
+            var register = Ui.Tap("마켓에 등록하기");
+            register.Name = "PackRegister";
+            register.HorizontalAlignment = HorizontalAlignment.Stretch;
+            register.Click += (_, _) =>
+            {
+                if (!ServerDesk.Current.SignedIn) ShowNotice("등록하려면 먼저 아래 메뉴의 「계정」에서 로그인한다.");
+                else _main?.Go(new RegisterView(_main, part));
+            };
+            panel.Children.Add(register);
+        }
         return new Border { BorderThickness = new Thickness(0, 0, 0, 1), BorderBrush = Ui.Line, Child = panel };
     }
 

@@ -41,7 +41,8 @@ public sealed class ProjectListView : UserControl
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
-        Show(_tab);   // 프로젝트에서 돌아오면 마지막 자리가 바뀌어 있다
+        // 프로젝트에서 돌아오면 마지막 자리가 바뀌어 있다. 브라우저의 로그인에서 돌아온 것이면 계정을 보인다.
+        Show(ServerDesk.Current.LastNotice is null ? _tab : 3);
     }
 
     void Show(int tab)
@@ -51,9 +52,9 @@ public sealed class ProjectListView : UserControl
         _body.Content = tab switch
         {
             0 => ProjectList(),
-            1 => Ui.Placeholder("마켓", "둘러보고 담기와 등록하기는 서버가 선 뒤에 짓는다."),
+            1 => new MarketView(),
             2 => new LibraryView(_main),
-            _ => Ui.Placeholder("계정", "초대 코드와 로그인은 서버가 선 뒤에 짓는다. 지금은 작품이 이 기기에만 있다."),
+            _ => new AccountView(),
         };
     }
 
@@ -80,7 +81,7 @@ public sealed class ProjectListView : UserControl
             }
         }
         if (Projects.Count == 0)
-            list.Children.Add(Ui.Placeholder("작품이 없다", "위의 「＋ 견본」을 누르면 견본 작품 「모래 시장」을 받아 연다. 「＋ 새 작품」은 보관함에 담아 둔 원고와 재료로 만든다. PC와 작품을 맞추는 것은 서버가 선 뒤다."));
+            list.Children.Add(Ui.Placeholder("작품이 없다", "위의 「＋ 견본」을 누르면 견본 작품 「모래 시장」을 받아 연다. 「＋ 새 작품」은 보관함에 담아 둔 원고와 재료로 만든다. PC와 작품을 맞추는 것은 아직 없다."));
         var tests = Ui.Row(Ui.Small("시험 화면 (제작 준비 P1~P4)"));
         tests.Name = "Tests";
         tests.Click += (_, _) => _main?.Go(new HomeView(_main));
