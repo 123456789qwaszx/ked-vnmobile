@@ -1,0 +1,379 @@
+using System.Globalization;
+using Ked.Presentation.Core;
+using St.Authoring.Catalog;
+using St.Authoring.Composing;
+using St.Authoring.Editing;
+using St.Authoring.Reading;
+using St.Authoring.Settings;
+
+namespace Probe;
+
+/// <summary>폰의 연출 화면이 부를 도메인 API를 한 번씩 불러 본다. 인자: 견본 프로젝트의 사본.</summary>
+internal static class Program
+{
+    private static readonly IReadOnlySet<CommandKind> AllKinds = CommandKinds.All.ToHashSet();
+    private static readonly CommandKind[] DirectorKinds = CommandKinds.All.Where(CommandKinds.IsDirectorKind).ToArray();
+
+    private static int Main(string[] args)
+    {
+        CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
+        string project = Path.GetFullPath(args[0]);
+        string staging = Path.Combine(project, "stories", "dune_bazaar", "staging");
+
+        EditSession session = EditSession.Open(staging);
+        Console.WriteLine($"[open] layers={(session.Layers is null ? "none" : session.Layers.Dialogue)} game={session.Layers?.ProjectGame(staging)} problem={session.ComposeProblem ?? "-"} rev={session.Revision} lines={session.Library.StoryLines.Count}");
+
+        Kinds();
+        Head("1+2. 읽기 · 시간 — db01_024");
+        Show(session, "db01_024");
+        Head("1+2. 읽기 · 시간 — db01_023 (열리기 전 · pause · gap)");
+        Show(session, "db01_023", brief: true);
+        Head("1+2. 읽기 · 시간 — db01_026 (모션의 길이는 game/motions.json)");
+        Show(session, "db01_026");
+
+        Head("3. 카탈로그");
+        Catalog(session);
+
+        Head("3. 한 바퀴 — db01_024");
+        RoundTrip(session, staging, project);
+
+        Head("3. 밀린 박자 · 확인");
+        LostBeat(staging, project);
+
+        Head("5. 줄 목록 — 첫 에피소드");
+        LineList(EditSession.Open(staging));
+        return 0;
+    }
+
+    // ── 0. 종류 ─────────────────────────────────────────────────────────────
+
+    private static void Kinds()
+    {
+        Head("1. 종류 (CommandKinds — St.Spec)");
+        foreach (CommandKind kind in CommandKinds.All)
+        {
+            Console.WriteLine($"  {kind,-10} key={CommandKinds.Key(kind),-10} label={CommandKinds.Label(kind)} director={CommandKinds.IsDirectorKind(kind)} commands={StageCommandSpecTable.Default.OfKind(kind).Count}");
+        }
+    }
+
+    // ── 1. 읽기 ─────────────────────────────────────────────────────────────
+
+    private static LibraryLine Line(EditSession session, string id)
+        => session.Library.StoryLines.First(p => p.Line.Id == id).Line;
+
+    /// <summary>앵커의 보이는 이름 — St.App의 AnchorWord(MainWindow.Beats.cs:78)를 옮긴 것.</summary>
+    private static string AnchorLabel(OutlineStep step, BeatLine? beats, IReadOnlyList<WordSpot> words) => step.Kind switch
+    {
+        LineAnchorKind.Pre => "열리기 전",
+        LineAnchorKind.Start => "시작",
+        LineAnchorKind.End => "끝",
+        _ when beats?.Beats.FirstOrDefault(b => b.Name == step.Anchor) is { } beat => BeatWords.WordAt(words, beat.Position)?.Label ?? "글 끝",
+        _ => BeatWords.FirstLabel(step.Text) ?? step.Anchor,
+    };
+
+    /// <summary>2번의 함수 — 줄 → 앵커의 때 · 커맨드의 시작과 끝(µs, 줄이 도착한 때가 0). 도메인만 쓴다.</summary>
+    private static (float DialogueStartSeconds, List<(string Anchor, long AtUs, bool Estimated)> Anchors, List<(CommandAddress Command, long StartUs, long? EndUs)> Commands)
+        Times(LibraryLine line, float unitsPerSecond = ToolSettings.DefaultTypewriterSpeed)
+    {
+        MotionLibrary clips = MotionLibrary.Load(line.File.Script.Path);
+        LineTimeline timeline = LineTimeline.Build(line.Read, AllKinds, new TypewriterPacing { UnitsPerSecond = unitsPerSecond }, clips);
+
+        return (timeline.DialogueStart,
+            timeline.Anchors.Select(a => (a.Name, Us(a.Open), a.Estimated)).ToList(),
+            timeline.Bars.Select(b => (b.Address, Us(b.Start), b.Duration is { } d ? Us(b.Start + d) : (long?)null)).ToList());
+    }
+
+    private static long Us(float seconds) => (long)Math.Round(seconds * 1_000_000d, MidpointRounding.AwayFromZero);
+
+    private static void Show(EditSession session, string id, bool brief = false)
+    {
+        LibraryLine line = Line(session, id);
+        LineRead read = line.Read;
+        BeatLine? beats = session.BeatsOf(line);
+        string body = beats?.Body ?? read.Body;
+        IReadOnlyList<WordSpot> words = BeatWords.Split(body);
+        LineOutline outline = LineOutline.Build(line.File.Script.Text, read, AllKinds);
+        LineState? state = session.StateOf(line);
+
+        Console.WriteLine($"  id={read.LineId} speaker=「{read.Speaker}」 body=「{body}」 editable={outline.Editable} review={(state?.Review is null ? "-" : state.BeatsMoved ? "다시 볼 것 · 박자" : "다시 볼 것")} noStaging={state?.NoStaging}");
+        Console.WriteLine($"  words: {string.Join(" | ", words.Select(w => $"{w.Index}:{w.Label}@{w.Position}"))}");
+        Console.WriteLine($"  beats: {string.Join(" | ", beats?.Beats.Select(b => $"#{b.Index} {b.Name}@{b.Position} movable={b.Movable}") ?? [])} · next={session.NextBeatName(line)} · empty=[{string.Join(",", session.EmptyBeats(line))}]");
+
+        MotionLibrary clips = MotionLibrary.Load(line.File.Script.Path);
+        LineTimeline timeline = LineTimeline.Build(read, AllKinds, new TypewriterPacing { UnitsPerSecond = ToolSettings.DefaultTypewriterSpeed }, clips);
+        Dictionary<CommandAddress, TimelineBar> bars = timeline.Bars.ToDictionary(b => b.Address);
+        Console.WriteLine($"  timeline: dialogueStart={timeline.DialogueStart:0.###}s typing={timeline.TypingStart:0.###}~{timeline.TypingEnd:0.###}s ready={timeline.Ready:0.###}s end={timeline.End:0.###}s reveals={timeline.Reveals.Count} motions={clips.Count}");
+
+        foreach (OutlineStep step in outline.Steps)
+        {
+            TimelineAnchor? at = timeline.Anchors.FirstOrDefault(a => a.Name == step.Anchor);
+            string when = at is null ? "시간축에 없음" : $"open={Us(at.Open)}us ({timeline.DisplayTime(at.Open)}{(at.Estimated ? " 어림" : "")}) settle={at.Settle:0.###}s";
+            Console.WriteLine($"  ▸ anchor {step.Anchor} [{step.Kind}] 「{AnchorLabel(step, beats, words)}」 {when} gap={(step.Gap is { } gap ? TimeText.Token(gap) : "-")} commands={step.Commands.Count}");
+
+            foreach (OutlineCommand command in brief ? step.Commands.Where(c => c.Delay > 0 || c.Kind == CommandKind.Camera) : step.Commands)
+            {
+                TimelineBar bar = bars[command.Address];
+                string end = bar.Duration is { } d ? $"{Us(bar.Start + d)}us" : "∅";
+                string argsText = string.Join(" ", command.Args.Select(a => $"{a.Name}({a.Label})={(a.Written ? a.Value : $"[{a.Value}]")}"));
+                Console.WriteLine($"      {command.Address} {command.Name} — {CommandKinds.Label(command.Kind)} · {command.Summary}");
+                Console.WriteLine($"        {argsText}");
+                Console.WriteLine($"        delay={TimeText.Token(command.Delay)} floor={TimeText.Token(bar.Floor)} start={Us(bar.Start)}us end={end} length={(bar.Duration is { } l ? TimeText.Token(l) : "∅")} point={bar.Duration is null or 0f} resizable={bar.Resizable} frames={LineTimetable.Frame(bar.Start)}~{LineTimetable.Frame(bar.Start + (bar.Duration ?? 0f))}");
+            }
+        }
+
+        // 2번의 함수를 그대로 부른 것.
+        (float origin, var anchors, var commands) = Times(line);
+        Console.WriteLine($"  Times(): origin(시작)={Us(origin)}us · anchors=[{string.Join(", ", anchors.Select(a => $"{a.Anchor}:{a.AtUs}"))}] · commands={commands.Count}" +
+                          (brief ? string.Empty : $" [{string.Join(", ", commands.Select(c => $"{c.Command.Anchor}/{CommandKinds.Key(c.Command.Kind)}/{c.Command.Index}:{c.StartUs}~{(c.EndUs?.ToString(CultureInfo.InvariantCulture) ?? "∅")}"))}]"));
+
+        // 연출이 없는 낱말의 자리 — 그 낱말의 첫 글자가 드러나는 때.
+        if (!brief && words.Count > 2)
+        {
+            Console.WriteLine($"  word pin: 「{words[2].Label}」 reveal={(timeline.RevealTimeOf(words[2].Position) is { } t ? timeline.DisplayTime(t) : "∅")} · visibleAt(0.5s)={timeline.VisibleAt(timeline.DialogueStart + 0.5f)}자");
+        }
+    }
+
+    // ── 3. 카탈로그 ─────────────────────────────────────────────────────────
+
+    private static void Catalog(EditSession session)
+    {
+        foreach (CommandKind kind in DirectorKinds.Append(CommandKind.Setup))
+        {
+            IReadOnlyList<CatalogEntry> entries = CatalogIndex.Commands(session.Specs, kind);
+            Console.WriteLine($"  {CommandKinds.Label(kind)}({entries.Count}): {string.Join(" · ", entries.Select(e => e.Id))}");
+        }
+
+        session.Specs.TryGet("shot_zoom", out StageCommandSpec zoom);
+        Console.WriteLine($"  shot_zoom — {zoom.Summary} · waits={zoom.Waits} immediate={zoom.Immediate} durationArg={zoom.DurationArgIndex}");
+
+        foreach (CommandArgSpec arg in zoom.Args)
+        {
+            Console.WriteLine($"    {arg.Name} 「{arg.Label}」 {arg.Kind} default={arg.Default ?? "∅"} optional={arg.Optional} flag={arg.Flag} range={(arg.Min is { } min ? $"{min}~{arg.Max}" : "-")} choices=[{string.Join(",", arg.Choices)}] catalog={arg.Catalog ?? "-"} note={arg.Note ?? "-"}");
+        }
+
+        IReadOnlyList<CatalogEntry> found = CatalogIndex.Find(session.Specs, null, CommandKind.Camera, DirectorKinds, "흔들");
+        Console.WriteLine($"  find「흔들」: {string.Join(" · ", found.Select(e => $"{e.Id}({string.Join(",", e.Fields)})"))}");
+    }
+
+    // ── 3. 한 바퀴 ──────────────────────────────────────────────────────────
+
+    private static string Raw(LibraryLine line)
+    {
+        string text = line.File.Script.Text;
+        int end = text.IndexOf('\n', line.Read.Block.Start + line.Read.Block.Length);
+        return text[line.Read.Block.Start..(end < 0 ? text.Length : end)];
+    }
+
+    private static string Indented(string text) => string.Join('\n', text.Split('\n').Select(l => "    | " + l));
+
+    private static void Report(string what, EditSession session, EditOutcome outcome)
+        => Console.WriteLine($"  {what}: ok={outcome.Ok} changed={outcome.Changed} rev={session.Revision} undo={session.CanUndo} target={outcome.Target?.ToString() ?? "-"}" +
+                             $"{(outcome.Added is null ? "" : $" +「{outcome.Added.Replace("\n", " ⏎ ")}」")}{(outcome.Removed is null ? "" : $" -「{outcome.Removed.Replace("\n", " ⏎ ")}」")}" +
+                             $"{(outcome.Ok ? "" : $" error=「{outcome.Error}」")}{(outcome.Warnings.Count > 0 ? $" warn=「{outcome.Warnings[0]}」" : "")} compose={session.ComposeProblem ?? "ok"}");
+
+    private static void RoundTrip(EditSession session, string staging, string project)
+    {
+        const string id = "db01_024";
+        LibraryLine line = Line(session, id);
+        string path = line.File.Script.Path;
+        string lineId = line.Read.LineId;
+        string game = Path.Combine(project, "game", "story", "dune_bazaar", Path.GetFileName(path));
+        DateTime gameBefore = File.GetLastWriteTimeUtc(game);
+
+        Console.WriteLine("  [연출 층 — 고치기 전]");
+        Console.WriteLine(Indented(Raw(line)));
+
+        IReadOnlyList<WordSpot> words = BeatWords.Split(line.Read.Body);
+
+        // (c) 낱말 「천막」 앞에 새 박자 + 표정 하나 — 한 덩이(되돌리기 한 칸).
+        (string name, PlaceBeat place) = session.PrepareBeat(line, words[2].Position)!.Value;
+        Report($"새 박자 {name} + face", session, session.Apply(path, [place, new AddCommand(lineId, name, "face", ["dain", "03"])]));
+        line = Line(session, id);
+
+        // 거절 — 첫 낱말, 글 첫머리의 박자.
+        BeatLine beats = session.BeatsOf(line)!;
+        BeatSpot mid = beats.Beats.First(b => b.Name == name);
+        Report("거절: 첫 낱말(자리 0)로", session, session.PlaceBeat(line, mid.Index, words[0].Position));
+        Report("거절: 앞 앵커 in을 옮긴다", session, session.PlaceBeat(line, beats.Beats.First(b => !b.Movable).Index, words[3].Position));
+
+        // (a) 박자를 「바람이」 앞으로 옮긴다.
+        Report($"박자 {name} → 「{words[4].Label}」", session, session.PlaceBeat(line, mid.Index, words[4].Position));
+        line = Line(session, id);
+
+        // 도메인은 한 자리에 박자 둘을 막지 않는다 — 막는 것은 화면(St.App WordField)이다.
+        (string second, PlaceBeat again) = session.PrepareBeat(line, words[4].Position)!.Value;
+        Report($"같은 낱말에 둘째 박자 {second}(빈 것)", session, session.Apply(path, again));
+        Console.WriteLine($"    → beats: {string.Join(" | ", session.BeatsOf(Line(session, id))!.Beats.Select(b => $"{b.Name}@{b.Position}"))} · empty=[{string.Join(",", session.EmptyBeats(Line(session, id)))}]");
+        Console.WriteLine($"    undo={session.Undo()} rev={session.Revision}");
+        line = Line(session, id);
+
+        // (c) 그 박자에 카메라 커맨드 — 칸을 채워 인자 열로.
+        session.Specs.TryGet("shot_zoom", out StageCommandSpec zoom);
+        string?[] values = new string?[zoom.Args.Count];
+        values[0] = "1.15";
+        values[zoom.DurationArgIndex] = "12fr";
+        bool composed = LineEditor.TryComposeArguments(zoom, values, out IReadOnlyList<string> arguments, out string why);
+        Console.WriteLine($"  TryComposeArguments(shot_zoom, [1.15, 12fr]) → {composed} [{string.Join(" ", arguments)}] {why}");
+        EditOutcome added = session.Apply(path, new AddCommand(lineId, name, "shot_zoom", arguments));
+        Report("카메라 더하기", session, added);
+        CommandAddress camera = added.Target!.Value;
+        line = Line(session, id);
+
+        // 거절의 꼴.
+        Report("거절: 없는 앵커", session, session.Apply(path, new AddCommand(lineId, "zz", "shot_zoom", arguments)));
+        Report("거절: 표에 없는 커맨드", session, session.Apply(path, new AddCommand(lineId, name, "sparkle", [])));
+        Report("거절: 길이 칸에 글", session, session.Apply(path, new SetValue(camera, "duration", "빨리")));
+        Console.WriteLine($"  TryComposeArguments(face, [∅, 03]) → {LineEditor.TryComposeArguments(session.Specs.TryGet("face", out StageCommandSpec face) ? face : zoom, [null, "03"], out _, out string missing)} 「{missing}」");
+
+        // (d) 지연 3프레임 — 속성 칸의 길(SetDelay: 뒤 커맨드도 함께) · 타임라인의 길(MoveBar alone: 그 막대만).
+        EditOutcome delayed = session.Apply(path, new SetDelay(camera, "3fr"));
+        Report("지연 3fr", session, delayed);
+        camera = delayed.Target!.Value;
+        line = Line(session, id);
+        TimelineBar bar = LineTimeline.Build(line.Read, AllKinds, new TypewriterPacing { UnitsPerSecond = ToolSettings.DefaultTypewriterSpeed }, MotionLibrary.None).Bars.First(b => b.Address == camera);
+        Console.WriteLine($"    → bar delay={TimeText.Token(bar.Delay)} floor={TimeText.Token(bar.Floor)} start={Us(bar.Start)}us length={TimeText.Token(bar.Duration ?? 0f)}");
+
+        // (d) 길이 +2프레임 — 막대의 오른쪽 끝.
+        LineEdit resize = TimelineEdits.ResizeBar(line.Read, camera, (bar.Duration ?? 0f) + 2f / DurationToken.FramesPerSecond)!;
+        Report($"길이 → {((SetValue)resize).Value}", session, session.Apply(path, resize));
+        line = Line(session, id);
+
+        // 인자 바꾸기.
+        Report("줌 1.15 → 1.3", session, session.Apply(path, new SetValue(camera, "zoom", "1.3")));
+        Report("거절: 없는 칸", session, session.Apply(path, new SetValue(camera, "amount", "1.3")));
+        EditOutcome loose = session.Apply(path, new SetValue(camera, "zoom", "abc"));
+        Report("수 칸에 글(abc) · 범위 밖(99)", session, loose);
+        if (loose.Changed) { session.Undo(); }
+        EditOutcome wide = session.Apply(path, new SetValue(camera, "zoom", "99"));
+        Report("범위 밖(99 — 범위 -6~8)", session, wide);
+        if (wide.Changed) { session.Undo(); }
+        Report("꼭 적는 칸을 비운다", session, session.Apply(path, new SetValue(camera, "zoom", null)));
+        Report("같은 값", session, session.Apply(path, new SetValue(camera, "zoom", "1.3")));
+        line = Line(session, id);
+
+        // (e) 복제 — 같은 때에. 그리고 되돌린다.
+        IReadOnlyList<LineEdit> duplicate = CommandClips.Duplicate(line.File.Script.Text, line.Read, camera, null, out CommandAddress copy);
+        Report($"복제({duplicate.Count}개의 조작) → {copy}", session, session.Apply(path, duplicate));
+        Console.WriteLine(Indented(Raw(Line(session, id))));
+        Console.WriteLine($"    undo={session.Undo()} rev={session.Revision} redo가능={session.CanRedo}");
+        line = Line(session, id);
+
+        // (b) 커맨드를 다른 앵커로 — 비게 된 박자는 같은 덩이에서 걷힌다(여기서는 face가 남아 걷히지 않는다).
+        IReadOnlyList<LineEdit> move = session.RemovingEmptiedBeats(line, CommandClips.Move(line.File.Script.Text, line.Read, new HashSet<CommandAddress> { camera }, LineBeatSchedule.EndBeat));
+        Report($"카메라를 「끝」으로({move.Count}개의 조작)", session, session.Apply(path, move));
+        Console.WriteLine($"    undo={session.Undo()} redo={session.Redo()} undo={session.Undo()} rev={session.Revision}");
+        line = Line(session, id);
+
+        // (e) 빼기 — 표정을 빼도 카메라가 남아 박자는 남는다.
+        CommandAddress expression = new(lineId, name, CommandKind.Expression, 0);
+        IReadOnlyList<LineEdit> remove = session.RemovingEmptiedBeats(line, CommandClips.Remove([expression]));
+        Report($"표정 빼기({remove.Count}개의 조작)", session, session.Apply(path, remove));
+        line = Line(session, id);
+
+        // 마지막 커맨드를 빼면 — 앞의 pause는 남는가, 박자는 걷히는가. 보고 되돌린다.
+        IReadOnlyList<LineEdit> last = session.RemovingEmptiedBeats(line, CommandClips.Remove([camera]));
+        Report($"마지막 커맨드 빼기({string.Join("+", last.Select(e => e.GetType().Name))})", session, session.Apply(path, last));
+        Console.WriteLine(Indented(string.Join('\n', Raw(Line(session, id)).Split('\n')[^3..])));
+        Console.WriteLine($"    → beats: {string.Join(" | ", session.BeatsOf(Line(session, id))!.Beats.Select(b => $"{b.Name}@{b.Position}"))} · empty=[{string.Join(",", session.EmptyBeats(Line(session, id)))}] · undo={session.Undo()}");
+        line = Line(session, id);
+
+        // 타임라인에서 막대 하나만 3프레임 늦춘다 — 뒤 커맨드를 제자리에 두는 조작 둘. 쓰지 않고 보기만 한다.
+        CommandAddress clear = new(lineId, "in", CommandKind.Screen, 1);
+        TimelineBar clearBar = LineTimeline.Build(line.Read, AllKinds, new TypewriterPacing { UnitsPerSecond = ToolSettings.DefaultTypewriterSpeed }, MotionLibrary.None).Bars.First(b => b.Address == clear);
+        Console.WriteLine($"  MoveBar(in/screen/1, +3fr, alone) → {string.Join(" ; ", TimelineEdits.MoveBar(line.Read, clear, clearBar.Delay + 3f / DurationToken.FramesPerSecond, alone: true).Cast<SetDelay>().Select(e => $"SetDelay({e.Target}, {e.Delay})"))}");
+        Console.WriteLine($"  MoveBar(in/screen/1, +3fr, 함께) → {string.Join(" ; ", TimelineEdits.MoveBar(line.Read, clear, clearBar.Delay + 3f / DurationToken.FramesPerSecond, alone: false).Cast<SetDelay>().Select(e => $"SetDelay({e.Target}, {e.Delay})"))}");
+        Report("거절: 앞선 기다림보다 당긴다", session, session.Apply(path, new SetDelay(clear, "5fr")));
+
+        // 종류 필터 — 같은 줄을 카메라만으로.
+        IReadOnlySet<CommandKind> onlyCamera = new HashSet<CommandKind> { CommandKind.Camera };
+        LineOutline filtered = LineOutline.Build(line.File.Script.Text, line.Read, onlyCamera);
+        Console.WriteLine($"  필터(카메라만): shown={filtered.ShownCommands} others=[{string.Join(" ", filtered.Steps.SelectMany(s => s.Others).GroupBy(o => o.Key).Select(g => $"{CommandKinds.Label(g.Key)}{g.Sum(o => o.Value)}"))}] bars={LineTimeline.Build(line.Read, onlyCamera, TypewriterPacing.Default, MotionLibrary.None).Bars.Count}");
+
+        // 6. 바늘 → Player에 보내는 값. 눈금은 「시작」이 0이고, 보내는 것은 줄이 도착한 때가 0이다.
+        LineTimeline needle = LineTimeline.Build(line.Read, AllKinds, new TypewriterPacing { UnitsPerSecond = ToolSettings.DefaultTypewriterSpeed }, MotionLibrary.Load(path));
+        foreach (float shown in new[] { -0.6f, -0.2f, 0f, 0.5f })
+        {
+            float seconds = needle.DialogueStart + MathF.Round(shown * DurationToken.FramesPerSecond) / DurationToken.FramesPerSecond;
+            Console.WriteLine($"  seek: 눈금 {needle.DisplayTime(seconds)} → line=\"{line.Read.LineId}\" atUs={Us(seconds)} revision={session.Revision}");
+        }
+
+        Console.WriteLine($"  디스크의 연출 층 = 세션의 글: {File.ReadAllText(path).Replace("﻿", "") == line.File.Script.Text.Replace("﻿", "")}");
+        Console.WriteLine($"  게임 yarn이 다시 쓰였다: {File.GetLastWriteTimeUtc(game) > gameBefore} · 게임 yarn에 shot_zoom: {File.ReadAllText(game).Contains($"<<at {name} shot_zoom 1.3 14fr>>", StringComparison.Ordinal)} · .composed.json: {File.Exists(Path.Combine(staging, ComposeFolder.RecordFileName))}");
+        Console.WriteLine($"  Composed.Files: {string.Join(" · ", session.Composed?.Files.Select(f => $"{f.Layer}/{f.Name}:{f.Change}") ?? [])}");
+
+        // 다시 연다.
+        EditSession reopened = EditSession.Open(staging);
+        LibraryLine after = Line(reopened, id);
+        Console.WriteLine($"  [연출 층 — 다시 연 뒤] rev={reopened.Revision} undo={reopened.CanUndo} edited={reopened.IsEdited(after)}");
+        Console.WriteLine(Indented(Raw(after)));
+        Show(reopened, id);
+    }
+
+    // ── 3. 밀린 박자 ────────────────────────────────────────────────────────
+
+    private static void LostBeat(string staging, string project)
+    {
+        const string id = "db01_024";
+        EditSession session = EditSession.Open(staging);
+        string dialogue = Path.Combine(project, "stories", "dune_bazaar", "exported", "yarn", "dune_bazaar_01_camp.yarn");
+
+        // 작가가 글을 고쳤다(디렉터가 대사 층을 다시 냈다).
+        File.WriteAllText(dialogue, File.ReadAllText(dialogue).Replace("천막 안은 바람이 안 불어서 좋네요.", "천막 안은 모래가 안 들어와서 좋네요.", StringComparison.Ordinal));
+        File.SetLastWriteTimeUtc(dialogue, DateTime.UtcNow.AddSeconds(2));
+        Console.WriteLine($"  Refresh()={session.Refresh()} rev={session.Revision} notes=[{string.Join(" · ", session.Composed?.Result.Notes.Select(n => $"{n.Kind}:{n.LineId}{(n.BeatsMoved ? "(박자)" : "")}") ?? [])}]");
+
+        LibraryLine line = Line(session, id);
+        LineState state = session.StateOf(line)!;
+        Console.WriteLine($"  StateOf: review={state.Review is not null} beatsMoved={state.BeatsMoved} old=「{state.Review?.OldText}」 new=「{state.Review?.NewText}」");
+        Console.WriteLine($"  accepted=「{state.Review?.Accepted}」");
+
+        BeatLine beats = session.BeatsOf(line)!;
+        IReadOnlyList<WordSpot> words = BeatWords.Split(beats.Body);
+        Console.WriteLine($"  BeatsOf(새 글): body=「{beats.Body}」 {string.Join(" | ", beats.Beats.Select(b => $"#{b.Index} {b.Name}@{b.Position} word={(BeatWords.WordAt(words, b.Position)?.Label ?? "글 끝")}"))}");
+        Console.WriteLine($"  연출 층의 줄(옛 글): 「{line.Read.Body}」 steps=[{string.Join(",", line.Read.Steps.Select(s => $"{s.Name}:{s.Kind}@{s.Position}"))}]");
+
+        BeatSpot lost = beats.Beats.First(b => b.Movable && BeatWords.WordAt(words, b.Position) is null);
+        Report($"밀린 박자 {lost.Name} → 「{words[4].Label}」", session, session.PlaceBeat(line, lost.Index, words[4].Position));
+        line = Line(session, id);
+        Console.WriteLine($"  놓은 뒤: review={session.StateOf(line)?.Review is not null} body=「{line.Read.Body}」");
+        Console.WriteLine(Indented(Raw(line)));
+
+        // 확인만 — 옮기지 않고. 박자가 없는 줄의 글을 고친다.
+        File.WriteAllText(dialogue, File.ReadAllText(dialogue).Replace("대장님이 돌아오셨다!", "대장님께서 돌아오셨다!", StringComparison.Ordinal));
+        File.SetLastWriteTimeUtc(dialogue, DateTime.UtcNow.AddSeconds(4));
+        session.Refresh();
+        LibraryLine other = Line(session, "db01_025");
+        Console.WriteLine($"  db01_025: review={session.StateOf(other)?.Review is not null} beatsMoved={session.StateOf(other)?.BeatsMoved}");
+        Report("Accept(db01_025)", session, session.Accept(other));
+        Console.WriteLine($"  확인한 뒤: review={session.StateOf(Line(session, "db01_025"))?.Review is not null} body=「{Line(session, "db01_025").Read.Body}」 · Accept를 또={session.Accept(Line(session, "db01_025")).Changed}");
+    }
+
+    // ── 5. 줄 목록 ──────────────────────────────────────────────────────────
+
+    private static void LineList(EditSession session)
+    {
+        ScriptLibrary library = session.Library;
+        Console.WriteLine($"  chapters={library.Chapters.Count} scenes={library.Chapters.Sum(c => c.Scenes.Count)} episodes={library.Chapters.Sum(c => c.Scenes.Sum(s => s.Episodes.Count))} files={library.Files.Count}");
+
+        StoryEpisode episode = library.Chapters[0].Scenes[0].Episodes[0];
+        Console.WriteLine($"  episode {episode.Id} 「{episode.Title}」 node={episode.NodeName} lines={episode.Lines.Count}");
+
+        for (int i = 0; i < episode.Lines.Count; i++)
+        {
+            LibraryLine line = episode.Lines[i];
+            LineState? state = session.StateOf(line);
+            string todo = state?.Review is null ? state?.NoStaging == true ? "연출 없음" : "-" : state.BeatsMoved ? "다시 볼 것 · 박자" : "다시 볼 것";
+
+            // 종류마다의 수와 요약 — 줄 읽기에 이미 있다(파일을 다시 읽지 않는다).
+            string counts = string.Join(" ", DirectorKinds.Where(k => line.Count(k) > 0).Select(k => $"{CommandKinds.Label(k)}{line.Count(k)}"));
+            IEnumerable<string> summary = line.Read.Steps.SelectMany(s => s.Commands)
+                .Where(c => c.Spec is { } spec && CommandKinds.IsDirectorKind(spec.Kind))
+                .Select(c => $"{CommandKinds.Label(c.Spec.Kind)}:{c.Name}");
+            Console.WriteLine($"  {i + 1,2} {line.Id} [{todo}] box={line.Read.Box?.ToString() ?? "-"} 「{line.Read.Speaker}」 {Short(line.Read.Body)} · {counts} · {string.Join(",", summary.Take(4))}{(summary.Count() > 4 ? $" +{summary.Count() - 4}" : "")}");
+        }
+    }
+
+    private static string Short(string text) => text.Length <= 14 ? text : text[..14] + "…";
+
+    private static void Head(string title) => Console.WriteLine($"\n== {title} ==");
+}

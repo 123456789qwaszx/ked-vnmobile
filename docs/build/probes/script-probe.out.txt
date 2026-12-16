@@ -1,0 +1,167 @@
+
+===== 8. stories of a ked project =====
+project name=「견본 작품」 player=0.6 folder=sample-project
+  story name=dune_bazaar title=「모래 시장」 manuscripts=1 staging=True game=True dialogueYarn=True
+
+===== 4. chapters > scenes > episodes (display order) =====
+chapter dune_bazaar_01 「모래 시장 1편」
+  scene bazaar 「모래 시장의 거리」 root=dune_bazaar_01_bazaar_01 splitEntry=False
+    ⌂ dune_bazaar_01_bazaar_01 「흥정꾼 납시오」 lines=12
+    · dune_bazaar_01_bazaar_02 「아무것도 하지 않기」 lines=10
+  scene camp 「상회의 천막 안」 root=dune_bazaar_01_camp_01 splitEntry=False
+    ⌂ dune_bazaar_01_camp_01 「돌아온 대장」 lines=8
+    · dune_bazaar_01_camp_02 「즉흥 환영사」 lines=9
+    · dune_bazaar_01_camp_03 「굴의 막대」 lines=15
+  scene tunnel 「굴 지름길 — 서리의 이야기 속」 root=dune_bazaar_01_tunnel_01 splitEntry=False
+    ⌂ dune_bazaar_01_tunnel_01 「하나 남은 길목」 lines=7
+        ⑂ dune_bazaar_01_tunnel_aside 「무너진 쪽의 틈」 lines=2
+  scene camp_2 「상회의 천막 안」 root=dune_bazaar_01_camp_2_01 splitEntry=False
+    ⌂ dune_bazaar_01_camp_2_01 「은화 스무 닢」 lines=14
+    · dune_bazaar_01_camp_2_02 「넌 못 간다」 lines=13
+        ⑂ dune_bazaar_01_camp_2_tip 「여행자의 귀띔」 lines=2
+Hangul.Matches("흥정꾼 납시오", "ㅎㅈ") = True
+Hangul.Matches("흥정꾼 납시오", "납") = True
+Hangul.Matches("흥정꾼 납시오", "나") = True
+Hangul.Matches("흥정꾼 납시오", "ㅈㅎ") = False
+Hangul.Matches("dune_bazaar_01", "BAZ") = True
+
+===== 5. cards of each episode (reading order) =====
+board sf_8fy667hj name=dune_bazaar_01: dialogue cards=10 episode cards=8 branch cards=2
+  dune_bazaar_01_bazaar_01: 흥정꾼 납시오 [node nd_a7gimpql name=dune_bazaar_01_bazaar_01 mark=dune_bazaar_01_bazaar_01] lines=12
+  dune_bazaar_01_bazaar_02: 아무것도 하지 않기 [node nd_42zwpavt name=dune_bazaar_01_bazaar_02 mark=dune_bazaar_01_bazaar_02] lines=10
+  dune_bazaar_01_camp_01: 돌아온 대장 [node nd_flb7hza9 name=dune_bazaar_01_camp_01 mark=dune_bazaar_01_camp_01] lines=8
+  dune_bazaar_01_camp_02: 즉흥 환영사 [node nd_ef0z4daf name=dune_bazaar_01_camp_02 mark=dune_bazaar_01_camp_02] lines=9
+  dune_bazaar_01_camp_03: 굴의 막대 [node nd_x1p3sl2j name=dune_bazaar_01_camp_03 mark=dune_bazaar_01_camp_03] lines=15
+  dune_bazaar_01_tunnel_01: 하나 남은 길목 [node nd_69e2x415 name=dune_bazaar_01_tunnel_01 mark=dune_bazaar_01_tunnel_01] lines=7
+  dune_bazaar_01_tunnel_01: ⑂ 무너진 쪽의 틈 [node nd_cqqlcnr3 name=dune_bazaar_01_tunnel_aside mark=-] lines=2 called before line db01_058 (#4) homeHere=True entryCondition=none
+  dune_bazaar_01_camp_2_01: 은화 스무 닢 [node nd_yoaj7fz8 name=dune_bazaar_01_camp_2_01 mark=dune_bazaar_01_camp_2_01] lines=14
+  dune_bazaar_01_camp_2_02: 넌 못 간다 [node nd_a79j1kcj name=dune_bazaar_01_camp_2_02 mark=dune_bazaar_01_camp_2_02] lines=13
+  dune_bazaar_01_camp_2_02: ⑂ 여행자의 귀띔 [node nd_0ic43hyg name=dune_bazaar_01_camp_2_tip mark=-] lines=2 called before line db01_087 (#12) homeHere=True entryCondition=BeginIf:trust 1 이상
+
+===== 6. speakers =====
+  「???」 key=(없음) color=- fill=-
+  「마루」 key=maru color=- fill=-
+  「다인」 key=dain color=- fill=-
+  「서리」 key=seori color=- fill=-
+  「흰 경비」 key=guard_white color=- fill=-
+  「여행자」 key=traveler color=- fill=-
+unlisted before: (none)
+unlisted after typing a new name: 「지나가던 상인」×1
+AddSpeakers -> 「지나가던 상인」 key=temp_jinagadeon_sangin; unlisted now: (none)
+SetSpeakerColor -> True, color now #D32F2F
+  suggest("ㅁ") = [마루]
+  suggest("마") = [마루]
+  suggest("ㄷㅇ") = [다인]
+  suggest("인") = [다인, 지나가던 상인]
+  suggest("?") = [???]
+  suggest("") = [???, 마루, 다인, 서리, 흰 경비, 여행자, 지나가던 상인]
+
+===== 1. line operations =====
+active: db01_001 db01_002 db01_003 db01_004 db01_005 db01_006 db01_007 db01_008 db01_009 db01_010 db01_011 db01_012
+    [Changed kind=Structure node=- fromHistory=False revision=1]
+InsertScriptLine(card, 2) -> id=ln_9vbj91kv revision=1 text=「|」
+active: db01_001 db01_002 ln_9vbj91kv db01_003 db01_004 db01_005 db01_006 db01_007 db01_008 db01_009 db01_010 db01_011 db01_012
+    [Changed kind=DialogueContent node=- fromHistory=False revision=2]
+SetScriptLineText(new, 마루, 새 줄) -> null; revision=2
+    [Changed kind=DialogueContent node=- fromHistory=False revision=3]
+SetScriptLineText(speaker only -> 다인) -> null; now 「다인: 새 줄」 revision=3
+    [Changed kind=DialogueContent node=- fromHistory=False revision=4]
+SetScriptLineText(narration: speaker "") -> null; speaker=「」 isEmpty=True
+same values -> null; editor.Revision 4->4
+forbidden text -> 「값이 {x}다 — 대사에 「{ }」를 쓸 수 없습니다. 게임이 아직 중괄호를 읽지 못해 그 에피소드가 통째로 빠집니다.」; text still 「새 줄」; editor.Revision 4->4
+unknown line -> null (no change, no refusal)
+unknown card -> throws InvalidOperationException: 'nd_nope'는 대사 노드가 아닙니다.
+    [Changed kind=Structure node=- fromHistory=False revision=5]
+after RetireScriptLine(new): all=db01_001 db01_002 ln_9vbj91kv(retired) db01_003 db01_004 db01_005 db01_006 db01_007 db01_008 db01_009 db01_010 db01_011 db01_012
+    [Changed kind=DialogueContent node=- fromHistory=False revision=6]
+  retired line text still readable: 「새 줄」; SetScriptLineText on a retired line -> null (text now 「은퇴한 줄을 고침」)
+    [Changed kind=DialogueContent node=- fromHistory=True revision=7]
+    [Changed kind=Structure node=- fromHistory=True revision=8]
+after Undo: all=db01_001 db01_002 ln_9vbj91kv db01_003 db01_004 db01_005 db01_006 db01_007 db01_008 db01_009 db01_010 db01_011 db01_012
+    [Changed kind=Structure node=- fromHistory=True revision=9]
+after Redo: all=db01_001 db01_002 ln_9vbj91kv(retired) db01_003 db01_004 db01_005 db01_006 db01_007 db01_008 db01_009 db01_010 db01_011 db01_012
+    [Changed kind=DialogueLines node=nd_a7gimpql fromHistory=False revision=10]
+ApplyScenarioText with '#line:ln_9vbj91kv' -> applied=True problems=0 summary=「유지 12 · 추가 1」
+  all=db01_001 db01_002 db01_003 db01_004 db01_005 db01_006 db01_007 db01_008 db01_009 db01_010 db01_011 db01_012 ln_0j6ikjgd ln_9vbj91kv(retired)
+line db01_058 of dune_bazaar_01_tunnel_01 carries detours [nd_cqqlcnr3]; homes=2
+    [Changed kind=Structure node=- fromHistory=False revision=11]
+  after retiring it: extension=gone; homes=1
+    [Changed kind=Structure node=- fromHistory=True revision=12]
+  after Undo: homes=2
+    [Changed kind=Structure node=- fromHistory=False revision=13]
+after MoveScriptLine(first, +1): db01_002 db01_001 db01_003 db01_004 db01_005 db01_006 db01_007 db01_008 db01_009 db01_010 db01_011 db01_012 ln_0j6ikjgd
+
+===== 2. undo / redo =====
+3 SetScriptLineText calls -> undo steps = 3; text back to original = True; project object replaced by Undo = True; CanRedo=True
+Batch(insert + 2 edits) -> undo steps = 1; CanRedo cleared by a new edit: True
+130 edits -> undo steps kept = 100; text after undoing all = 「29」 (suffix of the 30th edit remains)
+snapshot = 36033 chars; Encode 0.93 ms, Decode 2.41 ms (avg of 200)
+undo twice after (card A edit, card B edit, AddSpeaker): speaker gone=True, B restored=True, A still edited=True
+
+===== 3. dirty tracking / outside change =====
+stamp: files=2 bytes=36014; dirty=False; changedOutside=[]
+after edit: dirty=True
+after undo: dirty=False (content compare, not a flag)
+another writer touched the board file: changedOutside=[story/sf_8fy667hj.vnstory.json]
+  -> save refused (ProjectStore.Save not called)
+same bytes written back (new mtime): changedOutside=[]
+a file under exported/ changed: changedOutside=[]
+saved: dirty=False changedOutside=[]
+
+===== 7. formatting survives SetScriptLineText? =====
+sample has writerMarks in files: False
+line db01_005: 「마루: 모래 시장 제일의 흥정꾼, 마루 님이 납셨다! 길을 비켜라!」 writerBase=WriterBase { Font = , Size = 15, Bold = False, Color = , LineSpacing = 140 } align=Left
+    [Changed kind=WriterMarks node=nd_a7gimpql]
+    [Changed kind=WriterMarks node=nd_a7gimpql]
+    [Changed kind=WriterMarks node=nd_a7gimpql]
+    [Changed kind=WriterMarks node=nd_a7gimpql]
+    [Changed kind=WriterMarks node=nd_a7gimpql]
+    [Changed kind=WriterMarks node=nd_a7gimpql]
+    [Changed kind=WriterMarks node=nd_a7gimpql]
+built: 「모래 시장 제일의 흥정꾼, 마루 님이 납셨다! 길을 비켜라!」 [10,3 「흥정꾼」 B color=#D32F2F] [15,4 「마루 님」 I fill=#FFF59D grow=2] align=Center lineSpacing=160
+in the board file:
+"writerMarks": {
+        "db01_005": [
+          {
+            "start": 10,
+            "length": 3,
+            "bold": true,
+            "color": "#D32F2F"
+          },
+          {
+            "start": 15,
+            "length": 4,
+            "italic": true,
+            "fill": "#FFF59D",
+            "grow": 2
+          }
+        ]
+      },
+      "writerAlign": "center", …
+  "writerAlign": "center",   // writerBase.lineSpacing: 160
+reloaded: 「모래 시장 제일의 흥정꾼, 마루 님이 납셨다! 길을 비켜라!」 [10,3 「흥정꾼」 B color=#D32F2F] [15,4 「마루 님」 I fill=#FFF59D grow=2] align=Center lineSpacing=160
+SetScriptLineText(insert 3 chars before the spans) -> null
+  saved+reloaded: 「과연 모래 시장 제일의 흥정꾼, 마루 님이 납셨다! 길을 비켜라!」 [13,3 「흥정꾼」 B color=#D32F2F] [18,4 「마루 님」 I fill=#FFF59D grow=2] align=Center lineSpacing=160
+  replace 「흥정꾼」→「흥정의 달인」: 「과연 모래 시장 제일의 흥정의 달인, 마루 님이 납셨다! 길을 비켜라!」 [13,6 「흥정의 달인」 B color=#D32F2F] [21,4 「마루 님」 I fill=#FFF59D grow=2] align=Center lineSpacing=160
+  type 「께서」 right after 「마루 님」: 「과연 모래 시장 제일의 흥정의 달인, 마루 님께서이 납셨다! 길을 비켜라!」 [13,6 「흥정의 달인」 B color=#D32F2F] [21,6 「마루 님께서」 I fill=#FFF59D grow=2] align=Center lineSpacing=160
+  speaker only changed: 「과연 모래 시장 제일의 흥정의 달인, 마루 님께서이 납셨다! 길을 비켜라!」 [13,6 「흥정의 달인」 B color=#D32F2F] [21,6 「마루 님께서」 I fill=#FFF59D grow=2] align=Center lineSpacing=160
+  whole text replaced: 「전혀 다른 문장입니다.」 (no spans) align=Center lineSpacing=160
+  undo: 「과연 모래 시장 제일의 흥정의 달인, 마루 님께서이 납셨다! 길을 비켜라!」 [13,6 「흥정의 달인」 B color=#D32F2F] [21,6 「마루 님께서」 I fill=#FFF59D grow=2] align=Center lineSpacing=160
+  retired+saved+reloaded: marks kept for retired line = True
+exported yarn line: 다인: 과연 모래 시장 제일의 흥정의 달인, 마루 님께서이 납셨다! 길을 비켜라! #line:db01_005
+
+===== 9. cost (ms, this Linux box) =====
+project files: manifest + 1 board file(s) = 36416 bytes
+ProjectStore.Load ×5                  2.80     2.48     2.34     2.35     1.72
+SetScriptLineText ×5                  1.42     1.21     1.16     1.12     1.04
+ProjectStore.Save ×5 (after edit)     3.24     2.87     2.75     3.10     3.12
+ProjectDiskStamp.Read ×5              0.27     0.09     0.07     0.11     0.07
+ProjectSnapshotCodec.Encode ×5        1.31     1.23     1.20     1.18     5.72
+ExportAll new service (1st)           5.58   validations=1 written=1 yarn=4 refused=0 notice=null
+ExportAll same service, no edit ×3    3.14     2.87     2.93   validations=1
+ExportAll same service, text edit ×3    3.77     3.97     3.57   validations=1
+ExportAll new service each ×3         4.16     3.98     3.37
+ExportDelivery.Deliver ×3            14.76     0.73     0.71
+  delivery: sent=[진행 JSON game/story/dune_bazaar] held=[대사 Yarn] missing=0 failed=0
+  story: dune_bazaar hasStaging=True gameFolder=game/story/dune_bazaar
+a progression file of a chapter not in 'entries' (dune_bazaar_01_copy): removed by ExportAll = [dune_bazaar_01_copy]

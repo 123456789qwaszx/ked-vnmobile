@@ -164,7 +164,7 @@ public partial class HangulTestView : UserControl, ILeave
         }, RoutingStrategies.Tunnel);
         box.TextChanged += (_, _) =>
         {
-            if (_building) return;
+            if (_building || (box.Text ?? "") == line.Text) return;   // 처음 글을 넣을 때도 온다
             var text = box.Text ?? "";
             if (_s.Data.Enter == EnterMode.Newline && (text.Contains('\n') || text.Contains('\r')))
             {

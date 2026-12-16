@@ -1,0 +1,638 @@
+// 조사용 — 들여온 도메인(vendor 사본의 사본)을 견본의 사본에 대고 불러 본다. 저장소의 파일은 건드리지 않는다.
+using System.Diagnostics;
+using System.Text;
+using Vn.Authoring.Chapters;
+using Vn.Authoring.Editing;
+using Vn.Authoring.Model;
+using Vn.Authoring.Script;
+using Vn.Authoring.Serialization;
+using Vn.Authoring.Text;
+using KlProject = Kl.Core.KedProject;
+using VnKedProject = Vn.Authoring.Serialization.KedProject;
+using VnProjectFolder = Vn.Authoring.Serialization.ProjectFolder;
+
+namespace Probe;
+
+public static class Program
+{
+    /// <summary>판 파일의 폴더 — ProjectStore.StoryFolderName은 internal이라 여기서 적는다(판마다의 자리는 StoryFile.RelativePath).</summary>
+    private const string StoryFolder = "story";
+
+    private static void H(string title) => Console.WriteLine($"\n===== {title} =====");
+
+    private static void P(string text) => Console.WriteLine(text);
+
+    public static int Main(string[] args)
+    {
+        Console.OutputEncoding = new UTF8Encoding(false);
+        string kedRoot = Path.GetFullPath(args[0]);
+
+        if (args.Length > 1 && args[1] == "once")
+        {
+            Once(kedRoot);   // 9 — 새 프로세스에서 한 번씩(처음 부르는 값 · 크기에 따른 값)
+            return 0;
+        }
+
+        string manifest = Stories(kedRoot);                     // 8
+        ProjectLoadResult loaded = ProjectStore.Load(manifest);
+        Structure(loaded.Project);                              // 4
+        Cards(loaded.Project);                                  // 5
+        Speakers(loaded.Project);                               // 6
+        LineOperations(loaded.Project);                         // 1
+        UndoRedo(ProjectStore.Load(manifest).Project);          // 2
+        DirtyAndSave(manifest);                                 // 3
+        Formatting(manifest);                                   // 7
+        Cost(manifest);                                         // 9
+        return 0;
+    }
+
+    // ── 8. 이야기 목록 ─────────────────────────────────────────────────────
+    private static string Stories(string kedRoot)
+    {
+        H("8. stories of a ked project");
+        Kl.Core.ProjectRead read = KlProject.Read(kedRoot);
+
+        if (read.Project is not { } view)
+        {
+            throw new InvalidDataException(read.Problem);
+        }
+
+        P($"project name=「{view.Name}」 player={view.Player} folder={Path.GetFileName(view.Folder)}");
+        string? first = null;
+
+        foreach (Kl.Core.ProjectStory story in view.Stories)
+        {
+            // 이야기의 이름은 폴더 이름이다. 사람이 읽는 제목은 원고(vnproject)의 title — 원고를 읽어야 안다.
+            VnProjectFolder.Found found = VnProjectFolder.Find(story.Folder);
+            string title = found.IsFound ? ProjectManifestJson.Read(File.ReadAllText(found.ManifestPath!)).Title : $"({found.Problem})";
+            P($"  story name={story.Name} title=「{title}」 manuscripts={story.Manuscripts.Count} staging={story.HasStaging} game={story.HasGame} dialogueYarn={story.HasDialogue}");
+            first ??= found.ManifestPath;
+        }
+
+        return first ?? throw new InvalidDataException("이야기가 없다");
+    }
+
+    // ── 4. 목차 ───────────────────────────────────────────────────────────
+    private static void Structure(StoryProject project)
+    {
+        H("4. chapters > scenes > episodes (display order)");
+
+        // 데스크톱의 차례: 챕터는 ChapterId의 OrdinalIgnoreCase 차례(ChapterGraphView.ChapterEntries), 장면 · 에피소드는 ChapterSceneGrouping.
+        foreach (ChapterDocument chapter in project.Chapters.OrderBy(item => item.ChapterId, StringComparer.OrdinalIgnoreCase))
+        {
+            ChapterGraphModel model = chapter.ToGraphModel(chapter.ChapterId);
+            IReadOnlyList<BranchCardHome> homes = ChapterBranchCards.HomesOf(project, chapter.ChapterId);
+            P($"chapter {chapter.ChapterId} 「{chapter.ShownName}」");
+
+            foreach (ChapterScene scene in ChapterSceneGrouping.Of(model))
+            {
+                P($"  scene {scene.SceneId} 「{scene.DisplayName}」 root={scene.RootEpisodeId} splitEntry={scene.HasSplitEntry}");
+
+                foreach (ChapterEpisode episode in scene.Episodes)
+                {
+                    bool home = string.Equals(scene.RootEpisodeId, episode.EpisodeId, StringComparison.Ordinal);
+                    int lines = EpisodeNaming.CardFor(project, chapter.ChapterId, episode.EpisodeId)?.Script.ActiveLines.Count() ?? 0;
+                    P($"    {(home ? "⌂" : "·")} {episode.EpisodeId} 「{episode.ShownTitle}」 lines={lines}");
+
+                    foreach (BranchCardHome branch in homes.Where(item => string.Equals(item.EpisodeId, episode.EpisodeId, StringComparison.Ordinal)))
+                    {
+                        P($"        ⑂ {branch.Card.Name} 「{EpisodeNaming.BranchTitleOf(branch.Card)}」 lines={branch.Card.Script.ActiveLines.Count()}");
+                    }
+                }
+            }
+        }
+
+        // 찾기 — 도메인의 Hangul.Matches 한 벌(초성 · 조합 중인 끝 글자).
+        foreach ((string name, string query) in new[] { ("흥정꾼 납시오", "ㅎㅈ"), ("흥정꾼 납시오", "납"), ("흥정꾼 납시오", "나"), ("흥정꾼 납시오", "ㅈㅎ"), ("dune_bazaar_01", "BAZ") })
+        {
+            P($"Hangul.Matches(\"{name}\", \"{query}\") = {Hangul.Matches(name, query)}");
+        }
+    }
+
+    // ── 5. 에피소드의 카드들 ──────────────────────────────────────────────
+    public sealed record EpisodeCard(DialogueNode Card, string Label, bool IsBranch, string? CalledBeforeLineId, bool HomeIsHere);
+
+    /// <summary>그 에피소드의 카드들 — 에피소드 카드 하나, 그 뒤에 그 카드의 대본 차례로 부르는 분기 카드(한 번씩).</summary>
+    public static IReadOnlyList<EpisodeCard> CardsOf(StoryProject project, string chapterId, string episodeId)
+    {
+        var cards = new List<EpisodeCard>();
+
+        if (EpisodeNaming.CardFor(project, chapterId, episodeId) is not { } main)
+        {
+            return cards;
+        }
+
+        cards.Add(new EpisodeCard(main, EpisodeNaming.ShownNameOf(project, main), IsBranch: false, null, HomeIsHere: true));
+
+        HashSet<string> homesHere = ChapterBranchCards.HomesOf(project, chapterId)
+            .Where(home => string.Equals(home.EpisodeId, episodeId, StringComparison.Ordinal))
+            .Select(home => home.Card.Id)
+            .ToHashSet(StringComparer.Ordinal);
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+
+        foreach (ScriptLine line in main.Script.ActiveLines)
+        {
+            foreach (string target in main.FindExtension(line.Id)?.DetourTargetNodeIds ?? [])
+            {
+                if (project.FindDialogue(target) is { IsBranchCard: true } branch && seen.Add(branch.Id))
+                {
+                    cards.Add(new EpisodeCard(branch, "⑂ " + EpisodeNaming.BranchTitleOf(branch), IsBranch: true, line.Id, homesHere.Contains(branch.Id)));
+                }
+            }
+        }
+
+        return cards;
+    }
+
+    private static void Cards(StoryProject project)
+    {
+        H("5. cards of each episode (reading order)");
+
+        foreach (ChapterDocument chapter in project.Chapters)
+        {
+            StoryFile board = EpisodeNaming.BoardOf(project, chapter.ChapterId)!;
+            P($"board {board.Id} name={board.Name}: dialogue cards={board.Nodes.OfType<DialogueNode>().Count()} " +
+              $"episode cards={board.Nodes.OfType<DialogueNode>().Count(card => !card.IsBranchCard)} branch cards={board.Nodes.OfType<DialogueNode>().Count(card => card.IsBranchCard)}");
+
+            foreach (ChapterEpisode episode in chapter.Episodes)
+            {
+                foreach (EpisodeCard card in CardsOf(project, chapter.ChapterId, episode.EpisodeId))
+                {
+                    string where = card.CalledBeforeLineId is { } lineId
+                        ? $" called before line {lineId} (#{IndexOf(project, chapter.ChapterId, episode.EpisodeId, lineId)}) homeHere={card.HomeIsHere}" +
+                          $" entryCondition={(card.Card.Script.ActiveLines.FirstOrDefault() is { } head && card.Card.FindExtension(head.Id)?.Transition is { } gate ? gate.Kind + ":" + gate.ConditionId : "none")}"
+                        : string.Empty;
+                    P($"  {episode.EpisodeId}: {card.Label} [node {card.Card.Id} name={card.Card.Name} mark={card.Card.MarkedEpisodeId ?? "-"}] lines={card.Card.Script.ActiveLines.Count()}{where}");
+                }
+            }
+        }
+    }
+
+    private static int IndexOf(StoryProject project, string chapterId, string episodeId, string lineId) =>
+        EpisodeNaming.CardFor(project, chapterId, episodeId)!.Script.ActiveLines.Select(line => line.Id).ToList().IndexOf(lineId) + 1;
+
+    // ── 6. 화자 ───────────────────────────────────────────────────────────
+    private static void Speakers(StoryProject project)
+    {
+        H("6. speakers");
+
+        foreach (Speaker speaker in project.Speakers)   // 목록의 차례가 곧 보이는 차례다
+        {
+            P($"  「{speaker.Name}」 key={(speaker.CharacterId.Length == 0 ? "(없음)" : speaker.CharacterId)} color={speaker.Color?.Hex ?? "-"} fill={speaker.Fill?.Hex ?? "-"}");
+        }
+
+        P("unlisted before: " + Show(UnlistedSpeakers.Of(project)));
+
+        var editor = new ProjectEditor(project);
+        DialogueNode card = project.EnumerateNodes().OfType<DialogueNode>().First();
+        ScriptLine line = card.Script.ActiveLines.First();
+        string text = card.Script.Text(line.Id).Text;
+        editor.SetScriptLineText(card.Id, line.Id, "지나가던 상인", text);
+        P("unlisted after typing a new name: " + Show(UnlistedSpeakers.Of(editor.Project)));
+
+        IReadOnlyList<Speaker> added = editor.AddSpeakers(UnlistedSpeakers.Of(editor.Project).Select(entry => entry.Name));
+        P($"AddSpeakers -> {string.Join(", ", added.Select(speaker => $"「{speaker.Name}」 key={speaker.CharacterId}"))}; unlisted now: {Show(UnlistedSpeakers.Of(editor.Project))}");
+        P($"SetSpeakerColor -> {editor.SetSpeakerColor("마루", new WriterRgb(0xD3, 0x2F, 0x2F))}, color now {editor.Project.FindSpeaker("마루")?.Color}");
+
+        // 자동완성 — 데스크톱의 SpeakerSuggest: names().Where(name => Hangul.Matches(name, 친 글 + 조합 중인 글)), 하나로 좁혀져 그 이름과 같으면 비운다.
+        foreach (string query in new[] { "ㅁ", "마", "ㄷㅇ", "인", "?", "" })
+        {
+            P($"  suggest(\"{query}\") = [{string.Join(", ", editor.Project.Speakers.Select(speaker => speaker.Name).Where(name => Hangul.Matches(name, query)))}]");
+        }
+
+        while (editor.CanUndo)
+        {
+            editor.Undo();
+        }
+
+        static string Show(IReadOnlyList<UnlistedSpeakers.Entry> entries) =>
+            entries.Count == 0 ? "(none)" : string.Join(", ", entries.Select(entry => $"「{entry.Name}」×{entry.Lines}"));
+    }
+
+    // ── 1. 줄 조작 ────────────────────────────────────────────────────────
+    private static void LineOperations(StoryProject project)
+    {
+        H("1. line operations");
+        var editor = new ProjectEditor(project);
+        editor.Changed += (_, change) => P($"    [Changed kind={change.Kind} node={change.NodeId ?? "-"} fromHistory={change.FromHistory} revision={editor.Revision}]");
+
+        ChapterDocument chapter = editor.Project.Chapters[0];
+        string episodeId = chapter.Episodes[0].EpisodeId;
+        string cardId = EpisodeNaming.CardFor(editor.Project, chapter.ChapterId, episodeId)!.Id;
+        DialogueNode Card() => editor.Project.FindDialogue(cardId)!;   // 되돌리기는 객체를 통째로 갈아 끼운다 — 늘 Id로 다시 찾는다
+        string Dump(bool all = false) => string.Join(" ", (all ? Card().Script.Lines : Card().Script.ActiveLines)
+            .Select(line => line.Id + (line.IsRetired ? "(retired)" : string.Empty)));
+
+        P("active: " + Dump());
+        string below = Card().Script.ActiveLines.ElementAt(1).Id;
+
+        // (a) 그 줄 바로 아래에 빈 줄 — 자리는 Script.Lines(은퇴한 줄 포함)의 자리다.
+        int at = Card().Script.Lines.FindIndex(line => string.Equals(line.Id, below, StringComparison.Ordinal)) + 1;
+        ScriptLine added = editor.InsertScriptLine(cardId, at);
+        P($"InsertScriptLine(card, {at}) -> id={added.Id} revision={added.Revision} text=「{Card().Script.Text(added.Id).Speaker}|{Card().Script.Text(added.Id).Text}」");
+        P("active: " + Dump());
+
+        // (b) 화자와 대사 · 화자만 · 지문
+        P($"SetScriptLineText(new, 마루, 새 줄) -> {editor.SetScriptLineText(cardId, added.Id, "마루", "새 줄") ?? "null"}; revision={Card().Script.FindLine(added.Id)!.Revision}");
+        P($"SetScriptLineText(speaker only -> 다인) -> {editor.SetScriptLineText(cardId, added.Id, "다인", Card().Script.Text(added.Id).Text) ?? "null"}; now 「{Card().Script.Text(added.Id).Speaker}: {Card().Script.Text(added.Id).Text}」 revision={Card().Script.FindLine(added.Id)!.Revision}");
+        P($"SetScriptLineText(narration: speaker \"\") -> {editor.SetScriptLineText(cardId, added.Id, string.Empty, Card().Script.Text(added.Id).Text) ?? "null"}; speaker=「{Card().Script.Text(added.Id).Speaker}」 isEmpty={Card().Script.Text(added.Id).Speaker.Length == 0}");
+
+        // (c) 바꿀 것이 없다 · 받지 않는 글자 · 없는 줄 · 없는 카드
+        long before = editor.Revision;
+        P($"same values -> {editor.SetScriptLineText(cardId, added.Id, string.Empty, "새 줄") ?? "null"}; editor.Revision {before}->{editor.Revision}");
+        P($"forbidden text -> 「{editor.SetScriptLineText(cardId, added.Id, string.Empty, "값이 {x}다")}」; text still 「{Card().Script.Text(added.Id).Text}」; editor.Revision {before}->{editor.Revision}");
+        P($"unknown line -> {editor.SetScriptLineText(cardId, "ln_nope", "a", "b") ?? "null"} (no change, no refusal)");
+
+        try
+        {
+            editor.SetScriptLineText("nd_nope", added.Id, "a", "b");
+        }
+        catch (InvalidOperationException refused)
+        {
+            P($"unknown card -> throws InvalidOperationException: {refused.Message}");
+        }
+
+        // (d) 지우기 = 은퇴. 지운 줄은 Lines에 남고 ActiveLines에서 빠진다. 본문도 남는다.
+        editor.RetireScriptLine(cardId, added.Id);
+        P("after RetireScriptLine(new): all=" + Dump(all: true));
+        P($"  retired line text still readable: 「{Card().Script.Text(added.Id).Text}」; SetScriptLineText on a retired line -> {editor.SetScriptLineText(cardId, added.Id, string.Empty, "은퇴한 줄을 고침") ?? "null"} (text now 「{Card().Script.Text(added.Id).Text}」)");
+        editor.Undo();   // 방금 고친 것
+
+        // (e) 되살리기 — 편집 명령이 없다. 되돌리기뿐이다.
+        editor.Undo();
+        P("after Undo: all=" + Dump(all: true));
+        editor.Redo();
+        P("after Redo: all=" + Dump(all: true));
+
+        // 글로 다시 넣어도(#line: 신원을 밝혀도) 은퇴한 Id는 되살아나지 않는다 — 새 Id가 선다.
+        string scenario = string.Join("\n", Card().Script.ActiveLines.Select(line => Card().Script.Text(line.Id))
+            .Zip(Card().Script.ActiveLines, (text, line) => (text.Speaker.Length > 0 ? text.Speaker + ": " : string.Empty) + text.Text + " #line:" + line.Id)
+            .Append("되살릴 줄 #line:" + added.Id));
+        ScenarioPasteOutcome pasted = editor.ApplyScenarioText(cardId, scenario, confirmDeletes: true, strict: true);
+        P($"ApplyScenarioText with '#line:{added.Id}' -> applied={pasted.Applied} problems={pasted.Problems.Count} summary=「{pasted.Summary()}」");
+        P("  all=" + Dump(all: true));
+
+        // (f) 분기점이 달린 줄을 지우면 그 줄의 분기(LineExtensions)도 함께 접힌다.
+        (DialogueNode caller, ScriptLine callerLine) = editor.Project.EnumerateNodes().OfType<DialogueNode>()
+            .SelectMany(node => node.Script.ActiveLines.Select(line => (node, line)))
+            .First(pair => pair.node.FindExtension(pair.line.Id)?.DetourTargetNodeIds.Count > 0);
+        P($"line {callerLine.Id} of {caller.Name} carries detours [{string.Join(",", caller.FindExtension(callerLine.Id)!.DetourTargetNodeIds)}]; homes={ChapterBranchCards.HomesOf(editor.Project, chapter.ChapterId).Count}");
+        editor.RetireScriptLine(caller.Id, callerLine.Id);
+        P($"  after retiring it: extension={(editor.Project.FindDialogue(caller.Id)!.FindExtension(callerLine.Id) is null ? "gone" : "kept")}; homes={ChapterBranchCards.HomesOf(editor.Project, chapter.ChapterId).Count}");
+        editor.Undo();
+        P($"  after Undo: homes={ChapterBranchCards.HomesOf(editor.Project, chapter.ChapterId).Count}");
+
+        // (g) 옮기기
+        string moved = Card().Script.ActiveLines.First().Id;
+        editor.MoveScriptLine(cardId, moved, +1);
+        P("after MoveScriptLine(first, +1): " + Dump());
+    }
+
+    // ── 2. 되돌리기 ───────────────────────────────────────────────────────
+    private static void UndoRedo(StoryProject project)
+    {
+        H("2. undo / redo");
+        var editor = new ProjectEditor(project);
+        DialogueNode card = editor.Project.EnumerateNodes().OfType<DialogueNode>().First();
+        string cardId = card.Id;
+        string lineId = card.Script.ActiveLines.First().Id;
+        string original = card.Script.Text(lineId).Text;
+        string Now() => editor.Project.FindDialogue(cardId)!.Script.Text(lineId).Text;
+        int Steps()
+        {
+            int steps = 0;
+
+            while (editor.CanUndo)
+            {
+                editor.Undo();
+                steps++;
+            }
+
+            return steps;
+        }
+
+        // 부른 만큼 쌓인다 — 글자마다 부르면 글자마다 한 칸이다.
+        foreach (string typed in new[] { "ㅎ", "하", "한" })
+        {
+            editor.SetScriptLineText(cardId, lineId, string.Empty, original + typed);
+        }
+
+        StoryProject held = editor.Project;
+        P($"3 SetScriptLineText calls -> undo steps = {Steps()}; text back to original = {Now() == original}; project object replaced by Undo = {!ReferenceEquals(held, editor.Project)}; CanRedo={editor.CanRedo}");
+
+        // Batch — 여러 명령이 한 칸.
+        editor.Batch(() =>
+        {
+            ScriptLine added = editor.InsertScriptLine(cardId, 1);
+            editor.SetScriptLineText(cardId, added.Id, "마루", "묶음 안의 줄");
+            editor.SetScriptLineText(cardId, lineId, string.Empty, original + "!");
+        });
+        P($"Batch(insert + 2 edits) -> undo steps = {Steps()}; CanRedo cleared by a new edit: {editor.CanRedo}");
+
+        // 기록은 100칸까지다(MaxHistory) — 프로젝트 전체 한 줄.
+        for (int index = 0; index < 130; index++)
+        {
+            editor.SetScriptLineText(cardId, lineId, string.Empty, original + index);
+        }
+
+        P($"130 edits -> undo steps kept = {Steps()}; text after undoing all = 「{Now()[original.Length..]}」 (suffix of the 30th edit remains)");
+
+        // 한 칸의 값 — 프로젝트 전체 스냅샷.
+        var watch = Stopwatch.StartNew();
+        string snapshot = string.Empty;
+
+        for (int index = 0; index < 200; index++)
+        {
+            snapshot = ProjectSnapshotCodec.Encode(editor.Project);
+        }
+
+        double encode = watch.Elapsed.TotalMilliseconds / 200;
+        watch.Restart();
+
+        for (int index = 0; index < 200; index++)
+        {
+            ProjectSnapshotCodec.Decode(snapshot);
+        }
+
+        P($"snapshot = {snapshot.Length} chars; Encode {encode:0.00} ms, Decode {watch.Elapsed.TotalMilliseconds / 200:0.00} ms (avg of 200)");
+
+        // 되돌리기는 다른 카드 · 화자 목록의 편집도 같은 줄에 선다(프로젝트 전체).
+        string otherCard = editor.Project.EnumerateNodes().OfType<DialogueNode>().Last().Id;
+        string otherLine = editor.Project.FindDialogue(otherCard)!.Script.ActiveLines.First().Id;
+        editor.SetScriptLineText(cardId, lineId, string.Empty, "첫 카드");
+        editor.SetScriptLineText(otherCard, otherLine, string.Empty, "다른 카드");
+        editor.AddSpeaker("새 화자");
+        editor.Undo();
+        editor.Undo();
+        P($"undo twice after (card A edit, card B edit, AddSpeaker): speaker gone={editor.Project.FindSpeaker("새 화자") is null}, B restored={editor.Project.FindDialogue(otherCard)!.Script.Text(otherLine).Text != "다른 카드"}, A still edited={Now() == "첫 카드"}");
+    }
+
+    // ── 3. 저장 안 한 변경 · 바깥에서 바뀐 파일 ───────────────────────────
+    private static void DirtyAndSave(string manifest)
+    {
+        H("3. dirty tracking / outside change");
+        ProjectLoadResult loaded = ProjectStore.Load(manifest);
+        var editor = new ProjectEditor(loaded.Project);
+
+        // AuthoringSession이 하는 그대로: 연 때의 스냅샷과 디스크 지문을 들어 둔다.
+        string savedSnapshot = ProjectSnapshotCodec.Encode(editor.Project);
+        ProjectDiskStamp stamp = ProjectDiskStamp.Read(loaded.ManifestPath);
+        bool IsDirty() => !string.Equals(savedSnapshot, ProjectSnapshotCodec.Encode(editor.Project), StringComparison.Ordinal);
+        IReadOnlyList<string> ChangedOutside() => ProjectDiskStamp.Read(loaded.ManifestPath).ChangedFrom(stamp);
+
+        P($"stamp: files={stamp.FileCount} bytes={stamp.ByteCount}; dirty={IsDirty()}; changedOutside=[{string.Join(", ", ChangedOutside())}]");
+
+        DialogueNode card = editor.Project.EnumerateNodes().OfType<DialogueNode>().First();
+        string lineId = card.Script.ActiveLines.First().Id;
+        string original = card.Script.Text(lineId).Text;
+        editor.SetScriptLineText(card.Id, lineId, string.Empty, original + " (폰)");
+        P($"after edit: dirty={IsDirty()}");
+        editor.Undo();
+        P($"after undo: dirty={IsDirty()} (content compare, not a flag)");
+        editor.Redo();
+
+        // 다른 프로세스가 판 파일을 고쳤다(여기서는 같은 프로세스가 흉내 낸다).
+        string storyFile = Directory.GetFiles(Path.Combine(Path.GetDirectoryName(loaded.ManifestPath)!, StoryFolder), "*" + StoryFileJson.FileExtension)[0];
+        byte[] bytes = File.ReadAllBytes(storyFile);
+        File.WriteAllText(storyFile, File.ReadAllText(storyFile).Replace("후후후…", "후후후후…", StringComparison.Ordinal));
+        IReadOnlyList<string> changed = ChangedOutside();
+        P($"another writer touched the board file: changedOutside=[{string.Join(", ", changed)}]");
+
+        // 지키는 검사 — 바뀌었으면 쓰지 않는다.
+        if (changed.Count > 0)
+        {
+            P("  -> save refused (ProjectStore.Save not called)");
+        }
+        else
+        {
+            ProjectStore.Save(loaded.ManifestPath, editor.Project);
+        }
+
+        // 내용이 같으면 날짜만 바뀐 것은 바뀐 것이 아니다.
+        File.WriteAllBytes(storyFile, bytes);
+        P($"same bytes written back (new mtime): changedOutside=[{string.Join(", ", ChangedOutside())}]");
+
+        // exported/ · staging/ · game/ 은 지문에 없다.
+        string exported = Path.Combine(Path.GetDirectoryName(loaded.ManifestPath)!, ChapterExportService.ExportFolderName, "touch.tmp");
+        File.WriteAllText(exported, "x");
+        P($"a file under exported/ changed: changedOutside=[{string.Join(", ", ChangedOutside())}]");
+        File.Delete(exported);
+
+        // 저장한 뒤 지문과 스냅샷을 다시 뜬다.
+        ProjectStore.Save(loaded.ManifestPath, editor.Project);
+        stamp = ProjectDiskStamp.Read(loaded.ManifestPath);
+        savedSnapshot = ProjectSnapshotCodec.Encode(editor.Project);
+        P($"saved: dirty={IsDirty()} changedOutside=[{string.Join(", ", ChangedOutside())}]");
+
+        // 되돌려 놓는다(뒤의 실험이 같은 견본을 쓴다).
+        editor.SetScriptLineText(card.Id, lineId, string.Empty, original);
+        ProjectStore.Save(loaded.ManifestPath, editor.Project);
+    }
+
+    // ── 7. 글 서식 ────────────────────────────────────────────────────────
+    private static void Formatting(string manifest)
+    {
+        H("7. formatting survives SetScriptLineText?");
+        string storyFolder = Path.Combine(Path.GetDirectoryName(manifest)!, StoryFolder);
+        P($"sample has writerMarks in files: {Directory.GetFiles(storyFolder).Any(file => File.ReadAllText(file).Contains("\"writerMarks\"", StringComparison.Ordinal))}");
+
+        var editor = new ProjectEditor(ProjectStore.Load(manifest).Project);
+        editor.Changed += (_, change) => P($"    [Changed kind={change.Kind} node={change.NodeId ?? "-"}]");
+        DialogueNode first = editor.Project.EnumerateNodes().OfType<DialogueNode>().First();
+        string cardId = first.Id;
+        string lineId = first.Script.ActiveLines.ElementAt(4).Id;   // 「모래 시장 제일의 흥정꾼, 마루 님이 납셨다! 길을 비켜라!」
+        string text = first.Script.Text(lineId).Text;
+        string speaker = first.Script.Text(lineId).Speaker;
+        int start = text.IndexOf("흥정꾼", StringComparison.Ordinal);
+        P($"line {lineId}: 「{speaker}: {text}」 writerBase={first.WriterBase} align={first.WriterAlign}");
+
+        // 굵게 + 글자색을 「흥정꾼」에, 바탕색 · 크기를 「마루 님」에, 카드 정렬 · 줄 간격.
+        editor.ApplyWriterStyle(cardId, [new WriterRange(lineId, start, 3)], WriterStyleChange.Toggle(WriterStyleKind.Bold));
+        editor.ApplyWriterStyle(cardId, [new WriterRange(lineId, start, 3)], new WriterStyleChange(WriterStyleKind.Color, Color: new WriterRgb(0xD3, 0x2F, 0x2F)));
+        int maru = text.IndexOf("마루 님", StringComparison.Ordinal);
+        editor.ApplyWriterStyle(cardId, [new WriterRange(lineId, maru, 4)], new WriterStyleChange(WriterStyleKind.Fill, Color: new WriterRgb(0xFF, 0xF5, 0x9D)));
+        editor.ApplyWriterStyle(cardId, [new WriterRange(lineId, maru, 4)], new WriterStyleChange(WriterStyleKind.Grow, Step: 2));
+        editor.ApplyWriterStyle(cardId, [new WriterRange(lineId, maru, 4)], WriterStyleChange.Toggle(WriterStyleKind.Italic));
+        editor.SetWriterAlign(cardId, WriterAlign.Center);
+        editor.SetWriterLineSpacing(cardId, 160);
+        P("built: " + Marks(editor.Project, cardId, lineId));
+
+        ProjectStore.Save(manifest, editor.Project);
+        string json = File.ReadAllText(Directory.GetFiles(storyFolder)[0]);
+        int at = json.IndexOf("\"writerMarks\"", StringComparison.Ordinal);
+        P("in the board file:\n" + json[at..json.IndexOf("\"writerBase\"", at, StringComparison.Ordinal)].TrimEnd() + " …");
+        int alignAt = json.IndexOf("\"writerAlign\"", StringComparison.Ordinal);
+        P("  " + json[alignAt..json.IndexOf('\n', alignAt)].Trim() + "   // writerBase.lineSpacing: " + editor.Project.FindDialogue(cardId)!.WriterBase!.LineSpacing);
+
+        // 다시 읽고, 폰이 하듯 글만 고친다 — 서식 구간 앞에 글자를 넣는다.
+        editor = new ProjectEditor(ProjectStore.Load(manifest).Project);
+        P("reloaded: " + Marks(editor.Project, cardId, lineId));
+
+        string edited = "과연 " + text;
+        P($"SetScriptLineText(insert 3 chars before the spans) -> {editor.SetScriptLineText(cardId, lineId, speaker, edited) ?? "null"}");
+        ProjectStore.Save(manifest, editor.Project);
+        editor = new ProjectEditor(ProjectStore.Load(manifest).Project);
+        P("  saved+reloaded: " + Marks(editor.Project, cardId, lineId));
+
+        // 구간 안을 고친다 · 구간 끝에 이어 친다.
+        string inside = edited.Replace("흥정꾼", "흥정의 달인", StringComparison.Ordinal);
+        editor.SetScriptLineText(cardId, lineId, speaker, inside);
+        P("  replace 「흥정꾼」→「흥정의 달인」: " + Marks(editor.Project, cardId, lineId));
+        string appended = inside.Replace("마루 님", "마루 님께서", StringComparison.Ordinal);
+        editor.SetScriptLineText(cardId, lineId, speaker, appended);
+        P("  type 「께서」 right after 「마루 님」: " + Marks(editor.Project, cardId, lineId));
+
+        // 화자만 바꾼다 — 글이 그대로라 서식도 그대로.
+        editor.SetScriptLineText(cardId, lineId, "다인", appended);
+        P("  speaker only changed: " + Marks(editor.Project, cardId, lineId));
+
+        // 글을 통째로 다른 글로 바꾼다.
+        editor.SetScriptLineText(cardId, lineId, "다인", "전혀 다른 문장입니다.");
+        P("  whole text replaced: " + Marks(editor.Project, cardId, lineId));
+        editor.Undo();
+        P("  undo: " + Marks(editor.Project, cardId, lineId));
+
+        // 줄을 지웠다 되살리면(되돌리기) · 지운 채 저장하면
+        editor.RetireScriptLine(cardId, lineId);
+        ProjectStore.Save(manifest, editor.Project);
+        StoryProject afterRetire = ProjectStore.Load(manifest).Project;
+        P($"  retired+saved+reloaded: marks kept for retired line = {afterRetire.FindDialogue(cardId)!.WriterMarks.ContainsKey(lineId)}");
+        editor.Undo();
+        ProjectStore.Save(manifest, editor.Project);
+
+        // 내보낸 Yarn에는 서식이 없다.
+        StoryProject final = ProjectStore.Load(manifest).Project;
+        Export(manifest, final, new ChapterExportService());
+        string yarnFolder = ChapterYarnExporter.FolderFor(manifest);
+        string yarnLine = Directory.GetFiles(yarnFolder, "*.yarn").SelectMany(File.ReadAllLines).First(row => row.Contains("#line:" + lineId, StringComparison.Ordinal));
+        P("exported yarn line: " + yarnLine.Trim());
+    }
+
+    private static string Marks(StoryProject project, string cardId, string lineId)
+    {
+        DialogueNode card = project.FindDialogue(cardId)!;
+        string text = card.Script.Text(lineId).Text;
+        IReadOnlyList<WriterSpan> spans = card.WriterMarks.GetValueOrDefault(lineId) ?? [];
+        string shown = spans.Count == 0
+            ? "(no spans)"
+            : string.Join(" ", spans.Select(span =>
+                $"[{span.Start},{span.Length} 「{text.Substring(span.Start, Math.Min(span.Length, text.Length - span.Start))}」" +
+                $"{(span.Look.Bold ? " B" : "")}{(span.Look.Italic ? " I" : "")}{(span.Look.Strike ? " S" : "")}" +
+                $"{(span.Look.Color is { } color ? " color=" + color.Hex : "")}{(span.Look.Fill is { } fill ? " fill=" + fill.Hex : "")}" +
+                $"{(span.Look.Font is { } font ? " font=" + font : "")}{(span.Look.Grow != 0 ? " grow=" + span.Look.Grow : "")}]"));
+        return $"「{text}」 {shown} align={card.WriterAlign} lineSpacing={card.WriterBase?.LineSpacing}";
+    }
+
+    // ── 9. 값 ─────────────────────────────────────────────────────────────
+    private static ChapterExportRun Export(string manifest, StoryProject project, ChapterExportService service)
+    {
+        List<ChapterEntry> entries = project.Chapters
+            .Select(chapter => new ChapterEntry(chapter.ChapterId, chapter.ToGraphModel(chapter.ChapterId), ChapterBranchCards.HomesOf(project, chapter.ChapterId)))
+            .OrderBy(entry => entry.ChapterId, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+        return service.ExportAll(entries, manifest, project);
+    }
+
+    /// <summary>새 프로세스에서 — 처음 한 번(JIT 포함)과 그 뒤 두 번째의 값. 한 줄로 낸다.</summary>
+    private static void Once(string kedRoot)
+    {
+        string manifest = VnProjectFolder.Find(Path.Combine(kedRoot, VnKedProject.StoriesFolderName, "dune_bazaar")).ManifestPath!;
+        var watch = new Stopwatch();
+        double Time(Action action)
+        {
+            watch.Restart();
+            action();
+            return watch.Elapsed.TotalMilliseconds;
+        }
+
+        StoryProject project = null!;
+        double load1 = Time(() => project = ProjectStore.Load(manifest).Project);
+        double load2 = Time(() => project = ProjectStore.Load(manifest).Project);
+        var editor = new ProjectEditor(project);
+        DialogueNode card = project.EnumerateNodes().OfType<DialogueNode>().First();
+        string lineId = card.Script.ActiveLines.First().Id;
+        string original = card.Script.Text(lineId).Text;
+        double edit1 = Time(() => editor.SetScriptLineText(card.Id, lineId, string.Empty, original + "."));
+        double edit2 = Time(() => editor.SetScriptLineText(card.Id, lineId, string.Empty, original + ".."));
+        double save1 = Time(() => ProjectStore.Save(manifest, editor.Project));
+        editor.SetScriptLineText(card.Id, lineId, string.Empty, original + "...");
+        double save2 = Time(() => ProjectStore.Save(manifest, editor.Project));
+        double stamp = Time(() => ProjectDiskStamp.Read(manifest));
+        var service = new ChapterExportService();
+        ChapterExportRun run = ChapterExportRun.Empty;
+        double export1 = Time(() => run = Export(manifest, editor.Project, service));
+        editor.SetScriptLineText(card.Id, lineId, string.Empty, original);
+        double export2 = Time(() => run = Export(manifest, editor.Project, service));
+        ExportDestinations destinations = ExportDestinations.LoadBeside(manifest);
+        double deliver1 = Time(() => ExportDelivery.Deliver(manifest, destinations));
+        double deliver2 = Time(() => ExportDelivery.Deliver(manifest, destinations));
+        string folder = Path.GetDirectoryName(manifest)!;
+        long bytes = new FileInfo(manifest).Length + Directory.GetFiles(Path.Combine(folder, StoryFolder)).Sum(file => new FileInfo(file).Length);
+        int lines = project.EnumerateNodes().OfType<DialogueNode>().Sum(node => node.Script.ActiveLines.Count());
+
+        P($"chapters={project.Chapters.Count,3} lines={lines,5} bytes={bytes,8} | Load {load1,7:0.0} {load2,6:0.0} | SetText {edit1,6:0.0} {edit2,6:0.0} | Save {save1,6:0.0} {save2,6:0.0} | Stamp {stamp,5:0.0} | " +
+          $"ExportAll {export1,7:0.0} {export2,6:0.0} (written={run.Written?.Count} refused={run.Refused.Count} yarnProblems={run.YarnProblems?.Count}) | Deliver {deliver1,6:0.0} {deliver2,6:0.0}");
+    }
+
+    private static void Cost(string manifest)
+    {
+        H("9. cost (ms, this Linux box)");
+        string folder = Path.GetDirectoryName(manifest)!;
+        long bytes = new FileInfo(manifest).Length + Directory.GetFiles(Path.Combine(folder, StoryFolder)).Sum(file => new FileInfo(file).Length);
+        P($"project files: manifest + {Directory.GetFiles(Path.Combine(folder, StoryFolder)).Length} board file(s) = {bytes} bytes");
+
+        var watch = new Stopwatch();
+        double Time(Action action)
+        {
+            watch.Restart();
+            action();
+            return watch.Elapsed.TotalMilliseconds;
+        }
+
+        string Row(string name, IEnumerable<double> times) => $"{name,-34}" + string.Join(" ", times.Select(ms => $"{ms,8:0.00}"));
+
+        StoryProject project = null!;
+        P(Row("ProjectStore.Load ×5", Enumerable.Range(0, 5).Select(_ => Time(() => project = ProjectStore.Load(manifest).Project))));
+
+        var editor = new ProjectEditor(project);
+        DialogueNode card = project.EnumerateNodes().OfType<DialogueNode>().First();
+        string lineId = card.Script.ActiveLines.First().Id;
+        string original = card.Script.Text(lineId).Text;
+        int turn = 0;
+        void Edit() => editor.SetScriptLineText(card.Id, lineId, string.Empty, original + new string('.', ++turn % 3));
+
+        P(Row("SetScriptLineText ×5", Enumerable.Range(0, 5).Select(_ => Time(Edit))));
+        P(Row("ProjectStore.Save ×5 (after edit)", Enumerable.Range(0, 5).Select(_ =>
+        {
+            Edit();
+            return Time(() => ProjectStore.Save(manifest, editor.Project));
+        })));
+        P(Row("ProjectDiskStamp.Read ×5", Enumerable.Range(0, 5).Select(_ => Time(() => ProjectDiskStamp.Read(manifest)))));
+        P(Row("ProjectSnapshotCodec.Encode ×5", Enumerable.Range(0, 5).Select(_ => Time(() => ProjectSnapshotCodec.Encode(editor.Project)))));
+
+        // 내보내기 — 새 서비스(증명부터) · 같은 서비스에 같은 모델(증명은 캐시) · 글을 고친 뒤.
+        var service = new ChapterExportService();
+        ChapterExportRun run = ChapterExportRun.Empty;
+        double cold = Time(() => run = Export(manifest, editor.Project, service));
+        P(Row("ExportAll new service (1st)", [cold]) + $"   validations={service.ValidationComputeCount} written={run.Written?.Count} yarn={run.YarnWritten?.Count} refused={run.Refused.Count} notice={run.Notice ?? "null"}");
+        P(Row("ExportAll same service, no edit ×3", Enumerable.Range(0, 3).Select(_ => Time(() => run = Export(manifest, editor.Project, service)))) + $"   validations={service.ValidationComputeCount}");
+        P(Row("ExportAll same service, text edit ×3", Enumerable.Range(0, 3).Select(_ =>
+        {
+            Edit();
+            return Time(() => run = Export(manifest, editor.Project, service));
+        })) + $"   validations={service.ValidationComputeCount}");
+        P(Row("ExportAll new service each ×3", Enumerable.Range(0, 3).Select(_ => Time(() => run = Export(manifest, editor.Project, new ChapterExportService())))));
+
+        ExportDestinations destinations = ExportDestinations.LoadBeside(manifest);
+        ExportDeliveryRun delivery = ExportDeliveryRun.Empty;
+        P(Row("ExportDelivery.Deliver ×3", Enumerable.Range(0, 3).Select(_ => Time(() => delivery = ExportDelivery.Deliver(manifest, destinations)))));
+        P($"  delivery: sent=[{string.Join(" | ", delivery.Sent)}] held=[{string.Join(" | ", delivery.Held ?? [])}] missing={delivery.Missing.Count} failed={delivery.Failed.Count}");
+        P($"  story: {VnKedProject.StoryOf(manifest)?.Story} hasStaging={VnKedProject.StoryOf(manifest)?.HasStaging} gameFolder={VnKedProject.StoryOf(manifest)?.GameLabel}");
+
+        // 한 챕터만 — ExportAll에 그 챕터의 항목만 넘기면 다른 챕터의 exported 파일을 「없는 챕터」로 걷는다(RemoveStale). 두 챕터로 본다.
+        string second = project.Chapters[0].ChapterId + "_copy";
+        File.Copy(ChapterExportService.ExportPathFor(manifest, project.Chapters[0].ChapterId), ChapterExportService.ExportPathFor(manifest, second));
+        run = Export(manifest, editor.Project, new ChapterExportService());
+        P($"a progression file of a chapter not in 'entries' ({second}): removed by ExportAll = [{string.Join(", ", run.Removed ?? [])}]");
+    }
+}

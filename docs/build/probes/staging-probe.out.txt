@@ -1,0 +1,339 @@
+[open] layers=../exported/yarn game=game/story/dune_bazaar problem=- rev=0 lines=92
+
+== 1. 종류 (CommandKinds — St.Spec) ==
+  Camera     key=camera     label=카메라 director=True commands=9
+  Placement  key=placement  label=자리와 구도 director=True commands=25
+  Expression key=expression label=표정 director=True commands=2
+  Acting     key=acting     label=연기 director=True commands=5
+  Emoji      key=emoji      label=이모지 director=True commands=2
+  Screen     key=screen     label=화면 director=True commands=29
+  Setup      key=setup      label=세우기 director=False commands=8
+  Sound      key=sound      label=소리 director=False commands=6
+  Time       key=time       label=시간 director=False commands=1
+
+== 1+2. 읽기 · 시간 — db01_024 ==
+  id=line:db01_024 speaker=「여행자」 body=「휴, 살았다… 천막 안은 바람이 안 불어서 좋네요.」 editable=True review=- noStaging=False
+  words: 0:휴@0 | 1:살았다@3 | 2:천막@8 | 3:안은@11 | 4:바람이@14 | 5:안@18 | 6:불어서@20 | 7:좋네요@24
+  beats: #0 in@0 movable=False · next=a · empty=[]
+  timeline: dialogueStart=0.6s typing=0.6~2.207s ready=2.207s end=2.25s reveals=28 motions=17
+  ▸ anchor in [Pre] 「열리기 전」 open=0us (-0.6s · -18fr) settle=0.55s gap=18fr commands=14
+      db01_024/in/screen/0 screen_cover — 화면 · 화면을 덮는다(다 덮일 때까지 뒤 커맨드를 붙잡는다)
+        preset(덮개)=black duration(길이)=0.35s ease(이징)=[]
+        delay=0fr floor=0fr start=0us end=350000us length=0.35s point=False resizable=True frames=0~11
+      db01_024/in/placement/0 fade_out — 자리와 구도 · 사라진다
+        slot(슬롯)=traveler duration(길이)=0fr
+        delay=0.35s floor=0.35s start=350000us end=350000us length=0fr point=True resizable=True frames=11~11
+      db01_024/in/placement/1 fade_out — 자리와 구도 · 사라진다
+        slot(슬롯)=dain duration(길이)=0fr
+        delay=0.35s floor=0.35s start=350000us end=350000us length=0fr point=True resizable=True frames=11~11
+      db01_024/in/placement/2 move_reset — 자리와 구도 · 쌓인 움직임(left · right · up · down)을 걷는다 — 본래 자리는 그대로
+        slot(슬롯)=traveler duration(길이)=0fr
+        delay=0.35s floor=0.35s start=350000us end=350000us length=0fr point=True resizable=True frames=11~11
+      db01_024/in/placement/3 place — 자리와 구도 · 슬롯의 본래 자리를 놓는다(절대값)
+        slot(슬롯)=traveler x(가로)=-15.65u y(세로)=-10.05u duration(길이)=0fr ease(이징)=[]
+        delay=0.35s floor=0.35s start=350000us end=350000us length=0fr point=True resizable=True frames=11~11
+      db01_024/in/placement/4 focus_scale — 자리와 구도 · 포커스의 배율(1이 본래 크기)
+        slot(슬롯)=dain scale(배율)=0.97 duration(길이)=0fr ease(이징)=[]
+        delay=0.35s floor=0.35s start=350000us end=350000us length=0fr point=True resizable=True frames=11~11
+      db01_024/in/placement/5 move_reset — 자리와 구도 · 쌓인 움직임(left · right · up · down)을 걷는다 — 본래 자리는 그대로
+        slot(슬롯)=dain duration(길이)=0fr
+        delay=0.35s floor=0.35s start=350000us end=350000us length=0fr point=True resizable=True frames=11~11
+      db01_024/in/placement/6 place — 자리와 구도 · 슬롯의 본래 자리를 놓는다(절대값)
+        slot(슬롯)=dain x(가로)=-7.05u y(세로)=0.7u duration(길이)=0fr ease(이징)=[]
+        delay=0.35s floor=0.35s start=350000us end=350000us length=0fr point=True resizable=True frames=11~11
+      db01_024/in/camera/0 shot_dolly — 카메라 · 카메라 몸의 달리
+        dolly(달리)=4 duration(길이)=0fr ease(이징)=[]
+        delay=0.35s floor=0.35s start=350000us end=350000us length=0fr point=True resizable=True frames=11~11
+      db01_024/in/camera/1 shot_track — 카메라 · 카메라 몸의 트랙
+        x(가로)=5u y(세로)=0u duration(길이)=0fr ease(이징)=[]
+        delay=0.35s floor=0.35s start=350000us end=350000us length=0fr point=True resizable=True frames=11~11
+      db01_024/in/placement/7 fade_in — 자리와 구도 · 나타난다
+        slot(슬롯)=seori duration(길이)=0fr
+        delay=0.35s floor=0.35s start=350000us end=350000us length=0fr point=True resizable=True frames=11~11
+      db01_024/in/placement/8 fade_in — 자리와 구도 · 나타난다
+        slot(슬롯)=guard duration(길이)=0fr
+        delay=0.35s floor=0.35s start=350000us end=350000us length=0fr point=True resizable=True frames=11~11
+      db01_024/in/screen/1 screen_cover_clear — 화면 · 덮개를 걷는다
+        duration(길이)=0.3s ease(이징)=[]
+        delay=0.55s floor=0.35s start=550000us end=850000us length=9fr point=False resizable=True frames=17~26
+      db01_024/in/camera/2 shot_track — 카메라 · 카메라 몸의 트랙
+        x(가로)=5.8u y(세로)=0u duration(길이)=1.7s ease(이징)=InOutQuad
+        delay=0.55s floor=0.55s start=550000us end=2250000us length=51fr point=False resizable=True frames=17~68
+  ▸ anchor start [Start] 「시작」 open=600000us (0s) settle=0s gap=- commands=1
+      db01_024/start/emoji/0 emoji — 이모지 · 이모지를 세운다
+        slot(슬롯)=guard emoji(이모지)=sigh side(쪽)=flip
+        delay=0fr floor=0fr start=600000us end=∅ length=∅ point=True resizable=False frames=18~18
+  ▸ anchor end [End] 「끝」 open=2207153us (1.607s 어림) settle=0s gap=- commands=0
+  Times(): origin(시작)=600000us · anchors=[in:0, start:600000, end:2207153] · commands=15 [in/screen/0:0~350000, in/placement/0:350000~350000, in/placement/1:350000~350000, in/placement/2:350000~350000, in/placement/3:350000~350000, in/placement/4:350000~350000, in/placement/5:350000~350000, in/placement/6:350000~350000, in/camera/0:350000~350000, in/camera/1:350000~350000, in/placement/7:350000~350000, in/placement/8:350000~350000, in/screen/1:550000~850000, in/camera/2:550000~2250000, start/emoji/0:600000~∅]
+  word pin: 「천막」 reveal=0.658s · visibleAt(0.5s)=7자
+
+== 1+2. 읽기 · 시간 — db01_023 (열리기 전 · pause · gap) ==
+  id=line:db01_023 speaker=「???」 body=「다녀왔다.」 editable=True review=- noStaging=False
+  words: 0:다녀왔다@0
+  beats: #0 in@0 movable=False · next=a · empty=[]
+  timeline: dialogueStart=1.5s typing=1.5~1.924s ready=1.924s end=1.924s reveals=5 motions=17
+  ▸ anchor in [Pre] 「열리기 전」 open=0us (-1.5s · -45fr) settle=1.3s gap=45fr commands=30
+      db01_023/in/camera/0 shot_reset_all — 카메라 · 카메라를 통째로 되돌린다
+        duration(길이)=0fr ease(이징)=[]
+        delay=0fr floor=0fr start=0us end=0us length=0fr point=True resizable=True frames=0~0
+      db01_023/in/camera/1 shot_dolly — 카메라 · 카메라 몸의 달리
+        dolly(달리)=2 duration(길이)=0fr ease(이징)=[]
+        delay=0fr floor=0fr start=0us end=0us length=0fr point=True resizable=True frames=0~0
+      db01_023/in/screen/2 screen_cover_clear — 화면 · 덮개를 걷는다
+        duration(길이)=0.5s ease(이징)=[]
+        delay=30fr floor=0fr start=1000000us end=1500000us length=15fr point=False resizable=True frames=30~45
+      db01_023/in/placement/9 fade_in — 자리와 구도 · 나타난다
+        slot(슬롯)=dain duration(길이)=0.6s
+        delay=30fr floor=30fr start=1000000us end=1600000us length=18fr point=False resizable=True frames=30~48
+      db01_023/in/emoji/0 emoji — 이모지 · 이모지를 세운다
+        slot(슬롯)=dain emoji(이모지)=exclamation side(쪽)=flip
+        delay=39fr floor=30fr start=1300000us end=∅ length=∅ point=True resizable=False frames=39~39
+      db01_023/in/sound/0 sfx — 소리 · 효과음을 튼다
+        clip(효과음)=audio/sfx_whoosh
+        delay=39fr floor=39fr start=1300000us end=∅ length=∅ point=True resizable=False frames=39~39
+  ▸ anchor start [Start] 「시작」 open=1500000us (0s) settle=0s gap=- commands=0
+  ▸ anchor end [End] 「끝」 open=1923889us (0.424s 어림) settle=0s gap=- commands=0
+  Times(): origin(시작)=1500000us · anchors=[in:0, start:1500000, end:1923889] · commands=30
+
+== 1+2. 읽기 · 시간 — db01_026 (모션의 길이는 game/motions.json) ==
+  id=line:db01_026 speaker=「서리」 body=「다들 자리 지키느라 수고했다.」 editable=True review=- noStaging=False
+  words: 0:다들@0 | 1:자리@3 | 2:지키느라@6 | 3:수고했다@11
+  beats:  · next=a · empty=[]
+  timeline: dialogueStart=0s typing=0~0.865s ready=0.865s end=0.865s reveals=16 motions=17
+  ▸ anchor start [Start] 「시작」 open=0us (0s) settle=0s gap=- commands=2
+      db01_026/start/acting/0 motion — 연기 · 모션 클립을 튼다(길이는 클립의 길이 × 길이 배율)
+        slot(슬롯)=seori motion(모션)=g08_bow mode(읽는 법)=[] flip(좌우 반대)=[] length(길이 배율)=[1] strength(세기 배율)=[1]
+        delay=0fr floor=0fr start=0us end=733300us length=0.7333s point=False resizable=False frames=0~22
+      db01_026/start/expression/0 face_swap — 표정 · 표정을 페이드로 바꾼다
+        slot(슬롯)=seori face(표정)=09 duration(길이)=0.23s
+        delay=0fr floor=0fr start=0us end=230000us length=0.23s point=False resizable=True frames=0~7
+  ▸ anchor end [End] 「끝」 open=865069us (0.865s 어림) settle=0s gap=- commands=0
+  Times(): origin(시작)=0us · anchors=[start:0, end:865069] · commands=2 [start/acting/0:0~733300, start/expression/0:0~230000]
+  word pin: 「지키느라」 reveal=0.279s · visibleAt(0.5s)=11자
+
+== 3. 카탈로그 ==
+  카메라(9): shot_zoom · shot_pan · shot_focus · shot_track · shot_dolly · shot_roll · shot_reset · shot_reset_all · shot_shake
+  자리와 구도(25): place · left · right · up · down · move_reset · rotate_by · rotate_reset · fade_in · fade_out · fade · focus_move · focus_rotate · focus_scale · focus_reset · depth · mirror · char_visual · char_visual_focus · char_visual_defocus · char_visual_dim · char_visual_silhouette · char_visual_inner_rim · char_visual_outer_rim · char_visual_clear
+  표정(2): face · face_swap
+  연기(5): pose · motion · char_move_to · char_scale_to · char_rotate_to
+  이모지(2): emoji · emoji_off
+  화면(29): bg_sprite · bg_fade_in · bg_fade_out · bg_move · bg_scale · stage_mask · stage_mask_reset · insert_open · insert_close · stage_dim · stage_dim_reset · dim · cutin_open · cutin_close · cutin_panel · bigcard_open · bigcard_close · popup · popup_close · screen_cover · screen_cover_clear · screen_bars · screen_bars_clear · screen_flash · screen_flash_clear · screen_vignette · screen_vignette_clear · screen_noise · screen_noise_clear
+  세우기(6): actor · slot · cast · bg_spawn · portrait · portrait_close
+  shot_zoom — 렌즈의 줌 · waits=False immediate=False durationArg=1
+    zoom 「줌」 Scale default=∅ optional=False flag=False range=-6~8 choices=[] catalog=- note=-
+    duration 「길이」 Duration default=0.45s optional=True flag=False range=- choices=[] catalog=- note=-
+    ease 「이징」 Ease default= optional=True flag=False range=- choices=[] catalog=- note=-
+  find「흔들」: shot_shake(흔들림,[세기])
+
+== 3. 한 바퀴 — db01_024 ==
+  [연출 층 — 고치기 전]
+    | <<at in screen_cover black 0.35s>>
+    | <<at in fade_out traveler 0fr>>
+    | <<at in fade_out dain 0fr>>
+    | <<at in move_reset traveler 0fr>>
+    | <<at in place traveler -15.65u -10.05u 0fr>>
+    | <<at in focus_scale dain 0.97 0fr>>
+    | <<at in move_reset dain 0fr>>
+    | <<at in place dain -7.05u 0.7u 0fr>>
+    | <<at in shot_dolly 4 0fr>>
+    | <<at in shot_track 5u 0u 0fr>>
+    | <<at in fade_in seori 0fr>>
+    | <<at in fade_in guard 0fr>>
+    | <<at in pause 0.2s>>
+    | <<at in screen_cover_clear 0.3s>>
+    | <<at in shot_track 5.8u 0u 1.7s InOutQuad>>
+    | <<gap in 0.6s>>
+    | <<at start emoji guard sigh flip>>
+    | 여행자: [beat=in/]휴, 살았다… 천막 안은 바람이 안 불어서 좋네요. #line:db01_024
+  새 박자 a + face: ok=True changed=True rev=1 undo=True target=db01_024/a/expression/0 +「<<at a face dain 03>>」 warn=「[beat=a/]에 <<at a …>>가 없다 — 무시한다」 compose=ok
+  거절: 첫 낱말(자리 0)로: ok=False changed=False rev=1 undo=True target=- error=「그 자리에는 박자를 놓을 수 없다 — 글 첫머리의 박자는 옮기지 않고, 글 첫머리에는 놓지 않는다」 compose=ok
+  거절: 앞 앵커 in을 옮긴다: ok=False changed=False rev=1 undo=True target=- error=「그 자리에는 박자를 놓을 수 없다 — 글 첫머리의 박자는 옮기지 않고, 글 첫머리에는 놓지 않는다」 compose=ok
+  박자 a → 「바람이」: ok=True changed=True rev=2 undo=True target=- compose=ok
+  같은 낱말에 둘째 박자 b(빈 것): ok=True changed=True rev=3 undo=True target=- warn=「[beat=b/]에 <<at b …>>가 없다 — 무시한다」 compose=ok
+    → beats: in@0 | a@14 | b@14 · empty=[b]
+    undo=True rev=4
+  TryComposeArguments(shot_zoom, [1.15, 12fr]) → True [1.15 12fr] 
+  카메라 더하기: ok=True changed=True rev=5 undo=True target=db01_024/a/camera/0 +「<<at a shot_zoom 1.15 12fr>>」 compose=ok
+  거절: 없는 앵커: ok=False changed=False rev=5 undo=True target=- error=「이 줄에 앵커 'zz'가 없다 — 있는 앵커: in · start · a · end. 표지를 새로 만드는 일은 이 툴이 하지 않는다(대사 글을 고쳐야 한다)」 compose=ok
+  거절: 표에 없는 커맨드: ok=False changed=False rev=5 undo=True target=- error=「<<sparkle>>은 명세 표에 없는 커맨드다 — 종류와 인자 칸을 모르는 것은 더하지 않는다」 compose=ok
+  거절: 길이 칸에 글: ok=False changed=False rev=5 undo=True target=- error=「<<shot_zoom>>의 '길이'(duration) 칸은 시간 토큰이다(12fr · 0.4s) — '빨리'는 읽지 못한다」 compose=ok
+  TryComposeArguments(face, [∅, 03]) → False 「<<face>>의 '슬롯'(slot) 칸이 비어 있고 생략값도 없다 — 뒤 칸 '표정'(face)이 적혀 있으려면 그 칸부터 적어야 한다」
+  지연 3fr: ok=True changed=True rev=6 undo=True target=db01_024/a/camera/0 +「<<at a pause 3fr>>」 compose=ok
+    → bar delay=3fr floor=0fr start=1594653us length=12fr
+  길이 → 14fr: ok=True changed=True rev=7 undo=True target=db01_024/a/camera/0 +「<<at a shot_zoom 1.15 14fr>>」 -「<<at a shot_zoom 1.15 12fr>>」 compose=ok
+  줌 1.15 → 1.3: ok=True changed=True rev=8 undo=True target=db01_024/a/camera/0 +「<<at a shot_zoom 1.3 14fr>>」 -「<<at a shot_zoom 1.15 14fr>>」 compose=ok
+  거절: 없는 칸: ok=False changed=False rev=8 undo=True target=- error=「<<shot_zoom>>에 'amount' 칸이 없다 — 있는 칸: zoom · duration · ease」 compose=ok
+  수 칸에 글(abc) · 범위 밖(99): ok=True changed=True rev=9 undo=True target=db01_024/a/camera/0 +「<<at a shot_zoom abc 14fr>>」 -「<<at a shot_zoom 1.3 14fr>>」 compose=ok
+  범위 밖(99 — 범위 -6~8): ok=True changed=True rev=11 undo=True target=db01_024/a/camera/0 +「<<at a shot_zoom 99 14fr>>」 -「<<at a shot_zoom 1.3 14fr>>」 compose=ok
+  꼭 적는 칸을 비운다: ok=False changed=False rev=12 undo=True target=- error=「<<shot_zoom>>의 '줌'(zoom) 칸은 꼭 적는다 — 비울 수 없다」 compose=ok
+  같은 값: ok=True changed=False rev=12 undo=True target=db01_024/a/camera/0 compose=ok
+  복제(1개의 조작) → db01_024/a/camera/1: ok=True changed=True rev=13 undo=True target=db01_024/a/camera/1 +「<<at a shot_zoom 1.3 14fr>>」 compose=ok
+    | <<at in screen_cover black 0.35s>>
+    | <<at in fade_out traveler 0fr>>
+    | <<at in fade_out dain 0fr>>
+    | <<at in move_reset traveler 0fr>>
+    | <<at in place traveler -15.65u -10.05u 0fr>>
+    | <<at in focus_scale dain 0.97 0fr>>
+    | <<at in move_reset dain 0fr>>
+    | <<at in place dain -7.05u 0.7u 0fr>>
+    | <<at in shot_dolly 4 0fr>>
+    | <<at in shot_track 5u 0u 0fr>>
+    | <<at in fade_in seori 0fr>>
+    | <<at in fade_in guard 0fr>>
+    | <<at in pause 0.2s>>
+    | <<at in screen_cover_clear 0.3s>>
+    | <<at in shot_track 5.8u 0u 1.7s InOutQuad>>
+    | <<gap in 0.6s>>
+    | <<at start emoji guard sigh flip>>
+    | <<at a face dain 03>>
+    | <<at a pause 3fr>>
+    | <<at a shot_zoom 1.3 14fr>>
+    | <<at a shot_zoom 1.3 14fr>>
+    | 여행자: [beat=in/]휴, 살았다… 천막 안은 [beat=a/]바람이 안 불어서 좋네요. #line:db01_024
+    undo=True rev=14 redo가능=True
+  카메라를 「끝」으로(2개의 조작): ok=True changed=True rev=15 undo=True target=db01_024/end/camera/0 +「<<at end shot_zoom 1.3 14fr>>」 -「<<at a shot_zoom 1.3 14fr>>」 compose=ok
+    undo=True redo=True undo=True rev=18
+  표정 빼기(1개의 조작): ok=True changed=True rev=19 undo=True target=- -「<<at a face dain 03>>」 compose=ok
+  마지막 커맨드 빼기(RemoveCommand): ok=True changed=True rev=20 undo=True target=- -「<<at a shot_zoom 1.3 14fr>>」 compose=ok
+    | <<at start emoji guard sigh flip>>
+    | <<at a pause 3fr>>
+    | 여행자: [beat=in/]휴, 살았다… 천막 안은 [beat=a/]바람이 안 불어서 좋네요. #line:db01_024
+    → beats: in@0 | a@14 · empty=[] · undo=True
+  MoveBar(in/screen/1, +3fr, alone) → SetDelay(db01_024/in/screen/1, 20fr) ; SetDelay(db01_024/in/camera/2, 20fr)
+  MoveBar(in/screen/1, +3fr, 함께) → SetDelay(db01_024/in/screen/1, 20fr)
+  거절: 앞선 기다림보다 당긴다: ok=False changed=False rev=21 undo=True target=- error=「앞선 커맨드의 기다림이 이미 0.35s다 — 0.1667s로 당길 수 없다(앞 커맨드의 지연을 먼저 줄인다)」 compose=ok
+  필터(카메라만): shown=4 others=[화면2 자리와 구도9 이모지1] bars=4
+  seek: 눈금 -0.6s · -18fr → line="line:db01_024" atUs=0 revision=21
+  seek: 눈금 -0.2s · -6fr → line="line:db01_024" atUs=400000 revision=21
+  seek: 눈금 0s → line="line:db01_024" atUs=600000 revision=21
+  seek: 눈금 0.5s · 15fr → line="line:db01_024" atUs=1100000 revision=21
+  디스크의 연출 층 = 세션의 글: True
+  게임 yarn이 다시 쓰였다: True · 게임 yarn에 shot_zoom: True · .composed.json: True
+  Composed.Files: 게임/dune_bazaar_01_camp.yarn:Written
+  [연출 층 — 다시 연 뒤] rev=0 undo=False edited=False
+    | <<at in screen_cover black 0.35s>>
+    | <<at in fade_out traveler 0fr>>
+    | <<at in fade_out dain 0fr>>
+    | <<at in move_reset traveler 0fr>>
+    | <<at in place traveler -15.65u -10.05u 0fr>>
+    | <<at in focus_scale dain 0.97 0fr>>
+    | <<at in move_reset dain 0fr>>
+    | <<at in place dain -7.05u 0.7u 0fr>>
+    | <<at in shot_dolly 4 0fr>>
+    | <<at in shot_track 5u 0u 0fr>>
+    | <<at in fade_in seori 0fr>>
+    | <<at in fade_in guard 0fr>>
+    | <<at in pause 0.2s>>
+    | <<at in screen_cover_clear 0.3s>>
+    | <<at in shot_track 5.8u 0u 1.7s InOutQuad>>
+    | <<gap in 0.6s>>
+    | <<at start emoji guard sigh flip>>
+    | <<at a pause 3fr>>
+    | <<at a shot_zoom 1.3 14fr>>
+    | 여행자: [beat=in/]휴, 살았다… 천막 안은 [beat=a/]바람이 안 불어서 좋네요. #line:db01_024
+  id=line:db01_024 speaker=「여행자」 body=「휴, 살았다… 천막 안은 바람이 안 불어서 좋네요.」 editable=True review=- noStaging=False
+  words: 0:휴@0 | 1:살았다@3 | 2:천막@8 | 3:안은@11 | 4:바람이@14 | 5:안@18 | 6:불어서@20 | 7:좋네요@24
+  beats: #0 in@0 movable=False | #1 a@14 movable=True · next=b · empty=[]
+  timeline: dialogueStart=0.6s typing=0.6~2.207s ready=2.207s end=2.25s reveals=28 motions=17
+  ▸ anchor in [Pre] 「열리기 전」 open=0us (-0.6s · -18fr) settle=0.55s gap=18fr commands=14
+      db01_024/in/screen/0 screen_cover — 화면 · 화면을 덮는다(다 덮일 때까지 뒤 커맨드를 붙잡는다)
+        preset(덮개)=black duration(길이)=0.35s ease(이징)=[]
+        delay=0fr floor=0fr start=0us end=350000us length=0.35s point=False resizable=True frames=0~11
+      db01_024/in/placement/0 fade_out — 자리와 구도 · 사라진다
+        slot(슬롯)=traveler duration(길이)=0fr
+        delay=0.35s floor=0.35s start=350000us end=350000us length=0fr point=True resizable=True frames=11~11
+      db01_024/in/placement/1 fade_out — 자리와 구도 · 사라진다
+        slot(슬롯)=dain duration(길이)=0fr
+        delay=0.35s floor=0.35s start=350000us end=350000us length=0fr point=True resizable=True frames=11~11
+      db01_024/in/placement/2 move_reset — 자리와 구도 · 쌓인 움직임(left · right · up · down)을 걷는다 — 본래 자리는 그대로
+        slot(슬롯)=traveler duration(길이)=0fr
+        delay=0.35s floor=0.35s start=350000us end=350000us length=0fr point=True resizable=True frames=11~11
+      db01_024/in/placement/3 place — 자리와 구도 · 슬롯의 본래 자리를 놓는다(절대값)
+        slot(슬롯)=traveler x(가로)=-15.65u y(세로)=-10.05u duration(길이)=0fr ease(이징)=[]
+        delay=0.35s floor=0.35s start=350000us end=350000us length=0fr point=True resizable=True frames=11~11
+      db01_024/in/placement/4 focus_scale — 자리와 구도 · 포커스의 배율(1이 본래 크기)
+        slot(슬롯)=dain scale(배율)=0.97 duration(길이)=0fr ease(이징)=[]
+        delay=0.35s floor=0.35s start=350000us end=350000us length=0fr point=True resizable=True frames=11~11
+      db01_024/in/placement/5 move_reset — 자리와 구도 · 쌓인 움직임(left · right · up · down)을 걷는다 — 본래 자리는 그대로
+        slot(슬롯)=dain duration(길이)=0fr
+        delay=0.35s floor=0.35s start=350000us end=350000us length=0fr point=True resizable=True frames=11~11
+      db01_024/in/placement/6 place — 자리와 구도 · 슬롯의 본래 자리를 놓는다(절대값)
+        slot(슬롯)=dain x(가로)=-7.05u y(세로)=0.7u duration(길이)=0fr ease(이징)=[]
+        delay=0.35s floor=0.35s start=350000us end=350000us length=0fr point=True resizable=True frames=11~11
+      db01_024/in/camera/0 shot_dolly — 카메라 · 카메라 몸의 달리
+        dolly(달리)=4 duration(길이)=0fr ease(이징)=[]
+        delay=0.35s floor=0.35s start=350000us end=350000us length=0fr point=True resizable=True frames=11~11
+      db01_024/in/camera/1 shot_track — 카메라 · 카메라 몸의 트랙
+        x(가로)=5u y(세로)=0u duration(길이)=0fr ease(이징)=[]
+        delay=0.35s floor=0.35s start=350000us end=350000us length=0fr point=True resizable=True frames=11~11
+      db01_024/in/placement/7 fade_in — 자리와 구도 · 나타난다
+        slot(슬롯)=seori duration(길이)=0fr
+        delay=0.35s floor=0.35s start=350000us end=350000us length=0fr point=True resizable=True frames=11~11
+      db01_024/in/placement/8 fade_in — 자리와 구도 · 나타난다
+        slot(슬롯)=guard duration(길이)=0fr
+        delay=0.35s floor=0.35s start=350000us end=350000us length=0fr point=True resizable=True frames=11~11
+      db01_024/in/screen/1 screen_cover_clear — 화면 · 덮개를 걷는다
+        duration(길이)=0.3s ease(이징)=[]
+        delay=0.55s floor=0.35s start=550000us end=850000us length=9fr point=False resizable=True frames=17~26
+      db01_024/in/camera/2 shot_track — 카메라 · 카메라 몸의 트랙
+        x(가로)=5.8u y(세로)=0u duration(길이)=1.7s ease(이징)=InOutQuad
+        delay=0.55s floor=0.55s start=550000us end=2250000us length=51fr point=False resizable=True frames=17~68
+  ▸ anchor start [Start] 「시작」 open=600000us (0s) settle=0s gap=- commands=1
+      db01_024/start/emoji/0 emoji — 이모지 · 이모지를 세운다
+        slot(슬롯)=guard emoji(이모지)=sigh side(쪽)=flip
+        delay=0fr floor=0fr start=600000us end=∅ length=∅ point=True resizable=False frames=18~18
+  ▸ anchor a [Text] 「바람이」 open=1494653us (0.895s 어림) settle=0.1s gap=- commands=1
+      db01_024/a/camera/0 shot_zoom — 카메라 · 렌즈의 줌
+        zoom(줌)=1.3 duration(길이)=14fr ease(이징)=[]
+        delay=3fr floor=0fr start=1594653us end=2061319us length=14fr point=False resizable=True frames=48~62
+  ▸ anchor end [End] 「끝」 open=2207153us (1.607s 어림) settle=0s gap=- commands=0
+  Times(): origin(시작)=600000us · anchors=[in:0, start:600000, a:1494653, end:2207153] · commands=16 [in/screen/0:0~350000, in/placement/0:350000~350000, in/placement/1:350000~350000, in/placement/2:350000~350000, in/placement/3:350000~350000, in/placement/4:350000~350000, in/placement/5:350000~350000, in/placement/6:350000~350000, in/camera/0:350000~350000, in/camera/1:350000~350000, in/placement/7:350000~350000, in/placement/8:350000~350000, in/screen/1:550000~850000, in/camera/2:550000~2250000, start/emoji/0:600000~∅, a/camera/0:1594653~2061319]
+  word pin: 「천막」 reveal=0.658s · visibleAt(0.5s)=7자
+
+== 3. 밀린 박자 · 확인 ==
+  Refresh()=True rev=1 notes=[Review:line:db01_024(박자)]
+  StateOf: review=True beatsMoved=True old=「여행자: 휴, 살았다… 천막 안은 바람이 안 불어서 좋네요.」 new=「여행자: 휴, 살았다… 천막 안은 모래가 안 들어와서 좋네요.」
+  accepted=「여행자: [beat=in/]휴, 살았다… 천막 안은 모래가 안 들어와서 좋네요.[beat=a/] #line:db01_024」
+  BeatsOf(새 글): body=「휴, 살았다… 천막 안은 모래가 안 들어와서 좋네요.」 #0 in@0 word=휴 | #1 a@29 word=글 끝
+  연출 층의 줄(옛 글): 「휴, 살았다… 천막 안은 바람이 안 불어서 좋네요.」 steps=[in:Pre@0,start:Start@0,a:Text@14,end:End@2147483647]
+  밀린 박자 a → 「모래가」: ok=True changed=True rev=2 undo=True target=- compose=ok
+  놓은 뒤: review=False body=「휴, 살았다… 천막 안은 모래가 안 들어와서 좋네요.」
+    | <<at in screen_cover black 0.35s>>
+    | <<at in fade_out traveler 0fr>>
+    | <<at in fade_out dain 0fr>>
+    | <<at in move_reset traveler 0fr>>
+    | <<at in place traveler -15.65u -10.05u 0fr>>
+    | <<at in focus_scale dain 0.97 0fr>>
+    | <<at in move_reset dain 0fr>>
+    | <<at in place dain -7.05u 0.7u 0fr>>
+    | <<at in shot_dolly 4 0fr>>
+    | <<at in shot_track 5u 0u 0fr>>
+    | <<at in fade_in seori 0fr>>
+    | <<at in fade_in guard 0fr>>
+    | <<at in pause 0.2s>>
+    | <<at in screen_cover_clear 0.3s>>
+    | <<at in shot_track 5.8u 0u 1.7s InOutQuad>>
+    | <<gap in 0.6s>>
+    | <<at start emoji guard sigh flip>>
+    | <<at a pause 3fr>>
+    | <<at a shot_zoom 1.3 14fr>>
+    | 여행자: [beat=in/]휴, 살았다… 천막 안은 [beat=a/]모래가 안 들어와서 좋네요. #line:db01_024
+  db01_025: review=True beatsMoved=False
+  Accept(db01_025): ok=True changed=True rev=4 undo=True target=- compose=ok
+  확인한 뒤: review=False body=「대장님! 대장님께서 돌아오셨다!」 · Accept를 또=False
+
+== 5. 줄 목록 — 첫 에피소드 ==
+  chapters=2 scenes=6 episodes=10 files=4
+  episode dune_bazaar_01_bazaar_01 「흥정꾼 납시오」 node=dune_bazaar_01_bazaar_01 lines=12
+   1 db01_001 [-] box=Caption 「」 모래 언덕 너머, 해가 기… · 카메라1 자리와 구도6 화면2 · 카메라:shot_reset_all,화면:bg_fade_in,자리와 구도:focus_scale,자리와 구도:place +5
+   2 db01_002 [연출 없음] box=Caption 「」 사람들은 그곳을 모래 시장… ·  · 
+   3 db01_003 [-] box=- 「???」 후후후… · 카메라1 자리와 구도2 화면5 · 화면:screen_cover,화면:screen_bars_clear,화면:bg_sprite,자리와 구도:char_visual_silhouette +4
+   4 db01_004 [-] box=- 「???」 오늘도 이 시장의 물건값은… · 카메라1 · 카메라:shot_dolly
+   5 db01_005 [-] box=- 「마루」 모래 시장 제일의 흥정꾼,… · 자리와 구도1 표정1 연기1 · 자리와 구도:char_visual_clear,표정:face,연기:motion
+   6 db01_006 [-] box=- 「???」 …… · 카메라1 자리와 구도3 이모지2 · 카메라:shot_track,자리와 구도:left,자리와 구도:char_visual_silhouette,자리와 구도:fade_in +2
+   7 db01_007 [-] box=- 「마루」 어이, 다인. 거기서 뭐 … · 카메라2 자리와 구도1 표정1 · 카메라:shot_dolly,카메라:shot_track,자리와 구도:char_visual_clear,표정:face
+   8 db01_008 [-] box=- 「다인」 박수는 수레가 도착한 다음… · 표정1 연기1 · 연기:motion,표정:face_swap
+   9 db01_009 [-] box=- 「마루」 뭐?! · 카메라2 자리와 구도1 표정1 연기1 · 카메라:shot_dolly,카메라:shot_track,자리와 구도:left,표정:face +1
+  10 db01_010 [연출 없음] box=- 「마루」 빈 천막으로는 이 몸의 체… ·  · 
+  11 db01_011 [-] box=- 「다인」 체면보다 장부가 먼저 비겠… · 표정1 · 표정:face_swap
+  12 db01_012 [-] box=- 「마루」 흥이다~ · 표정1 연기2 · 연기:motion,표정:face_swap,연기:motion

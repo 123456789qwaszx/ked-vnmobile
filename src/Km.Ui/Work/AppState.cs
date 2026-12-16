@@ -16,6 +16,10 @@ public sealed class ProjectPlace
     public bool KeyboardOpen { get; set; }
     /// <summary>목록에 보일 말. 「1장 › 정류장 › 막차 · 12번째 줄」.</summary>
     public string? Where { get; set; }
+    /// <summary>띠에 보일 최근 화자. 새것이 앞이다.</summary>
+    public List<string> RecentSpeakers { get; set; } = [];
+    /// <summary>목차에서 접어 둔 장과 장면. 「장ID」 또는 「장ID/장면ID」.</summary>
+    public HashSet<string> Folded { get; set; } = [];
     public DateTime? At { get; set; }
 }
 

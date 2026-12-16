@@ -11,6 +11,18 @@
       <Setter Property="HorizontalContentAlignment" Value="Center" />
       <Setter Property="VerticalContentAlignment" Value="Center" />
     </Style>
+    <!-- 대본의 줄: 고르지 않은 줄은 테두리 없이 글만 보인다. 고른 줄에만 테두리가 선다 (화면 검토 R04). -->
+    <Style Selector="TextBox.line">
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Padding" Value="6,3" />
+      <Setter Property="MinHeight" Value="30" />
+    </Style>
+    <Style Selector="Button.quiet">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+    </Style>
     <Style Selector="TextBlock.small">
       <Setter Property="FontSize" Value="12" />
       <Setter Property="Opacity" Value="0.7" />
