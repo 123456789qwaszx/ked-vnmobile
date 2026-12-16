@@ -61,8 +61,14 @@ jobs:
             -p:ApplicationVersion=${{ github.run_number }} \
             -p:ApplicationDisplayVersion="$VERSION" \
             -p:InformationalVersion="$VERSION (${GITHUB_SHA::7})"
+          # P4의 받는 쪽 흉내. Unity Player가 Android용으로 지어지면 뺀다.
+          dotnet build src/Km.PlayerStub -c Release \
+            -p:AndroidSdkDirectory="$ANDROID_HOME" \
+            -p:ApplicationVersion=${{ github.run_number }} \
+            -p:ApplicationDisplayVersion="$VERSION"
           mkdir -p out
           cp src/Km.Android/bin/Release/net10.0-android/app.ked.vnmobile.dev-Signed.apk "out/ked-mobile-dev-${{ github.run_number }}.apk"
+          cp src/Km.PlayerStub/bin/Release/net10.0-android/app.ked.playerstub.dev-Signed.apk "out/ked-player-stub-dev-${{ github.run_number }}.apk"
           ls -la out
 
       - uses: actions/upload-artifact@v4
@@ -78,7 +84,8 @@ jobs:
           {
             echo "시험판 0.1.${{ github.run_number }} · ${GITHUB_SHA::7}"
             echo
-            echo "폰에서 아래의 .apk를 받아 깐다. 앞의 시험판 위에 덮어 깔린다."
+            echo "폰에서 아래의 ked-mobile-dev-*.apk를 받아 깐다. 앞의 시험판 위에 덮어 깔린다."
+            echo "P4(넘기기)를 해 볼 때는 ked-player-stub-dev-*.apk도 깐다. Player를 흉내 내는 받는 쪽이다."
             echo "시험용 키로 서명한 것이라 다른 사람에게 주는 용도가 아니다."
             echo
             echo "이 판에 들어간 것:"

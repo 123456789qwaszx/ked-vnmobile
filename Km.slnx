@@ -3,6 +3,7 @@
     <Project Path="src/Km.Ui/Km.Ui.csproj" />
     <Project Path="src/Km.Desktop/Km.Desktop.csproj" />
     <Project Path="src/Km.Android/Km.Android.csproj" />
+    <Project Path="src/Km.PlayerStub/Km.PlayerStub.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Km.Tests/Km.Tests.csproj" />

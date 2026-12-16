@@ -26,6 +26,7 @@ KED 비주얼 노벨 제작 도구의 폰 · 태블릿 편집 앱이다. Android
 | 첫 화면 | 앱이 열리고 글자 한 줄이 보인다 (P1). 판과 기기 정보, 지난번에 멈춘 까닭. |
 | P2 한글 입력 | 줄마다 칸과 글 칸 하나, Enter로 다음 줄(세 방식), 키보드 위의 띠, 글자를 고르면 서식 띠. 「과제」에서 결과를 적고 복사한다. |
 | P3 도메인 | 견본 프로젝트를 열고 · 한 줄을 고쳐 저장하고 · 합친다. |
+| P4 넘기기 | 견본과 「이 줄의 이 시각」을 Player 앱에 넘기고 답을 받는다. Player가 준비되기 전에는 「Player 흉내」 앱에 넘긴다. |
 
 ## 짓기
 
@@ -48,6 +49,7 @@ dotnet build src/Km.Android -c Release
 | `src/Km.Ui` | 화면. Android용과 PC용이 같이 쓴다. |
 | `src/Km.Android` | Android용 껍데기 |
 | `src/Km.Desktop` | PC용 껍데기. 같은 화면을 폰 크기의 창으로 띄운다. |
+| `src/Km.PlayerStub` | P4의 받는 쪽 흉내. Unity Player가 Android용으로 지어지면 지운다. |
 | `tests/Km.Tests` | 화면을 띄우지 않고 화면의 동작을 확인하는 시험 |
 | `vendor/` | 원래 저장소에서 손으로 옮긴 도메인의 사본. 여기서 고치지 않는다. |
 | `signing/` | 시험용 서명 키 |

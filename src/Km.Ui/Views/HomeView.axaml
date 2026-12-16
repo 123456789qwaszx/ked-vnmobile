@@ -23,6 +23,7 @@
       <TextBlock Text="시험" FontWeight="Bold" Margin="0,8,0,0" />
       <Button x:Name="GoP2" Classes="tap" HorizontalAlignment="Stretch" Content="P2 한글 입력 →" />
       <Button x:Name="GoP3" Classes="tap" HorizontalAlignment="Stretch" Content="P3 도메인 (견본 열기 · 고치기 · 합치기) →" />
+      <Button x:Name="GoP4" Classes="tap" HorizontalAlignment="Stretch" Content="P4 넘기기 (Player 앱으로) →" />
       <TextBlock x:Name="Note" Classes="small" TextWrapping="Wrap"
                  Text="시험한 것은 각 화면의 「과제」에서 적고 「결과 복사」로 복사해 채팅에 붙인다." />
     </StackPanel>

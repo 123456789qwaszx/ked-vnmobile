@@ -24,6 +24,7 @@ public partial class HomeView : UserControl
 
         GoP2.Click += (_, _) => main?.Go(new HangulTestView(main));
         GoP3.Click += (_, _) => main?.Go(new DomainTestView(main));
+        GoP4.Click += (_, _) => main?.Go(new HandoffTestView(main));
     }
 }
 

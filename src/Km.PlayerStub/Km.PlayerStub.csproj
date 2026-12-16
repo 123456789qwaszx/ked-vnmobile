@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    P4의 받는 쪽 흉내. Unity Player가 Android용으로 지어지기 전에 편집 앱 쪽의 넘기기(파일 · 「이 줄의 이 시각」 · 답)와
+    앱 전환 · 화면 분할 · 꺼진 뒤 다시 넘기기를 시험하려고 둔다. 무대는 그리지 않는다. 진짜 Player가 같은 약속을 지으면 지운다.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-android</TargetFramework>
+    <SupportedOSPlatformVersion>24</SupportedOSPlatformVersion>
+    <RootNamespace>Km.PlayerStub</RootNamespace>
+    <ApplicationId>app.ked.playerstub.dev</ApplicationId>
+    <ApplicationVersion>1</ApplicationVersion>
+    <ApplicationDisplayVersion>0.0.0</ApplicationDisplayVersion>
+    <AndroidPackageFormat>apk</AndroidPackageFormat>
+    <RuntimeIdentifiers>android-arm64;android-arm</RuntimeIdentifiers>
+    <EmbedAssembliesIntoApk>true</EmbedAssembliesIntoApk>
+    <AndroidLinkMode>None</AndroidLinkMode>
+    <PublishTrimmed>false</PublishTrimmed>
+    <RunAOTCompilation>false</RunAOTCompilation>
+    <AndroidEnableProfiledAot>false</AndroidEnableProfiledAot>
+  </PropertyGroup>
+  <Import Project="..\..\signing\test-signing.props" />
+  <ItemGroup>
+    <!-- 요청과 답의 꼴을 편집 앱과 같은 파일로 쓴다. -->
+    <Compile Include="..\Km.Ui\Handoff\Handoff.cs" Link="Handoff.cs" />
+  </ItemGroup>
+</Project>

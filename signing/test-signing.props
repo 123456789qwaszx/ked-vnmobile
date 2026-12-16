@@ -1,0 +1,10 @@
+<Project>
+  <!-- 시험용 키로 서명한다. 판을 넘겨 덮어 깔리게 하려는 것이다. 공개된 키라 배포용이 아니다 (docs/DECISIONS.md D3). -->
+  <PropertyGroup>
+    <AndroidKeyStore>true</AndroidKeyStore>
+    <AndroidSigningKeyStore>$(MSBuildThisFileDirectory)ked-test.keystore</AndroidSigningKeyStore>
+    <AndroidSigningKeyAlias>kedtest</AndroidSigningKeyAlias>
+    <AndroidSigningKeyPass>ked-test-only</AndroidSigningKeyPass>
+    <AndroidSigningStorePass>ked-test-only</AndroidSigningStorePass>
+  </PropertyGroup>
+</Project>
