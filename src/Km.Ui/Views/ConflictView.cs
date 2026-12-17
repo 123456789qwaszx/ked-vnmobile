@@ -19,6 +19,7 @@ public sealed class ConflictView : UserControl
     readonly ProjectEntry _project;
     readonly SyncDesk _sync = SyncDesk.Current;
     readonly StackPanel _list = new();
+    readonly HashSet<string> _peeked = [];
     string? _notice;
     bool _busy;
 
@@ -51,10 +52,19 @@ public sealed class ConflictView : UserControl
         _ => "작품의 파일",
     };
 
+    /// <summary>보이는 차례. 사람이 쓴 것이 먼저, 거기서 나온 것이 뒤다.</summary>
+    internal static int Rank(string path) => What(path) switch
+    {
+        "원고" => 0, "연출" => 1, "재료" => 2, "작품의 파일" => 3,
+        var what when what.StartsWith("내보낸", StringComparison.Ordinal) => 4,
+        var what when what.StartsWith("게임", StringComparison.Ordinal) => 5,
+        _ => 6,
+    };
+
     void Build()
     {
         _list.Children.Clear();
-        var conflicts = _sync.ConflictsOf(_project);
+        var conflicts = _sync.ConflictsOf(_project).OrderBy(conflict => Rank(conflict.Path)).ThenBy(conflict => conflict.Path, StringComparer.Ordinal).ToList();
         if (_notice is not null) _list.Children.Add(Ui.Placeholder("고르기", _notice));
         if (conflicts.Count == 0)
         {
@@ -62,7 +72,8 @@ public sealed class ConflictView : UserControl
             return;
         }
         _list.Children.Add(Ui.Placeholder($"두 기기에서 다르게 고친 파일 {conflicts.Count}개",
-            "덮지 않고 둘 다 두었다. 지금 이 기기에서 보이는 것은 이 기기의 것이다. 어느 쪽을 골라도 다른 쪽은 버려지지 않는다. " +
+            "덮지 않고 둘 다 두었다. 지금 이 기기에서 보이는 것은 이 기기의 것이다. 「내용 보기」로 두 쪽의 다른 곳을 본다. " +
+            "어느 쪽을 골라도 다른 쪽은 버려지지 않는다 — 프로젝트 홈의 「밀려난 것」에서 되찾는다. " +
             "원고와 거기서 나온 파일은 같은 쪽으로 고르는 것이 맞다 — 한꺼번에 고르기를 먼저 권한다."));
         var all = new StackPanel { Margin = new Thickness(14, 0, 14, 8), Spacing = 6 };
         all.Children.Add(Pick("ConflictAllMine", "모두 이 기기의 것으로", null, keepMine: true, bold: true));
@@ -78,6 +89,13 @@ public sealed class ConflictView : UserControl
             panel.Children.Add(Ui.Small(conflict.Theirs is null
                 ? $"{conflict.Device}에서 {conflict.At.ToLocalTime():yyyy-MM-dd HH:mm}에 지웠다"
                 : $"{conflict.Device}에서 {conflict.At.ToLocalTime():yyyy-MM-dd HH:mm}에 고쳤다"));
+            var open = _peeked.Contains(conflict.Path);
+            var peek = Ui.Tap(open ? "내용 접기" : "내용 보기");
+            peek.Name = $"ConflictPeek-{i}";
+            peek.HorizontalAlignment = HorizontalAlignment.Left;
+            peek.Click += (_, _) => { if (!_peeked.Remove(conflict.Path)) _peeked.Add(conflict.Path); Build(); };
+            panel.Children.Add(peek);
+            if (open) panel.Children.Add(PeekPanel.Build(_sync.PeekConflict(_project, conflict), "이 기기의 것", $"다른 기기({conflict.Device})의 것"));
             var buttons = new Grid { ColumnDefinitions = new ColumnDefinitions("*,*"), ColumnSpacing = 6 };
             buttons.Children.Add(Pick($"ConflictMine-{i}", "이 기기의 것", conflict.Path, keepMine: true));
             var theirs = Pick($"ConflictTheirs-{i}", "다른 기기의 것", conflict.Path, keepMine: false);

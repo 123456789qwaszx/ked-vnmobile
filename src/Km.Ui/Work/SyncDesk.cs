@@ -298,6 +298,44 @@ public sealed class SyncDesk
         return problem;
     }
 
+    /// <summary>고를 것의 두 쪽을 견준다 — 폴더의 이 기기 것과, 받아 둔 다른 기기 것.</summary>
+    public FilePeek PeekConflict(ProjectEntry project, SyncConflict conflict) =>
+        Engine is { } engine && Link(project.Folder) is { } link
+            ? FilePeeks.Compare(WorkSync.FileOf(link, conflict.Path), engine.TheirsFile(link, conflict), conflict.Path)
+            : FilePeeks.Compare(null, null, conflict.Path);
+
+    // ── 밀려난 것 ──
+    /// <summary>고를 때 고르지 않은 쪽. 새로 밀려난 것부터.</summary>
+    public IReadOnlyList<KeptFile> KeptOf(ProjectEntry project) =>
+        [.. (LinkOf(project)?.Kept ?? []).OrderByDescending(kept => kept.At).ThenBy(kept => kept.Path, StringComparer.Ordinal)];
+
+    /// <summary>밀려난 것과 폴더의 지금 것을 견준다. 앞쪽이 지금 것이다.</summary>
+    public FilePeek PeekKept(ProjectEntry project, KeptFile kept) =>
+        Engine is { } engine && Link(project.Folder) is { } link
+            ? FilePeeks.Compare(WorkSync.FileOf(link, kept.Path), engine.KeptFileOf(link, kept), kept.Path)
+            : FilePeeks.Compare(null, null, kept.Path);
+
+    /// <summary>
+    /// 밀려난 것을 되찾는다. 바꿔 놓는다 — 폴더의 지금 것이 밀려난 것이 된다. 되찾은 것은 이 기기가 고친 것으로 다음에 올라간다. 못 했으면 까닭.
+    /// </summary>
+    public string? Restore(ProjectEntry project, IReadOnlyList<KeptFile> files)
+    {
+        if (Engine is not { } engine || Link(project.Folder) is not { } link) return "이어 둔 작품이 아니다.";
+        var problem = engine.Restore(link, files);
+        Changed?.Invoke();
+        _ = RefreshAsync(project);
+        NoteSaved(project);
+        return problem;
+    }
+
+    /// <summary>밀려난 것을 모두 비운다. 비운 것은 되찾지 못한다.</summary>
+    public void ForgetKept(ProjectEntry project)
+    {
+        if (Engine is not { } engine || Link(project.Folder) is not { } link) return;
+        engine.Forget(link);
+        Changed?.Invoke();
+    }
+
     /// <summary>맞추지 못한 까닭을 화면의 말로.</summary>
     public static string Say(SyncResult result) => result.Code switch
     {

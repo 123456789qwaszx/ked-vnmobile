@@ -420,6 +420,13 @@ public sealed class ProjectView : UserControl, IBackAware, ILeave
             else Syncing = SyncNowAsync();
         };
         list.Children.Add(row);
+        if (_sync.KeptOf(Project) is { Count: > 0 } kept)
+        {
+            var open = Ui.Row(Ui.Bold($"밀려난 것 {kept.Count}개"), Ui.Small("두 기기에서 다르게 고친 것을 고를 때 고르지 않은 쪽이다. 내용을 보고 되찾을 수 있다."));
+            open.Name = "HomeKept";
+            open.Click += (_, _) => Main?.Go(new KeptView(Main, Project));
+            list.Children.Add(open);
+        }
         if (_sync.SkippedOf(Project) is { Count: > 0 } skipped)
             list.Children.Add(Ui.Placeholder($"맞추지 않는 파일 {skipped.Count}개", "이름이 다른 기기에서 쓸 수 없는 꼴이다: " + string.Join(" · ", skipped.Take(5))));
     }
@@ -484,6 +491,8 @@ public sealed class ProjectView : UserControl, IBackAware, ILeave
         _pane = TopLevel.GetTopLevel(this)?.InputPane;
         if (_pane is not null) { _pane.StateChanged += OnPane; _bar.IsVisible = _pane.State != InputPaneState.Open; }
         _sync.Changed += RefreshHome;
+        // 다른 화면(고르기 · 밀려난 것)에 가 있는 동안 바뀐 것을 돌아오자마자 보인다.
+        RefreshHome();
         _ = _sync.RefreshAsync(Project);
     }
 

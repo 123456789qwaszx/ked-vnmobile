@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace Ked.Server.Client;
 
@@ -19,6 +20,8 @@ public sealed class SyncState
     /// <summary>지문을 다시 세지 않으려고 적어 두는 것. 길이와 고친 때가 같으면 지문도 같다고 본다.</summary>
     public List<SeenFile> Seen { get; set; } = [];
     public List<SyncConflict> Conflicts { get; set; } = [];
+    /// <summary>밀려난 것. 고를 때 고르지 않은 쪽이다. 사람이 비울 때까지 둔다.</summary>
+    public List<KeptFile> Kept { get; set; } = [];
     public DateTimeOffset? SyncedAt { get; set; }
 }
 
@@ -27,9 +30,17 @@ public sealed record SeenFile(string Path, long Size, long Stamp, string Sha256)
 
 /// <summary>
 /// 고를 것 하나. 두 기기가 같은 자리를 다르게 고쳤다. 폴더의 파일은 이 기기의 것 그대로이고 서버의 것(<c>Theirs</c>)은 폴더 밖에 받아 두었다.
-/// <c>Theirs</c>가 없으면 다른 기기가 그 파일을 지운 것이다.
+/// <c>Theirs</c>가 없으면 다른 기기가 그 파일을 지운 것이다. 없는 것도 없다고 적는다 — 칸이 빠지면 적어 둔 것을 다시 읽지 못한다.
 /// </summary>
-public sealed record SyncConflict(string Path, WorkFile? Theirs, string Device, DateTimeOffset At);
+public sealed record SyncConflict(string Path, [property: JsonIgnore(Condition = JsonIgnoreCondition.Never)] WorkFile? Theirs, string Device,
+    DateTimeOffset At);
+
+/// <summary>
+/// 밀려난 것 하나. 고를 때 고르지 않은 쪽을 버리지 않고 폴더 밖에 둔 것이다. <c>Device</c>가 없으면 이 기기에 있던 것이고, 있으면 그 기기의 것이다.
+/// 한꺼번에 고른 것은 <c>At</c>이 같다.
+/// </summary>
+public sealed record KeptFile(string Path, string Sha256, long Size, [property: JsonIgnore(Condition = JsonIgnoreCondition.Never)] string? Device,
+    DateTimeOffset At);
 
 /// <summary>폴더의 지금. <c>Pending</c>은 바탕과 다른 자리의 수(안 올라간 것), <c>Skipped</c>는 이름 때문에 맞추지 않는 파일이다.</summary>
 public sealed record LocalStatus(int Pending, int Conflicts, IReadOnlyList<string> Skipped);
@@ -332,31 +343,33 @@ public sealed class WorkSync(KedServerClient client, string stateRoot, string de
 
     /// <summary>
     /// 고를 것 하나를 고른다. <paramref name="keepMine"/>이면 이 기기의 것을 두고(다음에 올라가 머리가 된다), 아니면 다른 기기의 것으로 바꾼다.
-    /// 어느 쪽도 버리지 않는다 — 밀려난 이 기기의 것은 맞춤 기록의 자리(<c>replaced/</c>)에 옮겨 둔다. 못 했으면 까닭.
+    /// 어느 쪽도 버리지 않는다 — 고르지 않은 쪽은 밀려난 것(<see cref="SyncState.Kept"/>)으로 남는다. 못 했으면 까닭.
     /// </summary>
-    public string? Resolve(SyncState link, string path, bool keepMine)
+    public string? Resolve(SyncState link, string path, bool keepMine) => Resolve(link, path, keepMine, DateTimeOffset.UtcNow);
+
+    private string? Resolve(SyncState link, string path, bool keepMine, DateTimeOffset at)
     {
         if (link.Conflicts.FirstOrDefault(c => string.Equals(c.Path, path, StringComparison.OrdinalIgnoreCase)) is not { } conflict) return "고를 것이 아니다.";
         try
         {
-            if (!keepMine)
+            string target = FullPath(link, conflict.Path);
+            string? copy = TheirsFile(link, conflict);
+            if (keepMine)
             {
-                string target = FullPath(link, conflict.Path);
-                string? copy = conflict.Theirs is { } theirs ? Path.Combine(StateFolder(link.WorkId), "theirs", theirs.Sha256) : null;
-                if (copy != null && !File.Exists(copy)) return "받아 둔 것이 없다. 다시 맞춘 뒤에 고른다.";
-                if (File.Exists(target))
+                // 다른 기기의 것을 고르지 않았다. 받아 두었던 그것을 남긴다.
+                if (copy != null && conflict.Theirs is { } theirs) Keep(link, copy, new(conflict.Path, theirs.Sha256, theirs.Size, conflict.Device, at));
+            }
+            else
+            {
+                if (conflict.Theirs != null && copy == null) return "받아 둔 것이 없다. 다시 맞춘 뒤에 고른다.";
+                // 이 기기의 것을 밀어낸다.
+                if (File.Exists(target)) Keep(link, target, new(conflict.Path, Hash(target), new FileInfo(target).Length, null, at));
+                if (copy != null) Place(copy, target);
+                else
                 {
-                    string aside = Path.Combine(StateFolder(link.WorkId), "replaced", DateTime.UtcNow.ToString("yyyyMMdd-HHmmss-fff"),
-                        conflict.Path.Replace('/', Path.DirectorySeparatorChar));
-                    Directory.CreateDirectory(Path.GetDirectoryName(aside)!);
-                    File.Move(target, aside);
+                    File.Delete(target);
+                    RemoveEmptyFolders(link.Folder, Path.GetDirectoryName(target)!);
                 }
-                if (copy != null)
-                {
-                    Directory.CreateDirectory(Path.GetDirectoryName(target)!);
-                    File.Copy(copy, target, overwrite: true);
-                }
-                else RemoveEmptyFolders(link.Folder, Path.GetDirectoryName(target)!);
             }
             link.Conflicts.Remove(conflict);
             if (conflict.Theirs is { } used && link.Conflicts.All(other => other.Theirs?.Sha256 != used.Sha256))
@@ -370,12 +383,110 @@ public sealed class WorkSync(KedServerClient client, string stateRoot, string de
         }
     }
 
-    /// <summary>남은 고를 것을 한꺼번에 고른다. 못 한 것이 있으면 첫 까닭.</summary>
+    /// <summary>남은 고를 것을 한꺼번에 고른다. 한 묶음으로 적는다 — 밀려난 것의 때가 같다. 못 한 것이 있으면 첫 까닭.</summary>
     public string? ResolveAll(SyncState link, bool keepMine)
     {
         string? problem = null;
-        foreach (var conflict in link.Conflicts.ToList()) problem ??= Resolve(link, conflict.Path, keepMine);
+        var at = DateTimeOffset.UtcNow;
+        foreach (var conflict in link.Conflicts.ToList()) problem ??= Resolve(link, conflict.Path, keepMine, at);
         return problem;
+    }
+
+    // ── 내용을 볼 자리 ──
+
+    /// <summary>프로젝트 폴더 안의 그 자리의 파일. 있는지는 부르는 쪽이 본다.</summary>
+    public static string FileOf(SyncState link, string path) => FullPath(link, path);
+
+    /// <summary>고를 것의 다른 기기 쪽 내용을 받아 둔 파일. 다른 기기가 지웠거나 받아 둔 것이 없으면 null.</summary>
+    public string? TheirsFile(SyncState link, SyncConflict conflict) =>
+        conflict.Theirs is { } theirs && Path.Combine(StateFolder(link.WorkId), "theirs", theirs.Sha256) is var file && File.Exists(file) ? file : null;
+
+    /// <summary>밀려난 것의 내용이 든 파일. 없으면 null.</summary>
+    public string? KeptFileOf(SyncState link, KeptFile kept) =>
+        Path.Combine(StateFolder(link.WorkId), "kept", kept.Sha256) is var file && File.Exists(file) ? file : null;
+
+    // ── 되찾기 ──
+
+    /// <summary>
+    /// 밀려난 것을 되찾는다. 바꿔 놓는다 — 폴더의 지금 것이 밀려난 것이 되고 밀려나 있던 것이 폴더에 선다. 그래서 되찾기도 되돌릴 수 있다.
+    /// 되찾은 것은 이 기기가 고친 것으로 다음에 올라간다. 여럿을 주면 한 묶음으로 바꿔 놓는다. 고를 것이 남은 자리는 되찾지 못한다. 못 한 것이 있으면 첫 까닭.
+    /// </summary>
+    public string? Restore(SyncState link, IReadOnlyList<KeptFile> files)
+    {
+        string? problem = null;
+        var at = DateTimeOffset.UtcNow;
+        try
+        {
+            foreach (var kept in files)
+            {
+                if (!link.Kept.Contains(kept)) continue;
+                if (link.Conflicts.Any(conflict => string.Equals(conflict.Path, kept.Path, StringComparison.OrdinalIgnoreCase)))
+                {
+                    problem ??= "고를 것이 남은 자리다. 먼저 고른다.";
+                    continue;
+                }
+                if (KeptFileOf(link, kept) is not { } source)
+                {
+                    problem ??= "밀려난 것의 내용이 없다.";
+                    link.Kept.Remove(kept);
+                    continue;
+                }
+                string target = FullPath(link, kept.Path);
+                // 꺼낼 것을 먼저 따로 떠 둔다. 지금 것이 같은 내용의 자리로 밀려나도 섞이지 않는다.
+                string taking = source + ".part";
+                File.Copy(source, taking, overwrite: true);
+                link.Kept.Remove(kept);
+                if (File.Exists(target) && Hash(target) is var now && now != kept.Sha256)
+                    Keep(link, target, new(kept.Path, now, new FileInfo(target).Length, null, at));
+                Place(taking, target);
+                File.Delete(taking);
+                Sweep(link);
+            }
+            Save(link);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            Save(link);
+            return e.Message;
+        }
+        return problem;
+    }
+
+    /// <summary>밀려난 것을 비운다. <paramref name="files"/>가 없으면 전부다. 비운 것은 되찾지 못한다.</summary>
+    public void Forget(SyncState link, IReadOnlyList<KeptFile>? files = null)
+    {
+        if (files is null) link.Kept.Clear();
+        else link.Kept.RemoveAll(files.Contains);
+        Sweep(link);
+        Save(link);
+    }
+
+    // 파일을 밀려난 것으로 떠 두고 적는다. 내용이 같은 것은 한 번만 둔다. 같은 자리 · 같은 내용 · 같은 기기의 줄은 새 때로 갈아 적는다.
+    private void Keep(SyncState link, string file, KeptFile entry)
+    {
+        string folder = Path.Combine(StateFolder(link.WorkId), "kept");
+        Directory.CreateDirectory(folder);
+        string target = Path.Combine(folder, entry.Sha256);
+        if (!File.Exists(target)) File.Copy(file, target);
+        link.Kept.RemoveAll(old => old.Path == entry.Path && old.Sha256 == entry.Sha256 && old.Device == entry.Device);
+        link.Kept.Add(entry);
+    }
+
+    // 어느 줄도 가리키지 않는 밀려난 내용을 치운다.
+    private void Sweep(SyncState link)
+    {
+        string folder = Path.Combine(StateFolder(link.WorkId), "kept");
+        if (!Directory.Exists(folder)) return;
+        var needed = link.Kept.Select(kept => kept.Sha256).ToHashSet();
+        foreach (string file in Directory.GetFiles(folder))
+            if (!needed.Contains(Path.GetFileName(file))) File.Delete(file);
+    }
+
+    private static void Place(string source, string target)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+        File.Copy(source, target + ".part", overwrite: true);
+        File.Move(target + ".part", target, overwrite: true);
     }
 
     // ── 훑기 ──
