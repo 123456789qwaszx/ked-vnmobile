@@ -78,7 +78,38 @@ public sealed class SyncDesk
         }
     }
 
-    public SyncState? LinkOf(ProjectEntry project) => Engine?.LinkOf(project.Folder);
+    (string Root, List<SyncState> Links)? _links;
+
+    /// <summary>
+    /// 이어 둔 것. 화면이 상태를 물을 때마다 맞춤 기록의 파일을 읽지 않으려고 쥐고 있는다(작품마다 파일 목록이 든 기록이라 가볍지 않다).
+    /// 라이브러리는 건네받은 것을 그 자리에서 고치고 적으므로 쥔 것이 곧 지금의 것이다. 서버나 계정이 바뀌면 다시 읽는다.
+    /// </summary>
+    List<SyncState> Links()
+    {
+        if (StateRoot is not { } root || Engine is not { } engine) return [];
+        if (_links is { } kept && kept.Root == root) return kept.Links;
+        List<SyncState> links = [.. engine.Links()];
+        _links = (root, links);
+        return links;
+    }
+
+    SyncState? Link(string folder)
+    {
+        var full = Path.GetFullPath(folder);
+        return Links().FirstOrDefault(link => string.Equals(Path.GetFullPath(link.Folder), full, StringComparison.Ordinal));
+    }
+
+    // 새로 이은 것을 쥔 것에 넣는다. 같은 작품을 둘 쥐지 않는다 — 파일에서 읽은 앞의 것이 남으면 그것은 맞추기 전의 바탕이다.
+    void Keep(SyncState link)
+    {
+        var links = Links();
+        links.RemoveAll(other => other.WorkId == link.WorkId);
+        links.Add(link);
+    }
+
+    static bool IsProject(SyncState link) => System.IO.File.Exists(Path.Combine(link.Folder, Kl.Core.KedProject.FileName));
+
+    public SyncState? LinkOf(ProjectEntry project) => Link(project.Folder);
 
     // ── 상태 ──
     /// <summary>지금의 상태. 서버에 묻지 않는다 — 마지막으로 맞춘 결과와 마지막으로 훑은 것에서 낸다.</summary>
@@ -126,7 +157,7 @@ public sealed class SyncDesk
     /// <summary>폴더를 훑어 안 올라간 것을 다시 센다. 서버에 묻지 않는다.</summary>
     public async Task RefreshAsync(ProjectEntry project)
     {
-        if (Engine is not { } engine || engine.LinkOf(project.Folder) is not { } link) return;
+        if (Engine is not { } engine || Link(project.Folder) is not { } link) return;
         await _gate.WaitAsync();
         try { _local[link.WorkId] = await Task.Run(() => engine.Scan(link)); }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { CrashLog.Write("맞추려고 훑다가", e); }
@@ -140,7 +171,7 @@ public sealed class SyncDesk
     /// </summary>
     public async Task<SyncResult?> SyncAsync(ProjectEntry project, bool receive = true)
     {
-        if (!Server.SignedIn || Engine is not { } engine || engine.LinkOf(project.Folder) is not { } link) return null;
+        if (!Server.SignedIn || Engine is not { } engine || Link(project.Folder) is not { } link) return null;
         return await RunAsync(engine, link, receive);
     }
 
@@ -180,8 +211,8 @@ public sealed class SyncDesk
         Server.Expire(works.Problem?.Code);
         Changed?.Invoke();
         if (works.Problem is not null) return;
-        foreach (var link in engine.Links())
-            if (Workspace.Read(link.Folder) is not null) await RunAsync(engine, link, receive: true);
+        foreach (var link in Links().ToList())
+            if (IsProject(link)) await RunAsync(engine, link, receive: true);
     });
 
     /// <summary>
@@ -215,6 +246,7 @@ public sealed class SyncDesk
         name = name.Trim();
         if (name.Length is 0 or > 80 || name.Any(char.IsControl)) return "작품의 이름은 1~80자의 한 줄이다.";
         var (link, problem) = await engine.PublishAsync(project.Folder, name);
+        if (link is not null) Keep(link);
         if (link is null)
         {
             Server.Expire(problem!.Code);
@@ -229,8 +261,8 @@ public sealed class SyncDesk
     /// <summary>서버에 있고 이 기기에 없는 작품. 가져오다 만 것도 든다.</summary>
     public IReadOnlyList<ServerWork> RemoteOnly()
     {
-        if (!Server.SignedIn || Engine is not { } engine) return [];
-        var here = engine.Links().Where(link => Workspace.Read(link.Folder) is not null).Select(link => link.WorkId).ToHashSet();
+        if (!Server.SignedIn || Engine is null) return [];
+        var here = Links().Where(IsProject).Select(link => link.WorkId).ToHashSet();
         return [.. _remote.Where(work => work.Head is not null && !here.Contains(work.WorkId))];
     }
 
@@ -239,7 +271,7 @@ public sealed class SyncDesk
     {
         if (!Server.SignedIn || Engine is not { } engine) return (null, "먼저 계정에서 로그인한다.");
         // 가져오다 만 것이면 그 폴더에 이어서 받는다.
-        var link = engine.Links().FirstOrDefault(l => l.WorkId == work.WorkId);
+        var link = Links().FirstOrDefault(l => l.WorkId == work.WorkId);
         if (link is null)
         {
             var name = string.Concat(work.Name.Select(c => Path.GetInvalidFileNameChars().Contains(c) || c is '/' or '\\' or ':' ? '_' : c)).Trim().TrimEnd('.');
@@ -247,6 +279,7 @@ public sealed class SyncDesk
             var folder = Path.Combine(Workspace.Root, name);
             for (var n = 2; Directory.Exists(folder); n++) folder = Path.Combine(Workspace.Root, $"{name}-{n}");
             link = engine.Attach(work, folder);
+            Keep(link);
         }
         var result = await RunAsync(engine, link, receive: true);
         if (result.Outcome == SyncOutcome.Failed) return (null, "다 받지 못했다. " + Say(result) + " 다시 누르면 이어서 받는다.");
@@ -259,7 +292,7 @@ public sealed class SyncDesk
     /// <summary>고를 것 하나를 고른다. <paramref name="path"/>가 null이면 남은 것 전부다. 못 했으면 까닭.</summary>
     public string? Resolve(ProjectEntry project, string? path, bool keepMine)
     {
-        if (Engine is not { } engine || engine.LinkOf(project.Folder) is not { } link) return "이어 둔 작품이 아니다.";
+        if (Engine is not { } engine || Link(project.Folder) is not { } link) return "이어 둔 작품이 아니다.";
         var problem = path is null ? engine.ResolveAll(link, keepMine) : engine.Resolve(link, path, keepMine);
         Changed?.Invoke();
         return problem;

@@ -40,7 +40,37 @@ public sealed class ServerDesk
     public const string Provider = "google";
 
     /// <summary>서버에 닿는 손을 짓는다. 시험이 가짜 서버를 끼운다.</summary>
-    public static Func<Uri, HttpClient> NewHttp { get; set; } = url => new HttpClient { BaseAddress = url, Timeout = TimeSpan.FromMinutes(10) };
+    public static Func<Uri, HttpClient> NewHttp { get; set; } = url => Patient(new HttpClientHandler(), url);
+
+    /// <summary>묻고 답하는 요청을 기다리는 끝. 넘으면 「서버에 닿지 못했다」다.</summary>
+    public static TimeSpan Patience { get; set; } = TimeSpan.FromSeconds(30);
+    /// <summary>파일을 올리고 받는 요청을 기다리는 끝. 올리기는 다 올릴 때까지, 받기는 받기 시작할 때까지다.</summary>
+    public static TimeSpan TransferPatience { get; set; } = TimeSpan.FromMinutes(10);
+
+    /// <summary>기다리는 끝을 요청의 종류마다 따로 두는 손. 시험이 안쪽을 바꿔 끼운다.</summary>
+    internal static HttpClient Patient(HttpMessageHandler inner, Uri url) =>
+        new(new PatientHandler(inner)) { BaseAddress = url, Timeout = Timeout.InfiniteTimeSpan };
+
+    // 둘러보기 같은 작은 요청이 멎은 망에서 파일 올리기만큼 오래 매달리지 않게 한다.
+    sealed class PatientHandler(HttpMessageHandler inner) : DelegatingHandler(inner)
+    {
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellation)
+        {
+            var path = request.RequestUri?.AbsolutePath ?? "";
+            var transfer = request.Content?.Headers.ContentType?.MediaType == "application/octet-stream" ||
+                request.Method == HttpMethod.Get && (path.Contains("/blobs/", StringComparison.Ordinal) || path.EndsWith("/content", StringComparison.Ordinal));
+            using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancellation);
+            limit.CancelAfter(transfer ? TransferPatience : Patience);
+            try
+            {
+                return await base.SendAsync(request, limit.Token);
+            }
+            catch (OperationCanceledException) when (!cancellation.IsCancellationRequested)
+            {
+                throw new HttpRequestException("서버가 제때 답하지 않았다.");
+            }
+        }
+    }
 
     static (string Root, ServerDesk Desk)? _kept;
 
@@ -71,13 +101,21 @@ public sealed class ServerDesk
     /// <summary>브라우저에서 돌아와 로그인을 끝낸 결과의 글. 화면이 한 번 보이고 지운다.</summary>
     public string? LastNotice { get; set; }
 
-    static string File => Path.Combine(AppInfo.DataDir, "account.json");
+    // 로그인 표가 든다. 백업에 실리지 않는 자리에 둔다.
+    static string File => Path.Combine(AppInfo.SecretDir, "account.json");
 
     ServerDesk()
     {
         AccountData? read = null;
         try
         {
+            // 앞의 판은 저장 자리에 적었다. 있으면 옮긴다.
+            var old = Path.Combine(AppInfo.DataDir, "account.json");
+            if (old != File && System.IO.File.Exists(old))
+            {
+                if (System.IO.File.Exists(File)) System.IO.File.Delete(old);
+                else System.IO.File.Move(old, File);
+            }
             if (System.IO.File.Exists(File)) read = JsonSerializer.Deserialize(System.IO.File.ReadAllText(File), AccountJson.Default.AccountData);
         }
         catch (Exception e) when (e is IOException or JsonException or UnauthorizedAccessException)

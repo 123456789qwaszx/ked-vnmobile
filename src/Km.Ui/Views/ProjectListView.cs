@@ -16,6 +16,8 @@ public sealed class ProjectListView : UserControl
     readonly ContentControl _body = new();
     readonly ContentControl _bar = new();
     readonly SyncDesk _sync = SyncDesk.Current;
+    // 목록은 맞춤 상태가 바뀔 때마다 다시 선다. 같은 틀에 담아 보던 자리를 지킨다.
+    readonly ScrollViewer _scroll = new();
     int _tab;
     string? _notice;
 
@@ -115,8 +117,14 @@ public sealed class ProjectListView : UserControl
         tests.Name = "Tests";
         tests.Click += (_, _) => _main?.Go(new HomeView(_main));
         list.Children.Add(tests);
-        return new ScrollViewer { Content = list };
+        // 내용을 갈면 틀이 맨 위로 돌아간다. 다시 놓인 뒤에 보던 자리로 돌린다.
+        var offset = _scroll.Offset;
+        _scroll.Content = list;
+        if (offset.Y > 0) Avalonia.Threading.Dispatcher.UIThread.Post(() => _scroll.Offset = offset, Avalonia.Threading.DispatcherPriority.Loaded);
+        return _scroll;
     }
+
+    internal ScrollViewer Scroll => _scroll;
 
     async Task FetchAsync(Ked.Server.Client.ServerWork work)
     {

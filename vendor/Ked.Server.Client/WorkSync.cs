@@ -202,6 +202,9 @@ public sealed class WorkSync(KedServerClient client, string stateRoot, string de
     private async Task<(int Count, ServerProblem? Problem)> ReceiveAsync(SyncState link, ServerRevision theirs, IProgress<SyncProgress>? progress,
         CancellationToken cancellation)
     {
+        // 서버가 준 목록도 믿지 않는다(docs/spec/sync.md §5.3). 어긋난 자리는 폴더 밖이나 Git의 자리에 파일을 쓴다 — 하나라도 있으면 통째로 받지 않는다.
+        if (Refuse(theirs.Files!) is { } refused) return (0, new(0, ServerProblem.BadResponse, refused));
+
         var (localFiles, _) = ScanFolder(link);
         var local = localFiles.ToDictionary(Key);
         var seen = link.Seen.ToDictionary(file => file.Path.ToUpperInvariant());
@@ -384,6 +387,20 @@ public sealed class WorkSync(KedServerClient client, string stateRoot, string de
         return path.Split('/').All(part => part.Length is > 0 and <= 255 && !part.EndsWith('.') && part.Trim() == part &&
             !part.Any(char.IsControl) && part.IndexOfAny(['\\', ':', '*', '?', '"', '<', '>', '|']) < 0 &&
             !part.Equals(".git", StringComparison.OrdinalIgnoreCase));
+    }
+
+    // 받는 목록의 검사. 올릴 때 서버가 하는 검사와 같은 것을 받는 쪽도 한다. 받을 수 없으면 까닭.
+    private static string? Refuse(IReadOnlyList<WorkFile> files)
+    {
+        HashSet<string> keys = [];
+        foreach (var file in files)
+        {
+            if (file is not { Path: not null, Sha256: not null } || !IsValidPath(file.Path)) return "서버가 준 목록에 받을 수 없는 자리가 있다.";
+            if (file.Sha256.Length != 64 || !file.Sha256.All(c => c is >= '0' and <= '9' or >= 'a' and <= 'f')) return "서버가 준 목록에 꼴이 다른 지문이 있다.";
+            if (file.Size < 0) return "서버가 준 목록에 길이가 음수인 줄이 있다.";
+            if (!keys.Add(Key(file))) return "서버가 준 목록에 대소문자만 다른 자리가 겹쳐 있다.";
+        }
+        return null;
     }
 
     // 조용히 빼는 것(docs/spec/sync.md §6.3). 버전 관리와 편집기의 폴더, 툴과 Player가 주고받는 파일, 임시 파일, 기기가 만드는 파일.
